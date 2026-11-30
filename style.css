@@ -664,3 +664,6 @@ img.ss-ic{padding:0}
 .rv-st{color:#d4a55c;letter-spacing:1px}
 .acct{max-width:640px}
 @media(max-width:600px){.mebtn b{display:none}.mebtn{padding:0 4px}}
+.stf-del{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin-top:22px;padding-top:16px;border-top:1px solid var(--line)}
+.stf-del .small{margin:0}.stf-del .msg{flex-basis:100%;margin:0}
+.mv{display:flex;gap:6px;align-items:center;flex-wrap:wrap}.mv select{width:auto;min-height:32px;padding:4px 8px;font-size:14px}

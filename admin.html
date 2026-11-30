@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<script src="theme.js?v=20261130d"></script>
+<script src="theme.js?v=20261130e"></script>
 <meta name="robots" content="noindex">
 <title>Diary – owner</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -14,7 +14,7 @@
 <meta name="theme-color" content="#ead9cc" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#6a5249" media="(prefers-color-scheme: dark)">
 <meta name="color-scheme" content="light dark">
-<link rel="stylesheet" href="style.css?v=20261130d">
+<link rel="stylesheet" href="style.css?v=20261130e">
 <script>
 /* Shows any loading problem on the page (helps with older browsers) */
 (function(){
@@ -114,8 +114,8 @@
   </section>
 </main>
 
-<script src="config.js?v=20261130d"></script>
-<script src="common.js?v=20261130d"></script>
+<script src="config.js?v=20261130e"></script>
+<script src="common.js?v=20261130e"></script>
 <script>
 (function(){
 "use strict";
@@ -467,6 +467,7 @@ function detailRow(b,ps,st,cols,rid){
       <section class="bd-g"><h4>Appointment</h4><dl>
         ${kv('Service',esc(b.service_name))}
         ${b.staff_id&&person(b.staff_id)?kv('With',chip(b.staff_id)):''}
+        ${S.staffOn&&can('admin')&&b.status==='booked'&&S.team.filter(p=>p.active).length>1?kv('Move to',`<span class="mv"><select data-mvsel="${esc(b.id)}">${S.team.filter(p=>p.active&&p.id!==b.staff_id).map(p=>`<option value="${esc(p.id)}">${esc(p.name)}</option>`).join('')}</select><button type="button" class="bd-btn sm" data-mv="${esc(b.id)}">Move</button></span><span class="bd-sm mvmsg"></span>`):''}
         ${kv('When',`${esc(shortDate(b.date))}<div class="bd-sm">${hm(b.start_min)}–${hm(b.end_min)} · ${esc(dur(b.end_min-b.start_min))}</div>`)}
         ${kv('Booked',`${esc(stamp(b.created_at))}<div class="bd-sm">${b.source==='admin'?'Added by you':'Online'}</div>`)}
         ${isCx?kv('Cancelled',`<span class="bd-red">${esc(stamp(b.cancelled_at))||'Yes'}</span>`):kv('Status',esc(st))}
@@ -607,6 +608,7 @@ function renderStaff(){
       </form>
       <h4 class="stf-h">Login</h4><div class="stf-login">${login}<p class="msg stf-lmsg"></p></div>
       <h4 class="stf-h">Ratings</h4><div class="stf-revs">${revs}</div>
+      ${mine?'':`<div class="stf-del"><button type="button" class="ab ab-cx" data-stfdel="${esc(p.id)}"><span class="ai" aria-hidden="true">✕</span>Delete ${esc(p.name)}</button><span class="small">Removes them and their login. Past appointments and ratings are kept.</span><p class="msg stf-dmsg"></p></div>`}
       </div></details>`;
   }).join('')+`<button type="button" class="ab ab-ns catadd" id="stfAdd"><span class="ai" aria-hidden="true">+</span>Add a team member</button>`;
   $$('#stfList details.sset').forEach(d=>d.addEventListener('toggle',()=>{S.openSec[d.dataset.sec]=d.open}));
@@ -664,6 +666,14 @@ document.addEventListener('click',async e=>{
   if(t.dataset.mklogin){const id=t.dataset.mklogin;staffAction(t,{action:'create_login',staff_id:id,email:(document.querySelector('[data-newemail="'+id+'"]').value||'').trim(),password:document.querySelector('[data-newpw="'+id+'"]').value||''},'Login created ✓ – tell them their email and password.');return}
   if(t.dataset.setpw){const id=t.dataset.setpw;staffAction(t,{action:'set_password',staff_id:id,password:document.querySelector('[data-pwfor="'+id+'"]').value||''},'Password changed ✓');return}
   if(t.dataset.rmlogin){const id=t.dataset.rmlogin;arm(t,'Tap again – they won’t be able to sign in',()=>staffAction(t,{action:'remove_login',staff_id:id},'Login removed'));return}
+  if(t.dataset.mv){const id=t.dataset.mv,sel=document.querySelector('[data-mvsel="'+id+'"]'),to=sel&&sel.value,m=t.closest('dd').querySelector('.mvmsg');if(!to)return;
+    m.textContent='Moving…';const {error}=await sb.from('bookings').update({staff_id:to}).eq('id',id);
+    if(error){m.textContent=error.code==='23P01'?(person(to)?person(to).name:'They')+' is already booked then.':'Couldn’t move: '+(error.message||error.code);return}
+    m.textContent='';note('Moved to '+(person(to)?person(to).name:'them')+'.');if(!$('#vClients').hidden)searchClients(true);else loadDay();return}
+  if(t.dataset.stfdel){const id=t.dataset.stfdel,box=t.closest('.stf-del'),m=$('.stf-dmsg',box);
+    arm(t,'Tap again to delete – can’t be undone',async()=>{m.textContent='Deleting…';t.disabled=true;
+      try{await call('staff-admin',{action:'delete',staff_id:id});if(S.dStaff===id)S.dStaff='all';await loadStaffTab();await loadTeam();note('Team member deleted.')}
+      catch(err){m.textContent=err.message;t.disabled=false}});return}
   if(t.dataset.rvhide){const id=t.dataset.rvhide,h=t.dataset.h==='1';const {error}=await sb.from('reviews').update({hidden:h}).eq('id',id);if(error){note('Couldn’t change that: '+error.message);return}const r=S.reviews.find(x=>x.id===id);if(r)r.hidden=h;renderStaff();return}
 });
 
