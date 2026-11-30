@@ -573,3 +573,24 @@ html[data-theme=dark] .dtable tr.cx-more td,html[data-theme=dark] .ctable tr.cx-
 .ss-b textarea{min-height:120px;resize:vertical}
 .savebar{display:flex;align-items:center;gap:14px;padding:8px 0 0}
 #setForm .savebar button.primary{min-width:200px}
+
+/* ---- Services by category ---- */
+#svcEd{display:grid;gap:10px;max-width:860px;margin-bottom:14px}
+.svlist{display:grid;gap:8px}
+.svrow{border:1px solid var(--line);border-radius:12px;background:var(--bg);overflow:hidden}
+.svrow>summary{display:flex;align-items:center;gap:12px;padding:12px 14px;cursor:pointer;list-style:none;min-height:52px}
+.svrow>summary::-webkit-details-marker{display:none}
+.svrow>summary:hover{background:var(--panel)}
+.svrow[open]>summary{border-bottom:1px solid var(--line);background:var(--panel)}
+.sv-n{flex:1;min-width:0;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sv-m,.sv-p{flex:none;color:var(--mute);font-size:14px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.sv-p{color:var(--ink);font-weight:500;min-width:52px;text-align:right}
+.sv-b{flex:none;font-size:12px;font-weight:600;padding:3px 9px;border-radius:99px;background:#eee6e0;color:#7a6a60}
+.sv-b.on{background:#e2eedc;color:#3e5a33}
+.svrow.off .sv-n{color:var(--mute)}
+.svrow .sed{margin:0;border-radius:0;background:transparent}
+.svadd{justify-self:start;margin-top:4px}
+@media(max-width:600px){.sv-m{display:none}.svrow>summary{gap:8px}}
+@media screen and (prefers-color-scheme: dark){html:not([data-theme=light]) .sv-b{background:#3a302a;color:#c9b9ad}html:not([data-theme=light]) .sv-b.on{background:#2c3d27;color:#bcd9ad}}
+@media screen{html[data-theme=dark] .sv-b{background:#3a302a;color:#c9b9ad}html[data-theme=dark] .sv-b.on{background:#2c3d27;color:#bcd9ad}}
+.ss-b label.chkline{display:flex;align-items:center;gap:8px;font-size:15px}.svrow .sed .acts{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px}
