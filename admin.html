@@ -34,7 +34,7 @@
   <div class="wrap">
     <div class="bar"><h1 class="adminbrand"><img class="lg-l" src="logo.png" alt="Lunell Beauty" width="900" height="795"><img class="lg-d" src="logo-light.png" alt="" width="900" height="795"><span class="lbl">Diary</span><span class="sr" id="bizName">Diary</span></h1><button class="signout" id="signOut" type="button" hidden>Sign out</button></div>
     <nav class="tabs" aria-label="Sections" id="tabs" hidden>
-      <a href="#diary" data-v="diary">Diary</a><a href="#clients" data-v="clients">Clients</a><a href="#services" data-v="services">Services</a><a href="#settings" data-v="settings">Settings</a><a href="index.html">View website</a>
+      <a href="#diary" data-v="diary">Diary</a><a href="#clients" data-v="clients">Clients</a><a href="#services" data-v="services">Services</a><a href="#settings" data-v="settings">Settings</a><a class="tab-book" href="index.html" target="_blank" rel="noopener">View website</a>
     </nav>
   </div>
 </header>
@@ -284,19 +284,32 @@ async function reloadSvcs(){const {data}=await sb.from('services').select('*').o
 /* ---------- settings ---------- */
 function renderSettings(){
   const c=S.cfg,opt=(vals,cur,fmt)=>vals.map(v=>`<option value="${v}"${+cur===v?' selected':''}>${fmt(v)}</option>`).join('');
-  $('#setForm').innerHTML=`<div class="grid2">
+  const openDays=[1,2,3,4,5,6,0].filter(d=>Array.isArray(c.hours&&c.hours[d]));
+  const socials=[c.instagram?'Instagram':'',c.facebook?'Facebook':'',c.instagram_feed?'Gallery feed':''].filter(Boolean);
+  const sec=(id,icon,title,hint,body)=>`<details class="sset" data-sec="${id}"${S.openSec&&S.openSec[id]?' open':''}><summary><span class="ss-ic" aria-hidden="true">${icon}</span><span class="ss-t">${title}<span class="ss-h">${esc(hint)}</span></span><span class="ss-ar" aria-hidden="true"></span></summary><div class="ss-b">${body}</div></details>`;
+  $('#setForm').innerHTML=
+  sec('biz','✦','Business details',[c.business_name,c.phone].filter(Boolean).join(' · ')||'Name, contact details, address',`<div class="grid2">
     <label>Business name<input name="business_name" value="${esc(c.business_name)}" maxlength="60"></label>
     <label>Tagline<input name="tagline" value="${esc(c.tagline)}" maxlength="120"></label>
-    <label>Phone (shown to clients)<input name="phone" value="${esc(c.phone)}"></label>
-    <label>Address<input name="address" value="${esc(c.address)}"></label><label>Email (shown on home page)<input name="email" type="email" value="${esc(c.email||'')}"></label><label>Instagram (e.g. @lunellbeauty)<input name="instagram" value="${esc(c.instagram||'')}"></label><label>Facebook page link<input name="facebook" type="url" placeholder="https://facebook.com/…" value="${esc(c.facebook||'')}"></label><label>Instagram feed link (from Behold)<input name="instagram_feed" type="url" placeholder="https://feeds.behold.so/…" value="${esc(c.instagram_feed||'')}"></label><label class="full">About – shown on the home page<textarea name="about" rows="4" maxlength="1200">${esc(c.about||'')}</textarea></label></div>
-  <h3>Booking rules</h3><div class="grid3">
+    <label><span>Phone <span class="opt">shown to clients</span></span><input name="phone" value="${esc(c.phone)}"></label>
+    <label><span>Email <span class="opt">shown on home page</span></span><input name="email" type="email" value="${esc(c.email||'')}"></label>
+    <label class="full">Address<input name="address" value="${esc(c.address)}"></label></div>`)
+  +sec('home','❝','Home page – About',c.about?(c.about.length>60?c.about.slice(0,60)+'…':c.about):'Not written yet',`<label><span>About <span class="opt">shown on the home page</span></span><textarea name="about" rows="6" maxlength="1200">${esc(c.about||'')}</textarea></label>`)
+  +sec('soc','◎','Socials & gallery',socials.length?socials.join(' · ')+' linked':'Nothing linked yet',`<div class="grid2">
+    <label><span>Instagram <span class="opt">e.g. @lunellbeauty</span></span><input name="instagram" value="${esc(c.instagram||'')}"></label>
+    <label>Facebook page link<input name="facebook" type="url" placeholder="https://facebook.com/…" value="${esc(c.facebook||'')}"></label>
+    <label class="full"><span>Instagram feed link <span class="opt">from Behold, fills the Gallery page</span></span><input name="instagram_feed" type="url" placeholder="https://feeds.behold.so/…" value="${esc(c.instagram_feed||'')}"></label></div>`)
+  +sec('hrs','◷','Opening hours',openDays.length?openDays.length+' day'+(openDays.length===1?'':'s')+' a week · '+openDays.map(d=>FULL[d].slice(0,3)).join(', '):'Closed every day',`<div class="hours">${[1,2,3,4,5,6,0].map(d=>{const h=c.hours&&c.hours[d];const o=Array.isArray(h);return `<div class="hrow"><label class="chk"><input type="checkbox" name="open${d}"${o?' checked':''}> ${FULL[d]}</label><input type="time" name="from${d}" value="${hm(o?h[0]:540)}" aria-label="${FULL[d]} opens"><span>to</span><input type="time" name="to${d}" value="${hm(o?h[1]:1020)}" aria-label="${FULL[d]} closes"></div>`}).join('')}</div>`)
+  +sec('rules','☰','Booking rules','Slots every '+c.slot_step+' min · up to '+c.booking_window_days+' days ahead',`<div class="grid2">
     <label>Time slots every<select name="slot_step">${opt([10,15,20,30,60],c.slot_step,v=>v+' minutes')}</select></label>
     <label>Take bookings up to<select name="booking_window_days">${opt([7,14,28,42,60,90,180],c.booking_window_days,v=>v+' days ahead')}</select></label>
     <label>Minimum notice<select name="min_notice_mins">${opt([0,30,60,120,240,720,1440],c.min_notice_mins,v=>v===0?'None':v<60?v+' minutes':v===60?'1 hour':v/60+' hours')}</select></label>
-    <label>Clients can cancel online until<select name="cancel_cutoff_hours">${opt([0,2,6,12,24,48],c.cancel_cutoff_hours,v=>v===0?'The start time':v+' hours before')}</select></label>
+    <label>Clients can cancel online until<select name="cancel_cutoff_hours">${opt([0,2,6,12,24,48],c.cancel_cutoff_hours,v=>v===0?'The start time':v+' hours before')}</select></label></div>`)
+  +sec('sms','✉','Text messages','Reminder '+c.reminder_hours+' hours before',`<div class="grid2">
     <label>Send reminder text<select name="reminder_hours">${opt([2,4,12,24,48],c.reminder_hours,v=>v+' hours before')}</select></label></div>
-  <h3>Opening hours</h3><div class="hours">${[1,2,3,4,5,6,0].map(d=>{const h=c.hours&&c.hours[d];const o=Array.isArray(h);return `<div class="hrow"><label class="chk"><input type="checkbox" name="open${d}"${o?' checked':''}> ${FULL[d]}</label><input type="time" name="from${d}" value="${hm(o?h[0]:540)}" aria-label="${FULL[d]} opens"><span>to</span><input type="time" name="to${d}" value="${hm(o?h[1]:1020)}" aria-label="${FULL[d]} closes"></div>`}).join('')}</div>
-  <button class="primary">Save settings</button><p class="msg" id="setMsg" role="status"></p>`;
+    <p class="small" style="margin:10px 0 0">Clients get a confirmation text when they book, and a reminder at this time before their appointment.</p>`)
+  +`<div class="savebar"><button class="primary">Save settings</button><p class="msg" id="setMsg" role="status"></p></div>`;
+  $$('#setForm details').forEach(d=>d.addEventListener('toggle',()=>{S.openSec=S.openSec||{};S.openSec[d.dataset.sec]=d.open}));
 }
 $('#setForm').addEventListener('submit',async e=>{
   e.preventDefault();const f=e.target,m=$('#setMsg'),hours={};
@@ -307,7 +320,7 @@ $('#setForm').addEventListener('submit',async e=>{
   m.textContent='Saving…';
   const {data,error}=await sb.from('settings').update(row).eq('id',1).select().single();
   if(error){m.textContent='Couldn’t save: '+error.message;return}
-  S.cfg=data;m.textContent='Saved';$('#bizName').textContent=(S.cfg.business_name||'Diary')+' – diary';
+  S.cfg=data;renderSettings();$('#setMsg').textContent='Saved ✓';$('#bizName').textContent=(S.cfg.business_name||'Diary')+' – diary';
 });
 
 /* ---------- events ---------- */

@@ -555,3 +555,21 @@ html[data-theme=dark] .dtable tr.cx-more td,html[data-theme=dark] .ctable tr.cx-
   .top .bar>.themetg{position:absolute;top:-20px;right:max(4vw,10px);margin:0}
   .tg-track{width:52px;height:28px;padding:0 7px}.tg-knob{width:21px;height:21px}.themetg[aria-pressed=true] .tg-knob{transform:translateX(23px)}
 }
+
+/* ---- Settings sections ---- */
+#setForm{display:grid;gap:10px;max-width:860px}
+.sset{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.sset>summary{display:flex;align-items:center;gap:14px;padding:16px 18px;cursor:pointer;list-style:none;min-height:64px}
+.sset>summary::-webkit-details-marker{display:none}
+.sset>summary:hover{background:var(--panel)}
+.ss-ic{flex:none;display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:var(--accent);color:var(--accent-ink);font-size:15px}
+.ss-t{flex:1;min-width:0;font-weight:600;font-size:16px}
+.ss-h{display:block;font-weight:400;font-size:13.5px;color:var(--mute);margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ss-ar{flex:none;width:10px;height:10px;border-right:2px solid var(--mute);border-bottom:2px solid var(--mute);transform:rotate(45deg);margin:0 6px 4px 0;transition:transform .2s}
+.sset[open]>summary .ss-ar{transform:rotate(-135deg);margin-bottom:-4px}
+.sset[open]>summary{border-bottom:1px solid var(--line)}
+.ss-b{padding:16px 18px 18px}
+.ss-b label{display:grid;gap:4px;font-weight:500;font-size:14px}
+.ss-b textarea{min-height:120px;resize:vertical}
+.savebar{display:flex;align-items:center;gap:14px;padding:8px 0 0}
+#setForm .savebar button.primary{min-width:200px}
