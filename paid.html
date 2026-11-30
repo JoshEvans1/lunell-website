@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<script src="theme.js"></script>
+<meta name="robots" content="noindex">
+<title>Lunell Beauty – payment</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Jost:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link rel="icon" href="favicon.png" type="image/png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top band">
+  <div class="wrap">
+    <div class="bar"><h1 class="adminbrand homebrand"><img class="lg-l" src="logo.png" alt="Lunell Beauty" width="900" height="795"><img class="lg-d" src="logo-light.png" alt="" width="900" height="795"><span class="lbl tagl" id="bizTag">Hair&nbsp;extensions&nbsp;· Brows&nbsp;· Lashes&nbsp;· Spray&nbsp;tans</span><span class="sr" id="bizName">Lunell Beauty</span></h1></div>
+    <p id="bizContact" class="contact hc"></p>
+    <nav class="tabs" aria-label="Views"><a href="index.html">Home</a><a href="gallery.html">Gallery</a><a href="#" aria-current="page">Payment</a><a class="tab-book" href="book.html">Book online</a></nav>
+  </div>
+</header>
+<main class="band wrap">
+  <div class="card login" id="box">
+    <p class="ok">Thank you</p>
+    <p>Your payment has been received. A receipt is on its way to you from Stripe if you gave your email.</p>
+    <p><a href="index.html">Back to Lunell Beauty</a></p>
+  </div>
+</main>
+<script>
+(function(){
+  if(/cancelled/.test(location.search)){
+    document.getElementById('box').innerHTML='<p class="ok">Payment not completed</p><p>No money has been taken. You can use the same link again whenever you’re ready.</p><p><a href="index.html">Back to Lunell Beauty</a></p>';
+  }
+})();
+</script>
+</body>
+</html>

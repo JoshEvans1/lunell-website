@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<script src="theme.js"></script>
+<meta name="robots" content="noindex">
+<title>Diary – owner</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Jost:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link rel="icon" href="favicon.png" type="image/png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#ead9cc" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#6a5249" media="(prefers-color-scheme: dark)">
+<meta name="color-scheme" content="light dark">
+<link rel="stylesheet" href="style.css">
+<script>
+/* Shows any loading problem on the page (helps with older browsers) */
+(function(){
+  function show(m){var n=document.getElementById('note');var v=(navigator.userAgent.match(/Version\/([\d.]+)/)||[])[1]||'';
+    var t='Problem loading: '+m+(v?' [Safari '+v+']':'');if(n){n.textContent=t;n.hidden=false}else{window.__lbErr=t}}
+  window.__lbShow=show;
+  window.addEventListener('error',function(e){if(e&&e.message)show(e.message+' ('+String(e.filename||'').split('/').pop()+':'+(e.lineno||'?')+')')});
+  window.addEventListener('unhandledrejection',function(e){var r=e&&e.reason;show((r&&r.message)||String(r))});
+  document.addEventListener('DOMContentLoaded',function(){if(window.__lbErr)show(window.__lbErr.replace(/^Problem loading: /,'').replace(/ \[Safari.*$/,''));
+    setTimeout(function(){var s=document.getElementById('svcList');if(s&&/Loading services/.test(s.textContent)){var n=document.getElementById('note');if(n&&n.hidden)show('still waiting for the database after 10 seconds')}},10000)});
+})();
+</script>
+
+</head>
+<body>
+<header class="top band">
+  <div class="wrap">
+    <div class="bar"><h1 class="adminbrand"><img class="lg-l" src="logo.png" alt="Lunell Beauty" width="900" height="795"><img class="lg-d" src="logo-light.png" alt="" width="900" height="795"><span class="lbl">Diary</span><span class="sr" id="bizName">Diary</span></h1><button class="signout" id="signOut" type="button" hidden>Sign out</button></div>
+    <nav class="tabs" aria-label="Sections" id="tabs" hidden>
+      <a href="#diary" data-v="diary">Diary</a><a href="#clients" data-v="clients">Clients</a><a href="#services" data-v="services">Services</a><a href="#settings" data-v="settings">Settings</a><a href="index.html">View website</a>
+    </nav>
+  </div>
+</header>
+<p id="note" class="note" role="status" hidden></p>
+<main>
+  <section id="vLogin" class="band wrap" hidden>
+    <form id="loginForm" class="card login">
+      <div class="card-h">Owner sign in</div>
+      <label>Email<input name="email" type="email" autocomplete="username" required></label>
+      <label>Password<input name="password" type="password" autocomplete="current-password" required></label>
+      <button class="primary">Sign in</button>
+      <p class="msg" id="loginMsg" role="status"></p>
+    </form>
+  </section>
+
+  <section id="vDiary" class="band wrap view" hidden>
+    <div class="dnav">
+      <button type="button" class="ghost" id="dPrev">‹ Prev</button>
+      <input type="date" id="dDate" aria-label="Diary date">
+      <button type="button" class="ghost" id="dNext">Next ›</button>
+      <button type="button" class="ghost" id="dToday">Today</button>
+      <button type="button" class="ghost" id="dAddBtn">+ Add booking</button>
+      <button type="button" class="ghost" id="dPrint">Print day</button>
+    </div>
+    <form id="addForm" class="addf" hidden>
+      <label class="w">Service<select name="service" required></select></label>
+      <label>Start time<input name="time" type="time" required step="300"></label>
+      <label>Client name<input name="name" required maxlength="80"></label>
+      <label>Mobile<input name="phone" type="tel" required></label>
+      <label class="w"><span>Notes <span class="opt">optional</span></span><input name="notes" maxlength="500"></label>
+      <div class="acts"><button class="primary">Save booking</button><button type="button" class="ghost" id="addCancel">Close</button><span class="msg" id="addMsg"></span></div>
+      <p class="small w" style="margin:0">Bookings you add here get the reminder text, but no confirmation text.</p>
+    </form>
+    <form id="payForm" class="addf payf" hidden>
+      <div class="w payhead" id="payHead"></div>
+      <label>Amount (£)<input name="amount" type="number" min="0.30" step="0.01" required inputmode="decimal"></label>
+      <label class="w2"><span>Note for the client <span class="opt">optional, e.g. Deposit</span></span><input name="note" maxlength="120"></label>
+      <label class="chkline w"><input type="checkbox" name="sms" checked> Text the payment link to the client</label>
+      <div class="acts"><button class="primary">Create payment link</button><button type="button" class="ghost" id="payClose">Close</button><span class="msg" id="payMsg"></span></div>
+      <div class="w" id="payResult" hidden></div>
+    </form>
+    <div id="dStats" class="dstats"></div>
+    <div id="dFil" class="subtabs dfil" role="group" aria-label="Show"></div>
+    <div id="dList"></div>
+  </section>
+
+  <section id="vClients" class="band wrap view" hidden>
+    <form id="cForm" class="csearch" autocomplete="off">
+      <label>First name<input name="first" type="search" placeholder="e.g. Sarah"></label>
+      <label>Surname<input name="last" type="search" placeholder="e.g. Jones"></label>
+      <div class="cbtns"><button class="primary">Search</button></div>
+    </form>
+    <div class="subtabs cfil" role="group" aria-label="Show"><button type="button" data-cf="all" aria-pressed="true">All clients</button><button type="button" data-cf="upcoming" aria-pressed="false">Upcoming</button><button type="button" data-cf="cancelled" aria-pressed="false">Cancelled</button></div>
+    <p class="small">Search by first name, surname or both, or just tap a filter to see everyone. Upcoming shows soonest first. Tap <b>▸</b> on any booking to see the full details.</p>
+    <div id="cList"></div>
+  </section>
+
+  <section id="vServices" class="band wrap view" hidden>
+    <p class="small">Changes show on the booking page straight away. Only services ticked <b>Bookable</b> appear for clients – new ones start hidden until you tick it and Save.</p>
+    <div id="svcEd"></div>
+    <button type="button" class="ghost" id="svcAdd">+ Add a service</button>
+  </section>
+
+  <section id="vSettings" class="band wrap view" hidden>
+    <form id="setForm"></form>
+  </section>
+</main>
+
+<script src="config.js"></script>
+<script src="common.js"></script>
+<script>
+(function(){
+"use strict";
+const {sb,$,$$,esc,hm,toMin,money,price,dur,FULL,addDays,longDate,localNow,ukPhone,hoursFor,call}=BK;
+const S={cfg:null,services:[],day:[],pay:[],admin:false};
+let diaryDate=null,dFilter='all';
+const note=t=>{const n=$('#note');n.textContent=t||'';n.hidden=!t};
+
+/* ---------- auth ---------- */
+async function boot(){
+  const {data:{session}}=await sb.auth.getSession();
+  if(!session){showLogin();return}
+  const {data:isAdmin}=await sb.rpc('is_admin');
+  if(!isAdmin){showLogin('This account isn’t set up as an owner yet – see README step 4.');return}
+  S.admin=true;$('#vLogin').hidden=true;$('#signOut').hidden=false;$('#tabs').hidden=false;
+  await loadBase();diaryDate=diaryDate||localNow(S.cfg.timezone).date;route();
+}
+function showLogin(msg){$$('.view').forEach(v=>v.hidden=true);$('#tabs').hidden=true;$('#signOut').hidden=true;$('#vLogin').hidden=false;$('#loginMsg').textContent=msg||''}
+$('#loginForm').addEventListener('submit',async e=>{
+  e.preventDefault();const f=e.target;$('#loginMsg').textContent='Signing in…';
+  const {error}=await sb.auth.signInWithPassword({email:f.email.value.trim(),password:f.password.value});
+  if(error){$('#loginMsg').textContent='Wrong email or password.';return}
+  f.password.value='';boot();
+});
+$('#signOut').addEventListener('click',async()=>{await sb.auth.signOut();showLogin()});
+
+/* ---------- data ---------- */
+async function loadBase(){
+  const [c,s]=await Promise.all([sb.from('settings').select('*').eq('id',1).single(),sb.from('services').select('*').order('sort').order('name')]);
+  if(c.data){S.cfg=c.data;$('#bizName').textContent=(S.cfg.business_name||'Diary')+' – diary'}
+  S.services=s.data||[];
+}
+async function loadDay(){
+  const [r,p]=await Promise.all([sb.from('bookings').select('*').eq('date',diaryDate).order('start_min'),sb.from('payments').select('*').eq('booking_date',diaryDate).order('created_at')]);
+  if(r.error){note('Couldn’t load bookings: '+(r.error.message||r.error.code));return}
+  note('');S.day=r.data||[];S.pay=p.error?[]:(p.data||[]);renderDiary();
+}
+
+/* ---------- diary ---------- */
+const svcFrom=id=>{const s=S.services.find(x=>x.id===id);return !!(s&&s.price_from)};
+const paysFor=id=>S.pay.filter(p=>p.booking_id===id&&p.status!=='cancelled');
+function payCell(b){
+  const ps=paysFor(b.id);if(!ps.length)return'';
+  return ps.map(p=>p.status==='paid'
+    ?`<div class="pay paid">Paid ${esc(money(p.amount))} ✓</div>`
+    :`<div class="pay due">${esc(money(p.amount))} requested · unpaid${p.url?` <button type="button" class="linkbtn" data-copy="${esc(p.code?location.origin+'/pay.html?c='+p.code:p.url)}">Copy link</button> <button type="button" class="linkbtn warn" data-paycancel="${esc(p.id)}">Cancel</button>`:''}</div>`).join('');
+}
+function renderDiary(){
+  $('#dDate').value=diaryDate;
+  const h=hoursFor(S.cfg,diaryDate), step=Math.max(+S.cfg.slot_step||15,5);
+  const live=S.day.filter(b=>b.status!=='cancelled').sort((a,b)=>a.start_min-b.start_min);
+  const cancelled=S.day.filter(b=>b.status==='cancelled');
+  const takings=live.filter(b=>b.status!=='no_show').reduce((t,b)=>t+(+b.price||0),0);
+  const bookedMins=live.reduce((t,b)=>t+(b.end_min-b.start_min),0);
+  const openMins=h?h[1]-h[0]:0;
+  $('#dStats').innerHTML=`<div class="ds-day">${esc(longDate(diaryDate))}<span>${h?`Open ${hm(h[0])}–${hm(h[1])}`:'Closed'}</span></div>
+    <div class="ds"><b>${live.length}</b><span>appointment${live.length===1?'':'s'}</span></div>
+    <div class="ds"><b>${esc(dur(bookedMins)||'0 min')}</b><span>booked${openMins?` of ${esc(dur(openMins))}`:''}</span></div>
+    <div class="ds"><b>${esc(money(takings))}</b><span>takings</span></div>
+    ${S.pay.some(p=>p.status!=='cancelled')?`<div class="ds"><b>${esc(money(S.pay.filter(p=>p.status==='paid').reduce((t,p)=>t+(+p.amount||0),0)))}</b><span>paid online</span></div><div class="ds"><b>${esc(money(S.pay.filter(p=>p.status==='pending').reduce((t,p)=>t+(+p.amount||0),0)))}</b><span>awaiting payment</span></div>`:''}`;
+  const dlab={all:'All',booked:'Booked',done:'Done',no_show:'No-show',cancelled:'Cancelled'};
+  const cnt=k=>k==='all'?S.day.length:S.day.filter(b=>b.status===k).length;
+  $('#dFil').innerHTML=Object.keys(dlab).map(k=>`<button type="button" data-df="${k}" aria-pressed="${dFilter===k}">${dlab[k]} <span class="cn">${cnt(k)}</span></button>`).join('');
+  const payAll=id=>S.pay.filter(p=>p.booking_id===id);
+  // Build the day: appointments plus the free gaps between them
+  const rows=[];let cur=h?h[0]:(live[0]?live[0].start_min:0);
+  for(const b of live){
+    if(b.start_min>cur)rows.push({from:cur,to:b.start_min});
+    rows.push({b});cur=Math.max(cur,b.end_min);
+  }
+  if(h&&cur<h[1])rows.push({from:cur,to:h[1]});
+  const shownRows=dFilter==='all'?rows:dFilter==='cancelled'?[]:rows.filter(r=>r.b&&r.b.status===dFilter);
+  const label={booked:'Booked',done:'Done',no_show:'No-show'};
+  const body=shownRows.map(r=>{
+    if(!r.b){const free=r.to-r.from;if(free<5)return'';
+      return `<tr class="free"><td class="t" data-l="Time">${hm(r.from)}–${hm(r.to)}</td><td colspan="5" class="fr">Free · ${esc(dur(free))}</td><td class="act">${free>=step?`<button type="button" class="ghost sm" data-addat="${r.from}">+ Add</button>`:''}</td></tr>`}
+    const b=r.b;
+    const id=esc(b.id);
+    const reqBtn=`<button type="button" class="ab ab-pay" data-pay="${id}"><span class="ai" aria-hidden="true">£</span>Request</button>`;
+    const acts=`<div class="abar">`+(b.status==='booked'
+      ?`${reqBtn}<button type="button" class="ab ab-done" data-st="done" data-id="${id}"><span class="ai" aria-hidden="true">✓</span>Done</button><button type="button" class="ab ab-ns" data-st="no_show" data-id="${id}">No-show</button><button type="button" class="ab ab-cx" data-cancel="${id}"><span class="ai" aria-hidden="true">✕</span>Cancel</button>`
+      :`${b.status==='done'?reqBtn:''}<button type="button" class="ab ab-ns" data-st="booked" data-id="${id}"><span class="ai" aria-hidden="true">↺</span>Undo</button>`)+`</div>`;
+    const rid='dx-'+b.id;
+    return `<tr class="bk ${esc(b.status)}">
+      <td class="t" data-l="Time">${tgBtn(rid)}${hm(b.start_min)}–${hm(b.end_min)}</td>
+      <td data-l="Client"><b>${esc(b.name)}</b>${b.notes?`<div class="nt">“${esc(b.notes)}”</div>`:''}</td>
+      <td data-l="Service">${esc(b.service_name)}<div class="sub">${esc(dur(b.end_min-b.start_min))}${b.source==='admin'?' · added by you':''}</div></td>
+      <td data-l="Phone"><a href="tel:${esc(b.phone)}">${esc(b.phone)}</a>${b.email?`<div class="sub">${esc(b.email)}</div>`:''}</td>
+      <td data-l="Price" class="num">${esc(price(b.price,svcFrom(b.service_id)))}</td>
+      <td data-l="Status"><span class="st st-${esc(b.status)}">${label[b.status]||esc(b.status)}</span><div class="sub">${b.confirmation_sent_at?'Texted':'Not texted'}${b.reminder_sent_at?' · reminded':''}</div></td>
+      <td class="act">${acts}</td></tr>`+detailRow(b,payAll(b.id),label[b.status]||b.status,7,rid)}).join('');
+  const main=dFilter==='cancelled'?''
+    :shownRows.length?`<table class="dtable"><thead><tr><th>Time</th><th>Client</th><th>Service</th><th>Phone</th><th class="num">Price</th><th>Status</th><th></th></tr></thead><tbody>${body}</tbody></table>`
+    :dFilter==='all'?`<p class="empty">Closed this day, nothing booked.</p>`:`<p class="empty">No ${esc(dlab[dFilter].toLowerCase())} appointments this day.</p>`;
+  const showCx=dFilter==='all'||dFilter==='cancelled';
+  const cxHtml=showCx&&cancelled.length?`<h3 class="ch">Cancelled (${cancelled.length})</h3><table class="dtable cx"><tbody>${cancelled.map(b=>{const rid='dx-'+b.id;return `<tr class="cxr"><td class="t" data-l="Time">${tgBtn(rid)}<s>${hm(b.start_min)}–${hm(b.end_min)}</s></td><td data-l="Client"><s>${esc(b.name)}</s></td><td data-l="Service"><s>${esc(b.service_name)}</s></td><td data-l="Phone"><s>${esc(b.phone)}</s></td></tr>`+detailRow(b,payAll(b.id),'Cancelled',4,rid)}).join('')}</tbody></table>`
+    :dFilter==='cancelled'?`<p class="empty">No cancellations this day.</p>`:'';
+  const keep=[].slice.call(document.querySelectorAll('#dList .cx-tg[aria-expanded="true"]')).map(x=>x.getAttribute('aria-controls'));
+  $('#dList').innerHTML=main+cxHtml;
+  keep.forEach(id=>{const r=document.getElementById(id),t=document.querySelector('#dList [aria-controls="'+id+'"]');if(r&&t){r.hidden=false;t.setAttribute('aria-expanded','true')}});
+}
+function arm(btn,label,fn){
+  if(btn.dataset.arm==='1'){btn.dataset.arm='';fn();return}
+  const t=btn.innerHTML;btn.dataset.arm='1';btn.classList.add('armed');btn.textContent=label;
+  setTimeout(()=>{if(btn.isConnected&&btn.dataset.arm==='1'){btn.dataset.arm='';btn.classList.remove('armed');btn.innerHTML=t}},4000);
+}
+async function setStatus(id,status){
+  const {error}=await sb.from('bookings').update({status}).eq('id',id);
+  if(error)note(error.code==='23P01'?'Can’t restore – that time is now taken by another booking.':'Couldn’t update: '+error.message);
+  loadDay();
+}
+async function cancelBooking(id){
+  try{const r=await call('cancel',{id,notify:true});note(r.texted?'Cancelled – the client has been texted.':'Cancelled. (No text was sent – check your SMS settings.)')}
+  catch(err){note(err.message)}
+  loadDay();
+}
+function openAdd(at){
+  const f=$('#addForm');f.hidden=false;
+  f.service.innerHTML=S.services.filter(s=>s.active).map(s=>`<option value="${esc(s.id)}">${esc(s.name)} (${esc(dur(s.mins))}, ${esc(price(s.price,s.price_from))})</option>`).join('');
+  const h=hoursFor(S.cfg,diaryDate);if(at!=null)f.time.value=hm(at);else if(!f.time.value)f.time.value=hm(h?h[0]:540);f.scrollIntoView({block:'nearest'});$('#addMsg').textContent='';f.name.focus();
+}
+$('#addForm').addEventListener('submit',async e=>{
+  e.preventDefault();const f=e.target,m=$('#addMsg');
+  const svc=S.services.find(s=>s.id===f.service.value);const phone=ukPhone(f.phone.value);
+  if(!svc){m.textContent='Pick a service.';return}
+  if(!phone){m.textContent='That mobile number doesn’t look right.';return}
+  const start=toMin(f.time.value);
+  m.textContent='Saving…';
+  const {error}=await sb.from('bookings').insert({service_id:svc.id,service_name:svc.name,mins:svc.mins,price:svc.price,date:diaryDate,start_min:start,end_min:start+svc.mins,name:f.name.value.trim(),phone,notes:f.notes.value.trim()||null,source:'admin'});
+  if(error){m.textContent=error.code==='23P01'?'That clashes with another booking.':error.code==='23514'?'That runs past midnight.':'Couldn’t save: '+error.message;return}
+  f.reset();f.hidden=true;loadDay();
+});
+
+/* ---------- payment requests ---------- */
+let payFor=null;
+function openPay(id){
+  const b=S.day.find(x=>x.id===id);if(!b)return;payFor=b;
+  const f=$('#payForm');f.hidden=false;$('#addForm').hidden=true;
+  const paid=paysFor(b.id).reduce((t,p)=>t+(+p.amount||0),0);
+  const left=Math.max((+b.price||0)-paid,0);
+  $('#payHead').textContent='Request a payment from '+b.name+' – '+b.service_name+', '+hm(b.start_min);
+  f.amount.value=left?left.toFixed(2):'';f.note.value='';f.sms.checked=true;
+  $('#payMsg').textContent='';$('#payResult').hidden=true;
+  f.scrollIntoView({block:'nearest'});f.amount.focus();
+}
+function copyText(t,btn){
+  const done=()=>{if(btn){const o=btn.textContent;btn.textContent='Copied';setTimeout(()=>{btn.textContent=o},1500)}};
+  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(done,()=>{window.prompt('Copy this link:',t)})}
+  else window.prompt('Copy this link:',t);
+}
+$('#payForm').addEventListener('submit',async e=>{
+  e.preventDefault();const f=e.target,m=$('#payMsg');if(!payFor)return;
+  const amount=parseFloat(f.amount.value);
+  if(!(amount>=0.3)){m.textContent='Enter an amount of at least £0.30.';return}
+  m.textContent='Creating link…';
+  try{
+    const r=await call('payment-request',{booking_id:payFor.id,amount:amount,note:f.note.value.trim(),send_sms:f.sms.checked});
+    m.textContent='';
+    const res=$('#payResult');res.hidden=false;
+    res.innerHTML=`<p class="ok" style="font-size:22px;margin:0 0 6px">Payment link created</p><p class="small" style="margin:0 0 8px">${f.sms.checked?(r.texted?'Texted to the client.':'Not texted – SMS isn’t set up yet. Copy the link and send it yourself.'):'Copy the link and send it to the client.'}</p><div class="linkrow"><input readonly value="${esc(r.url)}"><button type="button" class="ghost sm" data-copy="${esc(r.url)}">Copy link</button></div>`;
+    loadDay();
+  }catch(err){m.textContent=err.message}
+});
+
+/* ---------- services ---------- */
+function renderSvcs(){
+  $('#svcEd').innerHTML=S.services.length?S.services.map(s=>`<form class="sed" data-id="${esc(s.id)}">
+    <label class="w">Service<input name="name" value="${esc(s.name)}" required maxlength="80"></label>
+    <label>Category<select name="category">${[["hair","Hair"],["brows","Brows"],["lashes","Lashes"],["tan","Tan"],["","Other"]].map(c=>`<option value="${c[0]}"${(s.category||"")===c[0]?" selected":""}>${c[1]}</option>`).join("")}</select></label><label>Minutes<input name="mins" type="number" min="5" max="600" step="5" value="${esc(s.mins)}"></label>
+    <label>Price (£)<input name="price" type="number" min="0" step="0.5" value="${esc(s.price)}"></label>
+    <label class="w">Short description<input name="description" value="${esc(s.description||'')}" maxlength="160"></label>
+    <div class="acts"><label class="chkline"><input type="checkbox" name="active"${s.active?' checked':''}> Bookable</label><label class="chkline"><input type="checkbox" name="price_from"${s.price_from?' checked':''}> Starting price (shows £${esc(+s.price||0)}+)</label>${s.active?'':'<span class="hiddenlbl">Hidden from booking page</span>'}<button class="primary">Save</button><button type="button" class="ghost warn" data-del="${esc(s.id)}">Delete</button><span class="msg"></span></div>
+  </form>`).join(''):'<p class="empty">No services yet – add your first one below.</p>';
+}
+async function reloadSvcs(){const {data}=await sb.from('services').select('*').order('sort').order('name');S.services=data||[];renderSvcs()}
+
+/* ---------- settings ---------- */
+function renderSettings(){
+  const c=S.cfg,opt=(vals,cur,fmt)=>vals.map(v=>`<option value="${v}"${+cur===v?' selected':''}>${fmt(v)}</option>`).join('');
+  $('#setForm').innerHTML=`<div class="grid2">
+    <label>Business name<input name="business_name" value="${esc(c.business_name)}" maxlength="60"></label>
+    <label>Tagline<input name="tagline" value="${esc(c.tagline)}" maxlength="120"></label>
+    <label>Phone (shown to clients)<input name="phone" value="${esc(c.phone)}"></label>
+    <label>Address<input name="address" value="${esc(c.address)}"></label><label>Email (shown on home page)<input name="email" type="email" value="${esc(c.email||'')}"></label><label>Instagram (e.g. @lunellbeauty)<input name="instagram" value="${esc(c.instagram||'')}"></label><label>Facebook page link<input name="facebook" type="url" placeholder="https://facebook.com/…" value="${esc(c.facebook||'')}"></label><label>Instagram feed link (from Behold)<input name="instagram_feed" type="url" placeholder="https://feeds.behold.so/…" value="${esc(c.instagram_feed||'')}"></label><label class="full">About – shown on the home page<textarea name="about" rows="4" maxlength="1200">${esc(c.about||'')}</textarea></label></div>
+  <h3>Booking rules</h3><div class="grid3">
+    <label>Time slots every<select name="slot_step">${opt([10,15,20,30,60],c.slot_step,v=>v+' minutes')}</select></label>
+    <label>Take bookings up to<select name="booking_window_days">${opt([7,14,28,42,60,90,180],c.booking_window_days,v=>v+' days ahead')}</select></label>
+    <label>Minimum notice<select name="min_notice_mins">${opt([0,30,60,120,240,720,1440],c.min_notice_mins,v=>v===0?'None':v<60?v+' minutes':v===60?'1 hour':v/60+' hours')}</select></label>
+    <label>Clients can cancel online until<select name="cancel_cutoff_hours">${opt([0,2,6,12,24,48],c.cancel_cutoff_hours,v=>v===0?'The start time':v+' hours before')}</select></label>
+    <label>Send reminder text<select name="reminder_hours">${opt([2,4,12,24,48],c.reminder_hours,v=>v+' hours before')}</select></label></div>
+  <h3>Opening hours</h3><div class="hours">${[1,2,3,4,5,6,0].map(d=>{const h=c.hours&&c.hours[d];const o=Array.isArray(h);return `<div class="hrow"><label class="chk"><input type="checkbox" name="open${d}"${o?' checked':''}> ${FULL[d]}</label><input type="time" name="from${d}" value="${hm(o?h[0]:540)}" aria-label="${FULL[d]} opens"><span>to</span><input type="time" name="to${d}" value="${hm(o?h[1]:1020)}" aria-label="${FULL[d]} closes"></div>`}).join('')}</div>
+  <button class="primary">Save settings</button><p class="msg" id="setMsg" role="status"></p>`;
+}
+$('#setForm').addEventListener('submit',async e=>{
+  e.preventDefault();const f=e.target,m=$('#setMsg'),hours={};
+  for(let d=0;d<7;d++){const a=toMin(f['from'+d].value),b=toMin(f['to'+d].value);
+    if(f['open'+d].checked){if(b<=a){m.textContent=FULL[d]+': closing time must be after opening.';return}hours[d]=[a,b]}else hours[d]=null}
+  const row={business_name:f.business_name.value.trim()||'My Business',tagline:f.tagline.value.trim(),phone:f.phone.value.trim(),address:f.address.value.trim(),email:f.email.value.trim(),instagram:f.instagram.value.trim(),facebook:f.facebook.value.trim(),instagram_feed:f.instagram_feed.value.trim(),about:f.about.value.trim(),
+    slot_step:+f.slot_step.value,booking_window_days:+f.booking_window_days.value,min_notice_mins:+f.min_notice_mins.value,cancel_cutoff_hours:+f.cancel_cutoff_hours.value,reminder_hours:+f.reminder_hours.value,hours};
+  m.textContent='Saving…';
+  const {data,error}=await sb.from('settings').update(row).eq('id',1).select().single();
+  if(error){m.textContent='Couldn’t save: '+error.message;return}
+  S.cfg=data;m.textContent='Saved';$('#bizName').textContent=(S.cfg.business_name||'Diary')+' – diary';
+});
+
+/* ---------- events ---------- */
+document.addEventListener('submit',async e=>{
+  const f=e.target;if(!f.classList.contains('sed'))return;e.preventDefault();
+  const m=$('.msg',f);m.textContent='Saving…';
+  const row={name:f.name.value.trim()||'Untitled',mins:Math.min(600,Math.max(5,Math.round(+f.mins.value||30))),price:Math.max(0,+f.price.value||0),description:f.description.value.trim(),active:f.active.checked,price_from:f.price_from.checked,category:f.category.value};
+  const {error}=await sb.from('services').update(row).eq('id',f.dataset.id);
+  m.textContent=error?'Couldn’t save':'Saved';if(!error){const s=S.services.find(x=>x.id===f.dataset.id);Object.assign(s,row)}
+});
+document.addEventListener('click',async e=>{
+  const t=e.target.closest('button');if(!t)return;
+  if(t.dataset.pay){openPay(t.dataset.pay);return}
+  if(t.dataset.copy){copyText(t.dataset.copy,t);return}
+  if(t.dataset.paycancel){arm(t,'Tap again',async()=>{try{await call('payment-request',{action:'cancel',id:t.dataset.paycancel});note('Payment request cancelled – the link no longer works.')}catch(err){note(err.message)}if(!$('#vClients').hidden)searchClients(true);else loadDay()});return}
+  if(t.id==='payClose'){$('#payForm').hidden=true;return}
+  if(t.dataset.st){setStatus(t.dataset.id,t.dataset.st);return}
+  if(t.dataset.cancel){arm(t,'Tap again – client gets a text',()=>cancelBooking(t.dataset.cancel));return}
+  if(t.dataset.del){const id=t.dataset.del;arm(t,'Tap again to delete',async()=>{const {error}=await sb.from('services').delete().eq('id',id);if(error)note('Couldn’t delete: '+error.message);reloadSvcs()});return}
+  if(t.id==='svcAdd'){const sort=S.services.reduce((m,s)=>Math.max(m,+s.sort||0),0)+1;
+    const {error}=await sb.from('services').insert({name:'New service',mins:30,price:0,sort,active:false});
+    if(error)note('Couldn’t add: '+error.message);await reloadSvcs();const ins=$$('.sed input[name=name]');if(ins.length)ins[ins.length-1].focus();return}
+  const step=d=>{diaryDate=addDays(diaryDate,d);$('#addForm').hidden=true;$('#payForm').hidden=true;loadDay()};
+  if(t.id==='dPrev')step(-1);else if(t.id==='dNext')step(1);
+  else if(t.id==='dToday'){diaryDate=localNow(S.cfg.timezone).date;loadDay()}
+  else if(t.id==='dAddBtn')openAdd();else if(t.dataset.addat!=null&&t.dataset.addat!=='')openAdd(+t.dataset.addat);else if(t.id==='dPrint')window.print();else if(t.id==='addCancel')$('#addForm').hidden=true;
+});
+$('#dDate').addEventListener('change',e=>{if(e.target.value){diaryDate=e.target.value;loadDay()}});
+
+/* ---------- booking details drop-down (diary + clients) ---------- */
+function detailRow(b,ps,st,cols,rid){
+  const isCx=b.status==='cancelled';
+  const kv=(k,v)=>`<div><dt>${k}</dt><dd>${v}</dd></div>`;
+  const tel=String(b.phone||'').replace(/[^\d+]/g,'');
+  const paid=ps.filter(p=>p.status==='paid').reduce((t,p)=>t+(+p.amount||0),0);
+  const owed=ps.filter(p=>p.status==='pending').reduce((t,p)=>t+(+p.amount||0),0);
+  const payRows=ps.length?ps.map(p=>kv(esc(p.note||'Payment'),`${esc(money(p.amount))} <span class="bd-pill ${p.status==='paid'?'ok':p.status==='pending'?'due':'off'}">${p.status==='paid'?'Paid':p.status==='pending'?'Unpaid':'Withdrawn'}</span>${p.status==='paid'&&p.paid_at?`<div class="bd-sm">${esc(stamp(p.paid_at))}</div>`:''}${p.status==='pending'&&p.url?`<div class="bd-pa"><button type="button" class="bd-btn sm" data-copy="${esc(p.code?location.origin+'/pay.html?c='+p.code:p.url)}">Copy pay link</button><button type="button" class="bd-btn sm warn" data-paycancel="${esc(p.id)}">Cancel request</button></div>`:''}`)).join(''):kv('Payments','<span class="bd-mu">None taken</span>');
+  const texts=[`<span class="${b.confirmation_sent_at?'t-ok':'t-no'}">${b.confirmation_sent_at?'✓':'–'} Confirmation${b.confirmation_sent_at?' · '+esc(stamp(b.confirmation_sent_at)):''}</span>`,`<span class="${b.reminder_sent_at?'t-ok':'t-no'}">${b.reminder_sent_at?'✓':'–'} Reminder${b.reminder_sent_at?' · '+esc(stamp(b.reminder_sent_at)):''}</span>`].join('');
+  return `<tr class="cx-more" id="${esc(rid)}" hidden><td colspan="${cols}"><div class="bd${isCx?' bd-cx':''}">
+    <div class="bd-cols">
+      <section class="bd-g"><h4>Client</h4><dl>
+        ${kv('Name',esc(b.name))}
+        ${kv('Mobile',`<a href="tel:${esc(tel)}">${esc(b.phone)}</a>`)}
+        ${kv('Email',b.email?`<a href="mailto:${esc(b.email)}">${esc(b.email)}</a>`:'<span class="bd-mu">Not given</span>')}
+      </dl><div class="bd-acts"><a class="bd-btn" href="tel:${esc(tel)}">Call</a><a class="bd-btn" href="sms:${esc(tel)}">Text</a>${b.email?`<a class="bd-btn" href="mailto:${esc(b.email)}">Email</a>`:''}</div></section>
+      <section class="bd-g"><h4>Appointment</h4><dl>
+        ${kv('Service',esc(b.service_name))}
+        ${kv('When',`${esc(shortDate(b.date))}<div class="bd-sm">${hm(b.start_min)}–${hm(b.end_min)} · ${esc(dur(b.end_min-b.start_min))}</div>`)}
+        ${kv('Booked',`${esc(stamp(b.created_at))}<div class="bd-sm">${b.source==='admin'?'Added by you':'Online'}</div>`)}
+        ${isCx?kv('Cancelled',`<span class="bd-red">${esc(stamp(b.cancelled_at))||'Yes'}</span>`):kv('Status',esc(st))}
+      </dl></section>
+      <section class="bd-g"><h4>Payment</h4><dl>
+        ${kv('Price',`<b>${esc(price(b.price,svcFrom(b.service_id)))}</b>`)}
+        ${payRows}
+        ${paid&&ps.length>1?kv('Total paid',`<b class="bd-ok">${esc(money(paid))}</b>`):''}
+        ${owed?kv('Owed',`<b class="bd-due">${esc(money(owed))}</b>`):''}
+      </dl></section>
+    </div>
+    ${b.notes?`<div class="bd-note"><span>Client’s note</span>“${esc(b.notes)}”</div>`:''}
+    <div class="bd-foot"><span class="bd-fl">Texts</span>${texts}</div>
+  </div></td></tr>`;
+}
+const tgBtn=rid=>`<button type="button" class="cx-tg" aria-expanded="false" aria-controls="${esc(rid)}" title="Show details"><span class="ar" aria-hidden="true">▸</span><span class="sr">Show details</span></button>`;
+document.addEventListener('click',e=>{const f=e.target.closest('[data-df]');if(f){dFilter=f.dataset.df;renderDiary();return}const t=e.target.closest('.cx-tg');if(!t)return;const row=document.getElementById(t.getAttribute('aria-controls'));const open=t.getAttribute('aria-expanded')!=='true';t.setAttribute('aria-expanded',open?'true':'false');if(row)row.hidden=!open});
+
+/* ---------- clients ---------- */
+const clean=v=>v.replace(/[%*,()"\\]/g,'').trim();
+const shortDate=ds=>new Date(ds+'T00:00:00Z').toLocaleDateString('en-GB',{timeZone:'UTC',weekday:'short',day:'numeric',month:'short',year:'numeric'});
+const stamp=ts=>ts?new Date(ts).toLocaleString('en-GB',{timeZone:S.cfg.timezone||'Europe/London',day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'}):'';
+const cKey=b=>{const d=String(b.phone||'').replace(/\D/g,'').replace(/^44/,'0');return d||String(b.name||'').toLowerCase().trim()};
+let cSeq=0,cTimer=null,cFilter='all';
+async function searchClients(force){
+  const f=$('#cForm'),first=clean(f.first.value),last=clean(f.last.value),all=!first&&!last;
+  if(all&&!force){$('#cList').innerHTML='<p class="empty">Type a first name, a surname or both, then tap Search. Or tap <b>All clients</b>, <b>Upcoming</b> or <b>Cancelled</b> to see everyone.</p>';return}
+  const seq=++cSeq;$('#cList').innerHTML='<p class="empty">Searching…</p>';
+  let q=sb.from('bookings').select('*');
+  if(!all){if(first)q=q.ilike('name',first+'%');if(last)q=q.ilike('name','% '+last+'%')}
+  const r=await q.order('date.desc').order('start_min.desc').limit(2000);
+  if(seq!==cSeq)return;
+  if(r.error){$('#cList').innerHTML=`<p class="empty">Couldn’t search: ${esc(r.error.message||r.error.code)}</p>`;return}
+  const rows=r.data||[];let pays=[];
+  for(let i=0;i<rows.length;i+=80){
+    const p=await sb.from('payments').select('*').in('booking_id',rows.slice(i,i+80).map(b=>b.id)).order('created_at');
+    if(!p.error&&p.data)pays=pays.concat(p.data);
+  }
+  if(seq!==cSeq)return;
+  renderClients(rows,pays,all);
+}
+function renderClients(rows,pays,all){
+  if(!rows.length){$('#cList').innerHTML=`<p class="empty">${all?'No bookings yet.':'No bookings found under that name.'}</p>`;return}
+  const today=localNow(S.cfg.timezone).date, map={}, order=[];
+  const want=b=>cFilter==='upcoming'?(b.status==='booked'&&b.date>=today):cFilter==='cancelled'?b.status==='cancelled':true;
+  rows.forEach(b=>{const k=cKey(b);if(!map[k]){map[k]={name:b.name,phones:[],emails:[],list:[]};order.push(k)}
+    const c=map[k];c.list.push(b);if(b.phone&&!c.phones.some(x=>x.replace(/\D/g,'')===String(b.phone).replace(/\D/g,'')))c.phones.push(b.phone);if(b.email&&c.emails.indexOf(b.email)<0)c.emails.push(b.email)});
+  let keys=order.filter(k=>map[k].list.some(want));
+  if(cFilter==='upcoming'){keys.forEach(k=>map[k].show=map[k].list.filter(want).sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:a.start_min-b.start_min));keys.sort((a,b)=>{const x=map[a].show[0],y=map[b].show[0];return x.date<y.date?-1:x.date>y.date?1:x.start_min-y.start_min})}
+  else{keys.forEach(k=>map[k].show=map[k].list.filter(want));keys.sort((a,b)=>map[a].name.localeCompare(map[b].name,'en-GB',{sensitivity:'base'}))}
+  const fname={all:'',upcoming:'upcoming ',cancelled:'cancelled '}[cFilter];
+  if(!keys.length){$('#cList').innerHTML=`<p class="empty">No ${fname}bookings${all?'':' under that name'}.</p>`;return}
+  const paysOf=id=>pays.filter(p=>p.booking_id===id);
+  const label={done:'Done',no_show:'No-show',cancelled:'Cancelled'};
+  const html=keys.map(k=>{
+    const c=map[k];
+    const visits=c.list.filter(b=>b.status==='done'||(b.status==='booked'&&b.date<today));
+    const upcoming=c.list.filter(b=>b.status==='booked'&&b.date>=today).length;
+    const cx=c.list.filter(b=>b.status==='cancelled').length, ns=c.list.filter(b=>b.status==='no_show').length;
+    const spent=visits.reduce((t,b)=>t+(+b.price||0),0);
+    const paidOnline=c.list.reduce((t,b)=>t+paysOf(b.id).filter(p=>p.status==='paid').reduce((u,p)=>u+(+p.amount||0),0),0);
+    const body=c.show.map(b=>{
+      const ps=paysOf(b.id), paid=ps.filter(p=>p.status==='paid').reduce((t,p)=>t+(+p.amount||0),0), due=ps.filter(p=>p.status==='pending').reduce((t,p)=>t+(+p.amount||0),0);
+      const st=b.status==='booked'?(b.date>=today?'Upcoming':'Booked'):(label[b.status]||b.status);
+      const isCx=b.status==='cancelled', rid='cx-'+b.id;
+      const paidCell=(paid?`<span class="pd">${esc(money(paid))} ✓</span>`:'')+(due?`<span class="du">${esc(money(due))} unpaid</span>`:'')||'<span class="mu">–</span>';
+      let tr=`<tr class="cr ${esc(b.status)}">
+        <td data-l="Date" class="cd">${tgBtn(rid)}<button type="button" class="linkbtn dt" data-cgo="${esc(b.date)}" title="Open this day in the diary">${esc(shortDate(b.date))}</button><div class="sub">${hm(b.start_min)}–${hm(b.end_min)}</div></td>
+        <td data-l="Service">${esc(b.service_name)}${b.notes&&!isCx?`<div class="nt">“${esc(b.notes)}”</div>`:''}</td>
+        <td data-l="Price" class="num">${esc(price(b.price,svcFrom(b.service_id)))}</td>
+        <td data-l="Paid" class="num">${paidCell}</td>
+        <td data-l="Status"><span class="st st-${esc(b.status)}">${esc(st)}</span></td></tr>`;
+      tr+=detailRow(b,ps,st,5,rid);
+      return tr}).join('');
+    return `<article class="client">
+      <div class="cl-h"><div><h3>${esc(c.name)}</h3><div class="cl-ct">${c.phones.map(p=>`<a href="tel:${esc(p)}">${esc(p)}</a>`).join(' · ')}${c.emails.length?' · '+c.emails.map(e=>`<a href="mailto:${esc(e)}">${esc(e)}</a>`).join(' · '):''}</div></div>
+        <div class="cl-st"><span><b>${visits.length}</b> visit${visits.length===1?'':'s'}</span><span><b>${esc(money(spent))}</b> spent</span>${paidOnline?`<span><b>${esc(money(paidOnline))}</b> paid online</span>`:''}${upcoming?`<span><b>${upcoming}</b> upcoming</span>`:''}<span><b>${cx}</b> cancelled</span>${ns?`<span><b>${ns}</b> no-show${ns===1?'':'s'}</span>`:''}</div></div>
+      <table class="ctable"><thead><tr><th>Date</th><th>Service</th><th class="num">Price</th><th class="num">Paid</th><th>Status</th></tr></thead><tbody>${body}</tbody></table>
+    </article>`}).join('');
+  const shown=keys.reduce((t,k)=>t+map[k].show.length,0);
+  $('#cList').innerHTML=`<p class="small">${keys.length} client${keys.length===1?'':'s'} · ${shown} ${fname}booking${shown===1?'':'s'}</p>`+html;
+}
+$('#cForm').addEventListener('submit',e=>{e.preventDefault();searchClients(true)});
+$('#cForm').addEventListener('input',()=>{clearTimeout(cTimer);cTimer=setTimeout(()=>{const f=$('#cForm');if(clean(f.first.value)||clean(f.last.value))searchClients(false)},450)});
+$$('.cfil button').forEach(btn=>btn.addEventListener('click',()=>{cFilter=btn.dataset.cf;$$('.cfil button').forEach(x=>x.setAttribute('aria-pressed',x===btn?'true':'false'));searchClients(true)}));
+$('#cList').addEventListener('click',e=>{
+  const t=e.target.closest('button');if(!t)return;
+  if(t.dataset.cgo){diaryDate=t.dataset.cgo;location.hash='#diary'}
+});
+
+function route(){
+  if(!S.admin)return;
+  let v=(location.hash||'#diary').slice(1);if(!['diary','clients','services','settings'].includes(v))v='diary';
+  $('#vDiary').hidden=v!=='diary';$('#vClients').hidden=v!=='clients';$('#vServices').hidden=v!=='services';$('#vSettings').hidden=v!=='settings';
+  $$('#tabs a[data-v]').forEach(a=>{if(a.dataset.v===v)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
+  if(v==='diary')loadDay();if(v==='clients'&&!$('#cList').innerHTML)searchClients(false);if(v==='services')renderSvcs();if(v==='settings')renderSettings();
+}
+addEventListener('hashchange',route);
+setInterval(()=>{if(S.admin&&!$('#vDiary').hidden&&document.visibilityState==='visible')loadDay()},60000);
+
+if(!sb)BK.notConfigured();else boot();
+})();
+</script>
+</body>
+</html>

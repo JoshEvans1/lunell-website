@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<script src="theme.js"></script>
+<title>Lunell Beauty – hair extensions, brows, lashes &amp; spray tans</title>
+<meta name="description" content="Lunell Beauty – hair extensions, brows, lashes and spray tans. Book your appointment online.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Jost:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link rel="icon" href="favicon.png" type="image/png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#ead9cc" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#6a5249" media="(prefers-color-scheme: dark)">
+<meta name="color-scheme" content="light dark">
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="home">
+<header class="top band">
+  <div class="wrap">
+    <div class="bar"><h1 class="adminbrand homebrand"><img class="lg-l" src="logo.png" alt="Lunell Beauty" width="900" height="795"><img class="lg-d" src="logo-light.png" alt="" width="900" height="795"><span class="lbl tagl" id="bizTag">Hair&nbsp;extensions&nbsp;· Brows&nbsp;· Lashes&nbsp;· Spray&nbsp;tans</span></h1></div>
+    <nav class="tabs" aria-label="Pages"><a href="index.html" aria-current="page">Home</a><a href="gallery.html">Gallery</a><a class="tab-book" href="book.html">Book online</a></nav>
+  </div>
+</header>
+<p id="note" class="note" role="status" hidden></p>
+
+<main>
+  <section class="band wrap aboutsec" id="aboutSec" aria-labelledby="aHead">
+    <div class="aphoto"><div class="aph-empty"><img class="lg-l" src="monogram.png" alt="" width="300" height="360"><img class="lg-d" src="monogram-light.png" alt="" width="300" height="360"></div><img class="aph-img" src="about.jpg" alt="Photo of the owner of Lunell Beauty" width="800" height="1000" onerror="this.style.display='none'"></div>
+    <div class="atext">
+      <h2 class="sec" id="aHead">About</h2>
+      <div id="about" class="about"><p>Lunell Beauty offers hair extensions, brows, lashes and spray tans. Book online any time – pick your treatment, choose a time that suits you, and you’ll get a confirmation straight away.</p></div>
+      <a class="btn primary" href="book.html">Book an appointment</a>
+    </div>
+  </section>
+
+  <section class="band wrap twocol" aria-label="Visiting">
+    <div>
+      <h2 class="sec">Visit</h2>
+      <dl class="visit" id="visit"></dl>
+    </div>
+    <div>
+      <h2 class="sec">Opening hours</h2>
+      <table class="hours-t" id="hoursT"><tbody></tbody></table>
+    </div>
+  </section>
+
+  <section class="band ctaband">
+    <div class="wrap center">
+      <h2 class="sec">Ready when you are</h2>
+      <p>Choose your treatment and a time that suits you – it only takes a minute.</p>
+      <a class="btn primary" href="book.html">Book an appointment</a>
+    </div>
+  </section>
+</main>
+<footer class="foot"><a href="book.html">Book online</a> · <a href="privacy.html">Privacy</a> · <a href="admin.html">Owner login</a></footer>
+
+<script src="config.js"></script>
+<script src="common.js"></script>
+<script>
+(function(){
+"use strict";
+var BK=window.BK,$=BK.$,esc=BK.esc,hm=BK.hm,dur=BK.dur,price=BK.price,money=BK.money,FULL=BK.FULL;
+var CATS=[['hair','Hair extensions'],['brows','Brows'],['lashes','Lashes'],['tan','Spray tans']];
+function catOf(s){for(var i=0;i<CATS.length;i++)if(CATS[i][0]===s.category)return s.category;return 'other'}
+
+function renderPrices(services){
+  if(!$('#plist'))return;
+  if(!services.length){$('#plist').innerHTML='<p class="empty">Prices coming soon.</p>';return}
+  var groups=CATS.concat([['other','Other treatments']]);
+  $('#plist').innerHTML=groups.map(function(g){
+    var list=services.filter(function(s){return catOf(s)===g[0]});
+    if(!list.length)return '';
+    return '<div class="pgroup"><h3>'+esc(g[1])+'</h3><ul>'+list.map(function(s){
+      return '<li><span class="pn">'+esc(s.name)+(s.description?'<span class="pd">'+esc(s.description)+'</span>':'')+'</span><span class="pm">'+esc(dur(s.mins))+'</span><span class="pp">'+esc(price(s.price,s.price_from))+'</span></li>';
+    }).join('')+'</ul><a class="small" href="book.html#'+g[0]+'">Book '+esc(g[1].toLowerCase())+' →</a></div>';
+  }).join('');
+  // "From £x" on the treatment cards
+  CATS.forEach(function(c){
+    var el=document.querySelector('[data-from="'+c[0]+'"]');if(!el)return;
+    var list=services.filter(function(s){return catOf(s)===c[0]&&+s.price>0});
+    if(!list.length){el.textContent='';return}
+    var min=Math.min.apply(null,list.map(function(s){return +s.price}));
+    el.textContent='From '+money(min);
+  });
+}
+function renderInfo(cfg){
+  BK.header(cfg);
+  if(cfg.about){var a=$('#about');a.innerHTML='';String(cfg.about).split(/\n\s*\n/).forEach(function(p){var el=document.createElement('p');el.textContent=p.trim();if(el.textContent)a.appendChild(el)})}
+  var rows=[];
+  if(cfg.address)rows.push(['Address',esc(cfg.address)]);
+  if(cfg.phone)rows.push(['Phone','<a href="tel:'+esc(String(cfg.phone).replace(/\s/g,''))+'">'+esc(cfg.phone)+'</a>']);
+  if(cfg.email)rows.push(['Email','<a href="mailto:'+esc(cfg.email)+'">'+esc(cfg.email)+'</a>']);
+  if(cfg.instagram){var h=String(cfg.instagram).replace(/^https?:\/\/(www\.)?instagram\.com\//i,'').replace(/^@/,'').replace(/\/.*$/,'');
+    if(h)rows.push(['Instagram','<a href="https://instagram.com/'+encodeURIComponent(h)+'" target="_blank" rel="noopener">@'+esc(h)+'</a>'])}
+  if(cfg.facebook&&/^https:\/\//.test(cfg.facebook))rows.push(['Facebook','<a href="'+esc(cfg.facebook)+'" target="_blank" rel="noopener">Lunell Beauty on Facebook</a>']);
+  rows.push(['Bookings','<a href="book.html">Book online any time</a>']);
+  $('#visit').innerHTML=rows.map(function(r){return '<div><dt>'+r[0]+'</dt><dd>'+r[1]+'</dd></div>'}).join('');
+  var order=[1,2,3,4,5,6,0];
+  $('#hoursT tbody').innerHTML=order.map(function(d){var h=cfg.hours&&cfg.hours[d];
+    return '<tr><th scope="row">'+FULL[d]+'</th><td>'+(Array.isArray(h)?hm(h[0])+' – '+hm(h[1]):'Closed')+'</td></tr>'}).join('');
+}
+async function load(){
+  var r=await Promise.all([BK.sb.from('settings').select('*').eq('id',1).single(),BK.sb.from('services').select('*').eq('active',true).order('sort').order('name')]);
+  if(r[0].data)renderInfo(r[0].data);
+  if(!$('#plist')){}else if(r[1].error){$('#plist').innerHTML='<p class="empty">Prices aren’t available right now – <a href="book.html">see them on the booking page</a>.</p>'}
+  else renderPrices(r[1].data||[]);
+}
+if(!BK.sb)BK.notConfigured();else load().catch(function(){});
+})();
+</script>
+</body>
+</html>

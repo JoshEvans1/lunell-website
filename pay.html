@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<script src="theme.js"></script>
+<meta name="robots" content="noindex">
+<title>Pay – Lunell Beauty</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Jost:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link rel="icon" href="favicon.png" type="image/png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#ead9cc" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#6a5249" media="(prefers-color-scheme: dark)">
+<meta name="color-scheme" content="light dark">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top band">
+  <div class="wrap">
+    <div class="bar"><h1 class="adminbrand homebrand"><img class="lg-l" src="logo.png" alt="Lunell Beauty" width="900" height="795"><img class="lg-d" src="logo-light.png" alt="" width="900" height="795"><span class="lbl tagl">Hair&nbsp;extensions&nbsp;· Brows&nbsp;· Lashes&nbsp;· Spray&nbsp;tans</span></h1></div>
+    <nav class="tabs" aria-label="Pages"><a href="index.html">Home</a><a href="gallery.html">Gallery</a><a href="#" aria-current="page">Payment</a><a class="tab-book" href="book.html">Book online</a></nav>
+  </div>
+</header>
+<main class="band wrap">
+  <div class="card login" id="box"><p class="empty">Loading your payment…</p></div>
+</main>
+<footer class="foot"><a href="privacy.html">Privacy</a></footer>
+<script src="config.js"></script>
+<script src="common.js"></script>
+<script>
+(function(){
+"use strict";
+var BK=window.BK,$=BK.$,esc=BK.esc,money=BK.money;
+var code=(new URLSearchParams(location.search).get('c')||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
+function show(h){$('#box').innerHTML=h}
+async function load(){
+  if(code.length<8){show('<p class="ok">Link not recognised</p><p>Please use the link from your message, or get in touch with us.</p>');return}
+  var r=await BK.sb.rpc('payment_link',{c:code});
+  var p=r.data&&r.data[0];
+  if(r.error||!p){show('<p class="ok">Link not recognised</p><p>Please use the link from your message, or get in touch with us.</p>');return}
+  if(p.status==='paid'){show('<p class="ok">Already paid</p><p>Thank you'+(p.first_name?', '+esc(p.first_name):'')+' – this payment of <b>'+esc(money(p.amount))+'</b> has been received.</p><p><a href="index.html">Back to Lunell Beauty</a></p>');return}
+  if(p.status!=='pending'||!/^https:\/\//.test(p.url||'')){show('<p class="ok">Link no longer active</p><p>This payment request has been cancelled. Please get in touch if you think that’s a mistake.</p>');return}
+  show('<p class="ok">'+(p.first_name?'Hi '+esc(p.first_name):'Your payment')+'</p><p>Payment to <b>Lunell Beauty</b>'+(p.note?' – '+esc(p.note):'')+'</p><p style="font:500 34px/1.1 \'Cormorant Garamond\',serif;margin:6px 0 18px">'+esc(money(p.amount))+'</p><a class="btn primary" id="go" href="'+esc(p.url)+'">Pay securely</a><p class="small" style="margin-top:14px">Card, Apple Pay or Google Pay. Payments are processed securely by Stripe – taking you there now…</p>');
+  setTimeout(function(){location.href=p.url},1800);
+}
+if(!BK.sb)BK.notConfigured();else load().catch(function(){show('<p class="ok">Something went wrong</p><p>Please try the link again in a moment.</p>')});
+})();
+</script>
+</body>
+</html>
