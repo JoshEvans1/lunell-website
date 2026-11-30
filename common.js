@@ -143,5 +143,8 @@ window.BK = (() => {
     const n = $("#note");
     if (n) { n.textContent = "This site isn't connected to its database yet – fill in config.js (README step 3)."; n.hidden = false; }
   }
-  return { sb, configured, $, $$, esc, pad, hm, toMin, money, price, dur, DAYS, FULL, MON, dow, addDays, daysBetween, longDate, shortDate, localNow, ukPhone, hoursFor, call, header, notConfigured };
+  // Service sections – editable in admin (settings.categories), with sensible defaults
+  const DEFAULT_CATS = [{ id: "hair", name: "Hair" }, { id: "brows", name: "Brows" }, { id: "lashes", name: "Lashes" }, { id: "tan", name: "Spray tans" }];
+  const cats = (cfg) => { const c = cfg && cfg.categories; return Array.isArray(c) && c.length ? c.filter((x) => x && x.id) : DEFAULT_CATS.slice(); };
+  return { sb, configured, cats, DEFAULT_CATS, $, $$, esc, pad, hm, toMin, money, price, dur, DAYS, FULL, MON, dow, addDays, daysBetween, longDate, shortDate, localNow, ukPhone, hoursFor, call, header, notConfigured };
 })();

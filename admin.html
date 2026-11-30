@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<script src="theme.js"></script>
+<script src="theme.js?v=20261130c"></script>
 <meta name="robots" content="noindex">
 <title>Diary – owner</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -14,7 +14,7 @@
 <meta name="theme-color" content="#ead9cc" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#6a5249" media="(prefers-color-scheme: dark)">
 <meta name="color-scheme" content="light dark">
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=20261130c">
 <script>
 /* Shows any loading problem on the page (helps with older browsers) */
 (function(){
@@ -102,8 +102,8 @@
   </section>
 </main>
 
-<script src="config.js"></script>
-<script src="common.js"></script>
+<script src="config.js?v=20261130c"></script>
+<script src="common.js?v=20261130c"></script>
 <script>
 (function(){
 "use strict";
@@ -269,19 +269,19 @@ $('#payForm').addEventListener('submit',async e=>{
 });
 
 /* ---------- services ---------- */
-const SVC_CATS=[['hair','Hair','H','hair'],['brows','Brows','B','brow'],['lashes','Lashes','L','lash'],['tan','Spray tans','T','spray tan'],['','Other','+','']];
+const svcCats=()=>BK.cats(S.cfg).map(c=>[c.id,c.name]).concat([['','Other']]);
 function svcForm(s){return `<form class="sed" data-id="${esc(s.id)}">
     <label class="w">Service<input name="name" value="${esc(s.name)}" required maxlength="80"></label>
-    <label>Category<select name="category">${SVC_CATS.map(c=>`<option value="${c[0]}"${(s.category||"")===c[0]?" selected":""}>${c[1]}</option>`).join("")}</select></label><label>Minutes<input name="mins" type="number" min="5" max="600" step="5" value="${esc(s.mins)}"></label>
+    <label>Section<select name="category">${svcCats().map(c=>`<option value="${esc(c[0])}"${(s.category||"")===c[0]?" selected":""}>${esc(c[1])}</option>`).join("")}</select></label><label>Minutes<input name="mins" type="number" min="5" max="600" step="5" value="${esc(s.mins)}"></label>
     <label>Price (£)<input name="price" type="number" min="0" step="0.5" value="${esc(s.price)}"></label>
     <label class="w">Short description<input name="description" value="${esc(s.description||'')}" maxlength="160"></label>
     <div class="acts"><label class="chkline"><input type="checkbox" name="active"${s.active?' checked':''}> Bookable</label><label class="chkline"><input type="checkbox" name="price_from"${s.price_from?' checked':''}> Starting price (shows £${esc(+s.price||0)}+)</label><button class="primary">Save</button><button type="button" class="ghost warn" data-del="${esc(s.id)}">Delete</button><span class="msg"></span></div>
   </form>`}
 function renderSvcs(){
   S.openSec=S.openSec||{};S.openSvc=S.openSvc||{};
-  const known=SVC_CATS.map(c=>c[0]);
-  const catOf=s=>known.indexOf(s.category||'')>=0?(s.category||''):'';
-  $('#svcEd').innerHTML=SVC_CATS.filter(c=>c[0]!==''||S.services.some(s=>catOf(s)==='')).map(c=>{
+  const all=svcCats(),ids=all.map(c=>c[0]),real=all.length-1;
+  const catOf=s=>ids.indexOf(s.category||'')>=0?(s.category||''):'';
+  $('#svcEd').innerHTML=all.filter(c=>c[0]!==''||S.services.some(s=>catOf(s)==='')).map((c,i)=>{
     const list=S.services.filter(s=>catOf(s)===c[0]);
     const live=list.filter(s=>s.active).length;
     const hint=list.length?`${list.length} service${list.length===1?'':'s'} · ${live} bookable`+(live<list.length?` · ${list.length-live} hidden`:''):'No services yet';
@@ -292,11 +292,20 @@ function renderSvcs(){
         ${s.active?'<span class="sv-b on">Bookable</span>':'<span class="sv-b">Hidden</span>'}
         <span class="ss-ar" aria-hidden="true"></span></summary>${svcForm(s)}</details>`).join('');
     const key='svc-'+(c[0]||'other');
-    return `<details class="sset" data-sec="${key}"${S.openSec[key]?' open':''}><summary><span class="ss-ic" aria-hidden="true">${c[2]}</span><span class="ss-t">${c[1]}<span class="ss-h">${esc(hint)}</span></span><span class="ss-ar" aria-hidden="true"></span></summary>
-      <div class="ss-b svlist">${rows||'<p class="small" style="margin:0 0 10px">Nothing here yet.</p>'}<button type="button" class="ab ab-pay svadd" data-addcat="${esc(c[0])}"><span class="ai" aria-hidden="true">+</span>Add ${c[3]?esc(c[3])+' ':''}service</button></div></details>`;
-  }).join('');
+    const tools=c[0]?`<div class="cat-tools"><label class="ct-name"><span>Section name <span class="opt">shown on the booking page</span></span><input value="${esc(c[1])}" maxlength="40" data-catname="${esc(c[0])}"></label>
+        <div class="ct-acts"><button type="button" class="ab ab-ns" data-catsave="${esc(c[0])}">Save name</button><button type="button" class="ab ab-ns ct-mv" data-catmove="-1" data-cat="${esc(c[0])}"${i===0?' disabled':''} title="Move up" aria-label="Move section up">↑</button><button type="button" class="ab ab-ns ct-mv" data-catmove="1" data-cat="${esc(c[0])}"${i>=real-1?' disabled':''} title="Move down" aria-label="Move section down">↓</button><button type="button" class="ab ab-cx" data-catdel="${esc(c[0])}" data-n="${list.length}">Delete section</button></div><span class="msg ct-msg"></span></div>`
+      :`<p class="small" style="margin:0 0 4px">Services not in any section. Open one and pick a section to move it.</p>`;
+    return `<details class="sset" data-sec="${esc(key)}"${S.openSec[key]?' open':''}><summary><span class="ss-ic" aria-hidden="true">${esc((c[1]||'?').charAt(0).toUpperCase())}</span><span class="ss-t">${esc(c[1])}<span class="ss-h">${esc(hint)}</span></span><span class="ss-ar" aria-hidden="true"></span></summary>
+      <div class="ss-b svlist">${tools}${rows||'<p class="small" style="margin:0 0 4px">No services in this section yet.</p>'}<button type="button" class="ab ab-pay svadd" data-addcat="${esc(c[0])}"><span class="ai" aria-hidden="true">+</span>Add service</button></div></details>`;
+  }).join('')+`<button type="button" class="ab ab-ns catadd" id="catAdd"><span class="ai" aria-hidden="true">+</span>Add a new section</button>`;
   $$('#svcEd details.sset').forEach(d=>d.addEventListener('toggle',()=>{S.openSec[d.dataset.sec]=d.open}));
   $$('#svcEd details.svrow').forEach(d=>d.addEventListener('toggle',()=>{S.openSvc[d.dataset.svc]=d.open}));
+}
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.dataset&&e.target.dataset.catname){e.preventDefault();const b=document.querySelector('[data-catsave="'+e.target.dataset.catname+'"]');if(b)b.click()}});
+async function saveCats(list,msgEl){
+  const {data,error}=await sb.from('settings').update({categories:list}).eq('id',1).select().single();
+  if(error){const m=/categories/.test(error.message||'')?'Run 9_editable_categories.sql in Supabase first (one-off).':'Couldn’t save: '+(error.message||error.code);if(msgEl)msgEl.textContent=m;else note(m);return false}
+  S.cfg=data;return true;
 }
 async function reloadSvcs(){const {data}=await sb.from('services').select('*').order('sort').order('name');S.services=data||[];renderSvcs()}
 
@@ -348,7 +357,7 @@ document.addEventListener('submit',async e=>{
   const m=$('.msg',f);m.textContent='Saving…';
   const row={name:f.name.value.trim()||'Untitled',mins:Math.min(600,Math.max(5,Math.round(+f.mins.value||30))),price:Math.max(0,+f.price.value||0),description:f.description.value.trim(),active:f.active.checked,price_from:f.price_from.checked,category:f.category.value};
   const {error}=await sb.from('services').update(row).eq('id',f.dataset.id);
-  if(error){m.textContent='Couldn’t save';return}const sv=S.services.find(x=>x.id===f.dataset.id);Object.assign(sv,row);S.openSec=S.openSec||{};S.openSec['svc-'+(SVC_CATS.some(c=>c[0]===row.category)?(row.category||'other'):'other')]=true;renderSvcs();const nf=document.querySelector('.sed[data-id="'+f.dataset.id+'"] .msg');if(nf)nf.textContent='Saved ✓';
+  if(error){m.textContent='Couldn’t save';return}const sv=S.services.find(x=>x.id===f.dataset.id);Object.assign(sv,row);S.openSec=S.openSec||{};S.openSec['svc-'+(svcCats().some(c=>c[0]===row.category)?(row.category||'other'):'other')]=true;renderSvcs();const nf=document.querySelector('.sed[data-id="'+f.dataset.id+'"] .msg');if(nf)nf.textContent='Saved ✓';
 });
 document.addEventListener('click',async e=>{
   const t=e.target.closest('button');if(!t)return;
@@ -359,6 +368,22 @@ document.addEventListener('click',async e=>{
   if(t.dataset.st){setStatus(t.dataset.id,t.dataset.st);return}
   if(t.dataset.cancel){arm(t,'Tap again – client gets a text',()=>cancelBooking(t.dataset.cancel));return}
   if(t.dataset.del){const id=t.dataset.del;arm(t,'Tap again to delete',async()=>{const {error}=await sb.from('services').delete().eq('id',id);if(error)note('Couldn’t delete: '+error.message);reloadSvcs()});return}
+  if(t.dataset.catsave){const id=t.dataset.catsave,inp=document.querySelector('input[data-catname="'+id+'"]'),msg=t.closest('.cat-tools').querySelector('.ct-msg');
+    const name=(inp.value||'').trim();if(!name){msg.textContent='Give it a name first';return}
+    const list=BK.cats(S.cfg).map(c=>c.id===id?{id:c.id,name:name}:c);msg.textContent='Saving…';
+    if(await saveCats(list,msg)){renderSvcs();const m2=document.querySelector('[data-catsave="'+id+'"]');if(m2)m2.closest('.cat-tools').querySelector('.ct-msg').textContent='Saved ✓'}return}
+  if(t.dataset.catmove){const id=t.dataset.cat,d=+t.dataset.catmove,list=BK.cats(S.cfg).slice(),i=list.findIndex(c=>c.id===id),j=i+d;
+    if(i<0||j<0||j>=list.length)return;const tmp=list[i];list[i]=list[j];list[j]=tmp;
+    if(await saveCats(list))renderSvcs();return}
+  if(t.dataset.catdel){const id=t.dataset.catdel,n=+t.dataset.n;
+    arm(t,n?'Tap again – '+n+' service'+(n===1?'':'s')+' move to Other':'Tap again to delete',async()=>{
+      const list=BK.cats(S.cfg).filter(c=>c.id!==id);
+      if(n){const {error}=await sb.from('services').update({category:''}).eq('category',id);if(error){note('Couldn’t move services: '+error.message);return}}
+      if(await saveCats(list)){if(n)S.openSec['svc-other']=true;await reloadSvcs()}});return}
+  if(t.id==='catAdd'){const id='s'+Date.now().toString(36),list=BK.cats(S.cfg).concat([{id:id,name:'New section'}]);
+    t.disabled=true;
+    if(await saveCats(list)){S.openSec=S.openSec||{};S.openSec['svc-'+id]=true;renderSvcs();const inp=document.querySelector('input[data-catname="'+id+'"]');if(inp){inp.focus();inp.select()}}else t.disabled=false;
+    return}
   if(t.dataset.addcat!=null&&t.classList.contains('svadd')){const cat=t.dataset.addcat,sort=S.services.reduce((m,x)=>Math.max(m,+x.sort||0),0)+1;
     t.disabled=true;
     const {data,error}=await sb.from('services').insert({name:'New service',mins:30,price:0,sort,active:false,category:cat}).select().single();

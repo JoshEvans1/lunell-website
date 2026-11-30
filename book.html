@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<script src="theme.js"></script>
+<script src="theme.js?v=20261130c"></script>
 <title>Book online – Lunell Beauty</title>
 <meta name="description" content="Book your appointment online.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -14,7 +14,7 @@
 <meta name="theme-color" content="#ead9cc" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#6a5249" media="(prefers-color-scheme: dark)">
 <meta name="color-scheme" content="light dark">
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=20261130c">
 <script>
 /* Shows any loading problem on the page (helps with older browsers) */
 (function(){
@@ -66,15 +66,15 @@
 </main>
 <footer class="foot"><a href="privacy.html">Privacy</a> · <a href="admin.html">Owner login</a></footer>
 
-<script src="config.js"></script>
-<script src="common.js"></script>
+<script src="config.js?v=20261130c"></script>
+<script src="common.js?v=20261130c"></script>
 <script>
 (function(){
 "use strict";
 const {sb,$,esc,hm,money,price,dur,DAYS,MON,dow,addDays,daysBetween,longDate,localNow,hoursFor,call,header}=BK;
 const S={cfg:null,services:[],busy:[]};
 const sel={cat:null,svc:null,date:null,time:null};
-{const h=(location.hash||'').slice(1);if(['hair','brows','lashes','tan'].indexOf(h)>=0)sel.cat=h;}
+{const h=decodeURIComponent((location.hash||'').slice(1));if(h)sel.cat=h;}
 const curSvc=()=>S.services.find(s=>s.id===sel.svc)||null;
 const note=t=>{const n=$('#note');n.textContent=t||'';n.hidden=!t};
 
@@ -86,12 +86,13 @@ function slots(ds,mins){
   for(let t=h[0];t+mins<=h[1];t+=step)out.push({t,free:ahead*1440+t-now.min>=notice&&!busy.some(b=>+b.start_min<t+mins&&t<+b.end_min)});
   return out;
 }
-const CATS=[['hair','Hair'],['brows','Brows'],['lashes','Lashes'],['tan','Tan']];
-const catOf=s=>CATS.some(c=>c[0]===s.category)?s.category:'other';
+const CATS=()=>BK.cats(S.cfg).map(c=>[c.id,c.name]);
+const catOf=s=>CATS().some(c=>c[0]===s.category)?s.category:'other';
 function renderServices(){
   if(!S.services.length){$('#svcList').innerHTML='<p class="empty">No services are available to book right now.</p>';return}
-  const cats=CATS.filter(c=>S.services.some(s=>catOf(s)===c[0]));
+  const cats=CATS().filter(c=>S.services.some(s=>catOf(s)===c[0]));
   if(S.services.some(s=>catOf(s)==='other'))cats.push(['other','Other']);
+  if(sel.cat&&!cats.some(c=>c[0]===sel.cat))sel.cat=null;
   if(!sel.cat&&curSvc())sel.cat=catOf(curSvc());
   if(cats.length===1)sel.cat=cats[0][0];
   const buttons=cats.length>1?`<div class="cats" role="group" aria-label="Type of treatment">${cats.map(c=>`<button type="button" class="cat${sel.cat===c[0]?' on':''}" data-cat="${c[0]}" aria-pressed="${sel.cat===c[0]}">${esc(c[1])}</button>`).join('')}</div>`:'';
