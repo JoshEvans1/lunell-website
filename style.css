@@ -594,3 +594,73 @@ html[data-theme=dark] .dtable tr.cx-more td,html[data-theme=dark] .ctable tr.cx-
 @media screen and (prefers-color-scheme: dark){html:not([data-theme=light]) .sv-b{background:#3a302a;color:#c9b9ad}html:not([data-theme=light]) .sv-b.on{background:#2c3d27;color:#bcd9ad}}
 @media screen{html[data-theme=dark] .sv-b{background:#3a302a;color:#c9b9ad}html[data-theme=dark] .sv-b.on{background:#2c3d27;color:#bcd9ad}}
 .ss-b label.chkline{display:flex;align-items:center;gap:8px;font-size:15px}.svrow .sed .acts{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px}
+
+/* ---- Booking page: who with? ---- */
+.whos{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px}
+.who{display:flex;align-items:center;gap:12px;text-align:left;padding:12px 14px;border:1.5px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink);font:inherit;cursor:pointer;min-height:72px}
+.who:hover{border-color:var(--accent-strong)}
+.who.on{background:#f7ede6;border-color:var(--accent-strong);box-shadow:0 0 0 1px var(--accent-strong)}
+.who-ph{flex:none;width:48px;height:48px;border-radius:50%;object-fit:cover;background:var(--panel)}
+.who-in,.who-any{display:grid;place-items:center;background:var(--accent);color:var(--accent-ink);font:500 20px "Cormorant Garamond",Georgia,serif}
+.who-any{font:400 16px "Jost",sans-serif}
+.who-t{display:grid;gap:1px;min-width:0}
+.who-n{font-weight:600}
+.who-b{font-size:13px;color:var(--mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.stars{font-size:13px;color:#a8743c;font-weight:600}.stars span{color:var(--mute);font-weight:400}.stars.new{color:var(--mute);font-weight:400}
+@media(max-width:600px){.whos{grid-template-columns:minmax(0,1fr)}}
+@media screen and (prefers-color-scheme: dark){html:not([data-theme=light]) .who.on{background:var(--svcon)}html:not([data-theme=light]) .stars{color:#e8b57c}}
+@media screen{html[data-theme=dark] .who.on{background:var(--svcon)}html[data-theme=dark] .stars{color:#e8b57c}}
+
+/* ---- Rating page ---- */
+.revcard{position:static;max-width:520px;margin:0 auto;display:grid;gap:12px;text-align:center}
+.revcard label{text-align:left;display:grid;gap:4px;font-weight:500;font-size:14px}
+.rv-ph{width:84px;height:84px;margin:0 auto}
+.rv-stars{display:flex;justify-content:center;gap:6px}
+.rv-s{background:none;border:0;font-size:42px;line-height:1;color:var(--line);cursor:pointer;padding:4px;min-width:48px;min-height:48px}
+.rv-s.on{color:#d4a55c}
+.rv-s:hover{transform:scale(1.08)}
+
+/* ---- Team: header account button, staff chips, diary switcher ---- */
+.barend{flex-wrap:wrap;justify-content:flex-end}
+.mebtn{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:0 12px 0 4px;border:1.5px solid var(--line);border-radius:99px;color:var(--ink);text-decoration:none;font-size:14px;background:rgba(255,255,255,.25)}
+.mebtn img,.mebtn span{width:30px;height:30px;border-radius:50%;object-fit:cover;display:grid;place-items:center;background:var(--accent);color:var(--accent-ink);font-weight:600}
+.mebtn b{font-weight:500;max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mebtn:hover{border-color:var(--accent-strong)}
+.top .bar>.mebtn{margin-left:auto}
+.schip{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--ink);font-weight:500}
+.schip img,.schip>span{width:22px;height:22px;border-radius:50%;object-fit:cover;display:inline-grid;place-items:center;background:var(--accent);color:var(--accent-ink);font-size:11px;font-weight:600}
+.ovl{color:var(--warn);font-weight:600}
+.dwho{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}
+.dw{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:0 14px 0 5px;border:1.5px solid var(--line);border-radius:99px;background:var(--card);color:var(--ink);font:500 14px "Jost",sans-serif;cursor:pointer}
+.dw img,.dw-i{width:30px;height:30px;border-radius:50%;object-fit:cover;display:grid;place-items:center;background:var(--panel);font-size:13px}
+.dw.on{background:var(--accent);border-color:var(--accent-strong);color:var(--accent-ink)}
+.dw.on .dw-i{background:rgba(255,255,255,.5)}
+
+/* ---- Staff tab ---- */
+#stfList{display:grid;gap:10px;max-width:860px}
+.stf-ic{object-fit:cover;overflow:hidden}
+img.ss-ic{padding:0}
+.stf-in{display:grid;place-items:center;background:var(--accent);color:var(--accent-ink);font:500 18px "Cormorant Garamond",Georgia,serif}
+.stf-ph{display:flex;align-items:center;gap:16px;margin-bottom:14px}
+.stf-big{flex:none;width:84px;height:84px;border-radius:50%;object-fit:cover;font-size:34px}
+.stf-ph>div{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.stf-ph .small{flex-basis:100%}
+.upl{cursor:pointer}
+.stf-h{margin:20px 0 10px;font:600 11px/1 "Jost",sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--accent-strong)}
+.stf-lv{align-self:end;padding-bottom:10px;margin:0}
+.stfm .chkline{margin:4px 0}
+.stf-svcs{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:4px 18px;margin:6px 0 4px;padding:12px 14px;background:var(--panel);border-radius:12px}
+.stf-sg{display:grid;gap:2px;align-content:start}
+.stf-sg>span{font-size:12px;font-weight:600;color:var(--mute);margin:4px 0 2px}
+.stf-sg .chkline{font-size:14px;margin:0}
+.stf-login p{margin:0 0 8px}
+.stf-pw{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.stf-pw input{flex:1 1 200px;width:auto}
+.stf-lmsg{margin-top:8px}
+.rv{padding:10px 0;border-bottom:1px solid var(--line)}
+.rv:last-child{border-bottom:0}
+.rv p{margin:4px 0;font-style:italic}
+.rv.off{opacity:.55}
+.rv-st{color:#d4a55c;letter-spacing:1px}
+.acct{max-width:640px}
+@media(max-width:600px){.mebtn b{display:none}.mebtn{padding:0 4px}}

@@ -86,6 +86,24 @@ window.BK = (() => {
           if (s && s.access_token) { try { await fetch(URL + "/auth/v1/logout", { method: "POST", headers: { apikey: KEY, Authorization: "Bearer " + s.access_token } }); } catch (e) {} }
           return { error: null };
         },
+        updateUser: async function (attrs) {
+          try {
+            var r = await fetch(URL + "/auth/v1/user", { method: "PUT", headers: await headers(), body: JSON.stringify(attrs || {}) });
+            var j = await readJson(r);
+            return r.ok ? { data: j, error: null } : { data: null, error: j || { message: "Update failed" } };
+          } catch (e) { return { data: null, error: { message: String(e) } }; }
+        },
+      },
+      storage: {
+        upload: async function (bucket, path, body, type) {
+          try {
+            var h = await headers({ "Content-Type": type || "application/octet-stream" });
+            var r = await fetch(URL + "/storage/v1/object/" + bucket + "/" + path, { method: "POST", headers: h, body: body });
+            var j = await readJson(r);
+            return r.ok ? { data: { path: path }, error: null } : { data: null, error: j || { message: "Upload failed" } };
+          } catch (e) { return { data: null, error: { message: String(e) } }; }
+        },
+        publicUrl: function (bucket, path) { return URL + "/storage/v1/object/public/" + bucket + "/" + path; },
       },
     };
   }

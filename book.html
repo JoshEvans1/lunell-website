@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<script src="theme.js?v=20261130c"></script>
+<script src="theme.js?v=20261130d"></script>
 <title>Book online – Lunell Beauty</title>
 <meta name="description" content="Book your appointment online.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -14,7 +14,7 @@
 <meta name="theme-color" content="#ead9cc" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#6a5249" media="(prefers-color-scheme: dark)">
 <meta name="color-scheme" content="light dark">
-<link rel="stylesheet" href="style.css?v=20261130c">
+<link rel="stylesheet" href="style.css?v=20261130d">
 <script>
 /* Shows any loading problem on the page (helps with older browsers) */
 (function(){
@@ -42,10 +42,11 @@
   <section id="vBook" class="band wrap">
     <div>
       <div class="step"><h2><span class="n">1</span>Choose a service</h2><div id="svcList"><p class="empty">Loading services…</p></div></div>
-      <div class="step"><h2><span class="n">2</span>Pick a day</h2>
+      <div class="step" id="whoStep" hidden><h2><span class="n">2</span>Who with?</h2><div id="whoList"></div></div>
+      <div class="step"><h2><span class="n" id="nDay">2</span>Pick a day</h2>
         <div class="strip-wrap"><button class="arrow" type="button" data-scroll="-1" aria-label="Earlier days">‹</button><div id="dateStrip" class="strip"></div><button class="arrow" type="button" data-scroll="1" aria-label="Later days">›</button></div>
       </div>
-      <div class="step"><h2><span class="n">3</span>Pick a time</h2><div id="times"></div></div>
+      <div class="step"><h2><span class="n" id="nTime">3</span>Pick a time</h2><div id="times"></div></div>
     </div>
     <aside class="card" id="card" aria-label="Your appointment">
       <div class="card-h">Your appointment</div>
@@ -66,16 +67,23 @@
 </main>
 <footer class="foot"><a href="privacy.html">Privacy</a> · <a href="admin.html">Owner login</a></footer>
 
-<script src="config.js?v=20261130c"></script>
-<script src="common.js?v=20261130c"></script>
+<script src="config.js?v=20261130d"></script>
+<script src="common.js?v=20261130d"></script>
 <script>
 (function(){
 "use strict";
 const {sb,$,esc,hm,money,price,dur,DAYS,MON,dow,addDays,daysBetween,longDate,localNow,hoursFor,call,header}=BK;
-const S={cfg:null,services:[],busy:[]};
-const sel={cat:null,svc:null,date:null,time:null};
+const S={cfg:null,services:[],busy:[],team:[]};
+const sel={cat:null,svc:null,date:null,time:null,who:'any'};
 {const h=decodeURIComponent((location.hash||'').slice(1));if(h)sel.cat=h;}
 const curSvc=()=>S.services.find(s=>s.id===sel.svc)||null;
+// Staff: who does this service, and who we're checking availability for
+const staffMode=()=>S.team.length>0;
+const ableFor=svc=>S.team.filter(p=>!svc||!p.service_ids||!p.service_ids.length||p.service_ids.indexOf(svc.id)>=0);
+const whoIds=()=>{const a=ableFor(curSvc());if(sel.who&&sel.who!=='any'&&a.some(p=>p.id===sel.who))return [sel.who];return a.map(p=>p.id)};
+const whoName=()=>{const p=S.team.find(x=>x.id===sel.who);return p?p.name:'Anyone available'};
+const stars=p=>p.reviews?`<span class="stars" aria-label="Rated ${p.rating} out of 5 from ${p.reviews} review${p.reviews===1?'':'s'}">★ ${(+p.rating).toFixed(1)} <span>(${p.reviews})</span></span>`:'<span class="stars new">New</span>';
+const face=p=>p.photo_url?`<img class="who-ph" src="${esc(p.photo_url)}" alt="" loading="lazy">`:`<span class="who-ph who-in" aria-hidden="true">${esc((p.name||'?').charAt(0))}</span>`;
 const note=t=>{const n=$('#note');n.textContent=t||'';n.hidden=!t};
 
 function days(){const now=localNow(S.cfg.timezone);const n=Math.min(Math.max(+S.cfg.booking_window_days||28,1),365);return Array.from({length:n+1},(_,i)=>addDays(now.date,i))}
@@ -83,7 +91,9 @@ function slots(ds,mins){
   const h=hoursFor(S.cfg,ds);if(!h||!(mins>0))return[];
   const step=Math.max(+S.cfg.slot_step||15,5),now=localNow(S.cfg.timezone),ahead=daysBetween(now.date,ds),notice=+S.cfg.min_notice_mins||0;
   const busy=S.busy.filter(b=>b.date===ds),out=[];
-  for(let t=h[0];t+mins<=h[1];t+=step)out.push({t,free:ahead*1440+t-now.min>=notice&&!busy.some(b=>+b.start_min<t+mins&&t<+b.end_min)});
+  const ids=staffMode()?whoIds():[null];
+  const clear=(id,t)=>!busy.some(b=>(staffMode()?b.staff_id===id:true)&&+b.start_min<t+mins&&t<+b.end_min);
+  for(let t=h[0];t+mins<=h[1];t+=step)out.push({t,free:ahead*1440+t-now.min>=notice&&ids.some(id=>clear(id,t))});
   return out;
 }
 const CATS=()=>BK.cats(S.cfg).map(c=>[c.id,c.name]);
@@ -118,11 +128,22 @@ function renderTimes(){
 }
 function renderSum(){
   const s=curSvc(),t=sel.time;
-  const rows=[['Service',s?s.name:'–'],['Length',s?dur(s.mins):'–'],['Day',sel.date?longDate(sel.date):'–'],['Time',s&&t!=null?hm(t)+' – '+hm(t+(+s.mins)):'–'],['Price',s?price(s.price,s.price_from):'–']];
+  const rows=[['Service',s?s.name:'–']].concat(staffMode()&&s&&ableFor(s).length>1?[['With',whoName()]]:[]).concat([['Length',s?dur(s.mins):'–'],['Day',sel.date?longDate(sel.date):'–'],['Time',s&&t!=null?hm(t)+' – '+hm(t+(+s.mins)):'–'],['Price',s?price(s.price,s.price_from):'–']]);
   $('#sum').innerHTML=rows.map(([k,v])=>`<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join('');
   $('#bookBtn').disabled=!(s&&sel.date&&t!=null);
 }
-function render(){if(!S.cfg)return;header(S.cfg);document.title=(S.cfg.business_name||'Book')+' – book online';renderServices();renderDates();renderTimes();renderSum()}
+function renderWho(){
+  const svc=curSvc(),able=staffMode()&&svc?ableFor(svc):[];
+  if(sel.who!=='any'&&!able.some(p=>p.id===sel.who))sel.who=able.length===1?able[0].id:'any';
+  if(able.length===1)sel.who=able[0].id;
+  const show=able.length>1;
+  $('#whoStep').hidden=!show;$('#nDay').textContent=show?3:2;$('#nTime').textContent=show?4:3;
+  if(!show)return;
+  const card=(id,ph,nm,extra,sub)=>`<button type="button" class="who${sel.who===id?' on':''}" data-who="${esc(id)}" aria-pressed="${sel.who===id}">${ph}<span class="who-t"><span class="who-n">${esc(nm)}</span>${extra}${sub?`<span class="who-b">${esc(sub)}</span>`:''}</span></button>`;
+  $('#whoList').innerHTML=`<div class="whos">`+card('any','<span class="who-ph who-any" aria-hidden="true">✦</span>','Anyone available','','First free person')
+    +able.map(p=>card(p.id,face(p),p.name,stars(p),p.bio)).join('')+`</div>`;
+}
+function render(){if(!S.cfg)return;header(S.cfg);document.title=(S.cfg.business_name||'Book')+' – book online';renderServices();renderWho();renderDates();renderTimes();renderSum()}
 
 async function loadBusy(){
   if(!S.cfg)return;const now=localNow(S.cfg.timezone);
@@ -132,7 +153,10 @@ async function loadBusy(){
 async function load(){
   const [c,s]=await Promise.all([sb.from('settings').select('*').eq('id',1).single(),sb.from('services').select('*').eq('active',true).order('sort').order('name')]);
   if(c.error||s.error){const e=c.error||s.error;note('Online booking is unavailable right now. Please try again later. ('+(e.message||e.code||e.hint||'unknown error')+')');return}
-  S.cfg=c.data;S.services=s.data||[];note('');render();await loadBusy();
+  S.cfg=c.data;S.services=s.data||[];
+  const tm=await sb.rpc('staff_public');S.team=tm.error||!Array.isArray(tm.data)?[]:tm.data;
+  if(staffMode())S.services=S.services.filter(x=>ableFor(x).length>0); // hide treatments nobody is taking bookings for
+  note('');render();await loadBusy();
 }
 
 async function book(f){
@@ -142,11 +166,11 @@ async function book(f){
   if(!BK.ukPhone(phone)){msg.textContent='That mobile number doesn’t look right – e.g. 07700 900123.';return}
   btn.disabled=true;msg.textContent='Booking…';
   try{
-    const r=await call('book',{service_id:svc.id,date:sel.date,start_min:sel.time,name,phone,email:f.cemail.value.trim(),notes:f.cnotes.value.trim(),website:f.website.value});
+    const r=await call('book',{service_id:svc.id,staff_id:staffMode()?(sel.who||'any'):'',date:sel.date,start_min:sel.time,name,phone,email:f.cemail.value.trim(),notes:f.cnotes.value.trim(),website:f.website.value});
     const b=r.booking||{};
     try{localStorage.setItem('bk-me',JSON.stringify({name,phone,email:f.cemail.value.trim()}))}catch(e){}
     f.cnotes.value='';msg.textContent='';
-    $('#done').innerHTML=`<p class="ok">You're booked in.</p><p>${esc(b.service||svc.name)}<br><b>${esc(longDate(sel.date))}, ${hm(sel.time)}–${hm(sel.time+(+svc.mins))}</b><br>${esc(price(svc.price,svc.price_from))}</p><p class="small">${r.texted?'We’ve texted you a confirmation with a link to cancel if you need to.':'Your booking is saved. If you need to change it, please get in touch.'}</p><button type="button" class="ghost" id="again">Book another</button>`;
+    $('#done').innerHTML=`<p class="ok">You're booked in.</p><p>${esc(b.service||svc.name)}${b.staff?' with '+esc(b.staff):''}<br><b>${esc(longDate(sel.date))}, ${hm(sel.time)}–${hm(sel.time+(+svc.mins))}</b><br>${esc(price(svc.price,svc.price_from))}</p><p class="small">${r.texted?'We’ve texted you a confirmation with a link to cancel if you need to.':'Your booking is saved. If you need to change it, please get in touch.'}</p><button type="button" class="ghost" id="again">Book another</button>`;
     f.hidden=true;$('#sum').hidden=true;$('#done').hidden=false;sel.time=null;loadBusy();
   }catch(err){msg.textContent=err.message;if(err.status===409){sel.time=null;loadBusy()}}
   finally{renderSum()}
@@ -156,6 +180,7 @@ document.addEventListener('click',e=>{
   const t=e.target.closest('button');if(!t)return;
   if(t.dataset.cat){sel.cat=t.dataset.cat;const c=curSvc();if(c&&catOf(c)!==sel.cat){sel.svc=null;sel.time=null}render();return}
   if(t.dataset.svc){sel.svc=t.dataset.svc;sel.time=null;render();return}
+  if(t.dataset.who){sel.who=t.dataset.who;sel.time=null;render();return}
   if(t.dataset.date){sel.date=t.dataset.date;sel.time=null;render();return}
   if(t.dataset.t){sel.time=+t.dataset.t;render();if(innerWidth<860)$('#card').scrollIntoView({block:'start'});return}
   if(t.dataset.scroll){$('#dateStrip').scrollBy({left:+t.dataset.scroll*340,behavior:'smooth'});return}

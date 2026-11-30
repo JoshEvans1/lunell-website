@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<script src="theme.js?v=20261130c"></script>
+<script src="theme.js?v=20261130d"></script>
 <meta name="robots" content="noindex">
 <title>Diary – owner</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -14,7 +14,7 @@
 <meta name="theme-color" content="#ead9cc" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#6a5249" media="(prefers-color-scheme: dark)">
 <meta name="color-scheme" content="light dark">
-<link rel="stylesheet" href="style.css?v=20261130c">
+<link rel="stylesheet" href="style.css?v=20261130d">
 <script>
 /* Shows any loading problem on the page (helps with older browsers) */
 (function(){
@@ -32,9 +32,9 @@
 <body>
 <header class="top band">
   <div class="wrap">
-    <div class="bar"><h1 class="adminbrand"><img class="lg-l" src="logo.png" alt="Lunell Beauty" width="900" height="795"><img class="lg-d" src="logo-light.png" alt="" width="900" height="795"><span class="lbl">Diary</span><span class="sr" id="bizName">Diary</span></h1><button class="signout" id="signOut" type="button" hidden>Sign out</button></div>
+    <div class="bar"><h1 class="adminbrand"><img class="lg-l" src="logo.png" alt="Lunell Beauty" width="900" height="795"><img class="lg-d" src="logo-light.png" alt="" width="900" height="795"><span class="lbl">Diary</span><span class="sr" id="bizName">Diary</span></h1><a class="mebtn" id="meBtn" href="#account" hidden></a><button class="signout" id="signOut" type="button" hidden>Sign out</button></div>
     <nav class="tabs" aria-label="Sections" id="tabs" hidden>
-      <a href="#diary" data-v="diary">Diary</a><a href="#clients" data-v="clients">Clients</a><a href="#services" data-v="services">Services</a><a href="#settings" data-v="settings">Settings</a><a class="tab-book" href="index.html" target="_blank" rel="noopener">View website</a>
+      <a href="#diary" data-v="diary">Diary</a><a href="#clients" data-v="clients">Clients</a><a href="#services" data-v="services" data-need="admin">Services</a><a href="#staff" data-v="staff" data-need="owner">Staff</a><a href="#settings" data-v="settings" data-need="owner">Settings</a><a class="tab-book" href="index.html" target="_blank" rel="noopener">View website</a>
     </nav>
   </div>
 </header>
@@ -62,9 +62,11 @@
     <form id="addForm" class="addf" hidden>
       <label class="w">Service<select name="service" required></select></label>
       <label>Start time<input name="time" type="time" required step="300"></label>
+      <label id="addWhoL" hidden>With<select name="who"></select></label>
       <label>Client name<input name="name" required maxlength="80"></label>
       <label>Mobile<input name="phone" type="tel" required></label>
       <label class="w"><span>Notes <span class="opt">optional</span></span><input name="notes" maxlength="500"></label>
+      <label class="chkline w" id="addOvL" hidden><input type="checkbox" name="overlap"> Allow double booking <span class="opt">owner only – lets this overlap another appointment</span></label>
       <div class="acts"><button class="primary">Save booking</button><button type="button" class="ghost" id="addCancel">Close</button><span class="msg" id="addMsg"></span></div>
       <p class="small w" style="margin:0">Bookings you add here get the reminder text, but no confirmation text.</p>
     </form>
@@ -77,6 +79,7 @@
       <div class="w" id="payResult" hidden></div>
     </form>
     <div id="dStats" class="dstats"></div>
+    <div id="dWho" class="dwho" hidden></div>
     <div id="dFil" class="subtabs dfil" role="group" aria-label="Show"></div>
     <div id="dList"></div>
   </section>
@@ -97,29 +100,61 @@
     <div id="svcEd"></div>
   </section>
 
+  <section id="vStaff" class="band wrap view" hidden>
+    <p class="small">Add your team, choose what each person can see, and whether clients can book them online. Give someone a login so they can see their own diary.</p>
+    <div id="stfList"></div>
+  </section>
+
+  <section id="vAccount" class="band wrap view" hidden>
+    <div id="acct"></div>
+  </section>
+
   <section id="vSettings" class="band wrap view" hidden>
     <form id="setForm"></form>
   </section>
 </main>
 
-<script src="config.js?v=20261130c"></script>
-<script src="common.js?v=20261130c"></script>
+<script src="config.js?v=20261130d"></script>
+<script src="common.js?v=20261130d"></script>
 <script>
 (function(){
 "use strict";
 const {sb,$,$$,esc,hm,toMin,money,price,dur,FULL,addDays,longDate,localNow,ukPhone,hoursFor,call}=BK;
 const S={cfg:null,services:[],day:[],pay:[],admin:false};
 let diaryDate=null,dFilter='all';
+// ---- access levels ----
+const can=need=>!S.me?false:need==='owner'?S.me.role==='owner':need==='admin'?(S.me.role==='owner'||S.me.role==='manager'):true;
+const ROLE={owner:'Owner',manager:'Manager',staff:'Staff'};
+// ---- team (names + photos for the diary) ----
+async function loadTeam(){
+  S.team=[];if(!S.staffOn)return;
+  const r=await sb.rpc('staff_names');S.team=r.error||!Array.isArray(r.data)?[]:r.data;
+}
+const teamOn=()=>S.team.filter(p=>p.active).length>1;
+const person=id=>S.team.find(p=>p.id===id)||null;
+const chip=id=>{const p=person(id);if(!p)return '';return `<span class="schip">${p.photo_url?`<img src="${esc(p.photo_url)}" alt="">`:`<span>${esc(p.name.charAt(0))}</span>`}${esc(p.name)}</span>`};
 const note=t=>{const n=$('#note');n.textContent=t||'';n.hidden=!t};
 
 /* ---------- auth ---------- */
 async function boot(){
   const {data:{session}}=await sb.auth.getSession();
   if(!session){showLogin();return}
-  const {data:isAdmin}=await sb.rpc('is_admin');
-  if(!isAdmin){showLogin('This account isn’t set up as an owner yet – see README step 4.');return}
+  // Who is this, and what are they allowed to see? (Falls back to the old owner check if 10_staff.sql hasn't been run.)
+  const acc=await sb.rpc('my_access');
+  if(!acc.error){
+    const me=Array.isArray(acc.data)?acc.data[0]:acc.data;
+    if(!me||!me.role){showLogin('This login isn’t linked to a team member – ask the owner to check the Staff tab.');return}
+    S.me={role:me.role,id:me.staff_id||null,name:me.name||'Owner',seeAll:!!me.see_all,photo:me.photo_url||''};S.staffOn=true;
+  }else{
+    const {data:isAdmin}=await sb.rpc('is_admin');
+    if(!isAdmin){showLogin('This account isn’t set up as an owner yet – see README step 4.');return}
+    S.me={role:'owner',id:null,name:'Owner',seeAll:true,photo:''};S.staffOn=false;
+  }
   S.admin=true;$('#vLogin').hidden=true;$('#signOut').hidden=false;$('#tabs').hidden=false;
-  await loadBase();diaryDate=diaryDate||localNow(S.cfg.timezone).date;route();
+  $$('#tabs [data-need]').forEach(a=>{a.hidden=!can(a.dataset.need)});
+  const mb=$('#meBtn');mb.hidden=false;mb.innerHTML=`${S.me.photo?`<img src="${esc(S.me.photo)}" alt="">`:`<span>${esc(S.me.name.charAt(0))}</span>`}<b>${esc(S.me.name)}</b>`;mb.title='My account';
+  await loadBase();await loadTeam();diaryDate=diaryDate||localNow(S.cfg.timezone).date;
+  S.dStaff=S.dStaff||(S.me.role==='staff'&&S.me.id?S.me.id:'all');route();
 }
 function showLogin(msg){$$('.view').forEach(v=>v.hidden=true);$('#tabs').hidden=true;$('#signOut').hidden=true;$('#vLogin').hidden=false;$('#loginMsg').textContent=msg||''}
 $('#loginForm').addEventListener('submit',async e=>{
@@ -153,9 +188,14 @@ function payCell(b){
 }
 function renderDiary(){
   $('#dDate').value=diaryDate;
+  // Whose diary? (owner/manager/see-all staff can switch between people)
+  const multi=teamOn(), allView=multi&&S.dStaff==='all';
+  const wb=$('#dWho');wb.hidden=!(multi&&S.me&&(S.me.role!=='staff'||S.me.seeAll));
+  if(!wb.hidden)wb.innerHTML=[{id:'all',name:'Everyone'}].concat(S.team.filter(p=>p.active)).map(p=>`<button type="button" class="dw${S.dStaff===p.id?' on':''}" data-dstaff="${esc(p.id)}" aria-pressed="${S.dStaff===p.id}">${p.id==='all'?'<span class="dw-i">✦</span>':p.photo_url?`<img src="${esc(p.photo_url)}" alt="">`:`<span class="dw-i">${esc(p.name.charAt(0))}</span>`}${esc(p.name)}</button>`).join('');
+  const day=S.day.filter(b=>!multi||S.dStaff==='all'||b.staff_id===S.dStaff);
   const h=hoursFor(S.cfg,diaryDate), step=Math.max(+S.cfg.slot_step||15,5);
-  const live=S.day.filter(b=>b.status!=='cancelled').sort((a,b)=>a.start_min-b.start_min);
-  const cancelled=S.day.filter(b=>b.status==='cancelled');
+  const live=day.filter(b=>b.status!=='cancelled').sort((a,b)=>a.start_min-b.start_min);
+  const cancelled=day.filter(b=>b.status==='cancelled');
   const takings=live.filter(b=>b.status!=='no_show').reduce((t,b)=>t+(+b.price||0),0);
   const bookedMins=live.reduce((t,b)=>t+(b.end_min-b.start_min),0);
   const openMins=h?h[1]-h[0]:0;
@@ -165,16 +205,17 @@ function renderDiary(){
     <div class="ds"><b>${esc(money(takings))}</b><span>takings</span></div>
     ${S.pay.some(p=>p.status!=='cancelled')?`<div class="ds"><b>${esc(money(S.pay.filter(p=>p.status==='paid').reduce((t,p)=>t+(+p.amount||0),0)))}</b><span>paid online</span></div><div class="ds"><b>${esc(money(S.pay.filter(p=>p.status==='pending').reduce((t,p)=>t+(+p.amount||0),0)))}</b><span>awaiting payment</span></div>`:''}`;
   const dlab={all:'All',booked:'Booked',done:'Done',no_show:'No-show',cancelled:'Cancelled'};
-  const cnt=k=>k==='all'?S.day.length:S.day.filter(b=>b.status===k).length;
+  const cnt=k=>k==='all'?day.length:day.filter(b=>b.status===k).length;
   $('#dFil').innerHTML=Object.keys(dlab).map(k=>`<button type="button" data-df="${k}" aria-pressed="${dFilter===k}">${dlab[k]} <span class="cn">${cnt(k)}</span></button>`).join('');
   const payAll=id=>S.pay.filter(p=>p.booking_id===id);
   // Build the day: appointments plus the free gaps between them
   const rows=[];let cur=h?h[0]:(live[0]?live[0].start_min:0);
+  if(allView)cur=1e9; // several diaries at once: list appointments only, no free gaps
   for(const b of live){
     if(b.start_min>cur)rows.push({from:cur,to:b.start_min});
     rows.push({b});cur=Math.max(cur,b.end_min);
   }
-  if(h&&cur<h[1])rows.push({from:cur,to:h[1]});
+  if(h&&cur<h[1]&&!allView)rows.push({from:cur,to:h[1]});
   const shownRows=dFilter==='all'?rows:dFilter==='cancelled'?[]:rows.filter(r=>r.b&&r.b.status===dFilter);
   const label={booked:'Booked',done:'Done',no_show:'No-show'};
   const body=shownRows.map(r=>{
@@ -189,7 +230,7 @@ function renderDiary(){
     const rid='dx-'+b.id;
     return `<tr class="bk ${esc(b.status)}">
       <td class="t" data-l="Time">${tgBtn(rid)}${hm(b.start_min)}–${hm(b.end_min)}</td>
-      <td data-l="Client"><b>${esc(b.name)}</b>${b.notes?`<div class="nt">“${esc(b.notes)}”</div>`:''}</td>
+      <td data-l="Client"><b>${esc(b.name)}</b>${allView&&b.staff_id?`<div class="sub">${chip(b.staff_id)}</div>`:''}${b.overlap_ok?'<div class="sub ovl">Double booking</div>':''}${b.notes?`<div class="nt">“${esc(b.notes)}”</div>`:''}</td>
       <td data-l="Service">${esc(b.service_name)}<div class="sub">${esc(dur(b.end_min-b.start_min))}${b.source==='admin'?' · added by you':''}</div></td>
       <td data-l="Phone"><a href="tel:${esc(b.phone)}">${esc(b.phone)}</a>${b.email?`<div class="sub">${esc(b.email)}</div>`:''}</td>
       <td data-l="Price" class="num">${esc(price(b.price,svcFrom(b.service_id)))}</td>
@@ -223,6 +264,11 @@ async function cancelBooking(id){
 function openAdd(at){
   const f=$('#addForm');f.hidden=false;
   f.service.innerHTML=S.services.filter(s=>s.active).map(s=>`<option value="${esc(s.id)}">${esc(s.name)} (${esc(dur(s.mins))}, ${esc(price(s.price,s.price_from))})</option>`).join('');
+  const people=S.team.filter(p=>p.active&&(S.me.role!=='staff'||S.me.seeAll||p.id===S.me.id));
+  $('#addWhoL').hidden=!S.staffOn||!people.length;
+  f.who.innerHTML=people.map(p=>`<option value="${esc(p.id)}">${esc(p.name)}</option>`).join('');
+  const pref=S.dStaff&&S.dStaff!=='all'?S.dStaff:S.me.id;if(pref&&people.some(p=>p.id===pref))f.who.value=pref;
+  $('#addOvL').hidden=!(S.staffOn&&S.me.role==='owner');f.overlap.checked=false;
   const h=hoursFor(S.cfg,diaryDate);if(at!=null)f.time.value=hm(at);else if(!f.time.value)f.time.value=hm(h?h[0]:540);f.scrollIntoView({block:'nearest'});$('#addMsg').textContent='';f.name.focus();
 }
 $('#addForm').addEventListener('submit',async e=>{
@@ -232,8 +278,11 @@ $('#addForm').addEventListener('submit',async e=>{
   if(!phone){m.textContent='That mobile number doesn’t look right.';return}
   const start=toMin(f.time.value);
   m.textContent='Saving…';
-  const {error}=await sb.from('bookings').insert({service_id:svc.id,service_name:svc.name,mins:svc.mins,price:svc.price,date:diaryDate,start_min:start,end_min:start+svc.mins,name:f.name.value.trim(),phone,notes:f.notes.value.trim()||null,source:'admin'});
-  if(error){m.textContent=error.code==='23P01'?'That clashes with another booking.':error.code==='23514'?'That runs past midnight.':'Couldn’t save: '+error.message;return}
+  const row={service_id:svc.id,service_name:svc.name,mins:svc.mins,price:svc.price,date:diaryDate,start_min:start,end_min:start+svc.mins,name:f.name.value.trim(),phone,notes:f.notes.value.trim()||null,source:'admin'};
+  if(S.staffOn&&f.who.value)row.staff_id=f.who.value;
+  if(S.staffOn&&S.me.role==='owner'&&f.overlap.checked)row.overlap_ok=true;
+  const {error}=await sb.from('bookings').insert(row);
+  if(error){m.textContent=error.code==='23P01'?(S.me.role==='owner'&&S.staffOn?'They’re already booked then. Tick “Allow double booking” to add it anyway.':'They’re already booked then – pick another time.'):error.code==='23514'?'That runs past midnight.':'Couldn’t save: '+error.message;return}
   f.reset();f.hidden=true;loadDay();
 });
 
@@ -335,7 +384,8 @@ function renderSettings(){
     <label>Clients can cancel online until<select name="cancel_cutoff_hours">${opt([0,2,6,12,24,48],c.cancel_cutoff_hours,v=>v===0?'The start time':v+' hours before')}</select></label></div>`)
   +sec('sms','✉','Text messages','Reminder '+c.reminder_hours+' hours before',`<div class="grid2">
     <label>Send reminder text<select name="reminder_hours">${opt([2,4,12,24,48],c.reminder_hours,v=>v+' hours before')}</select></label></div>
-    <p class="small" style="margin:10px 0 0">Clients get a confirmation text when they book, and a reminder at this time before their appointment.</p>`)
+    <p class="small" style="margin:10px 0 0">Clients get a confirmation text when they book, and a reminder at this time before their appointment.</p>
+    ${'review_texts' in c?`<label class="chkline" style="margin-top:12px"><input type="checkbox" name="review_texts"${c.review_texts!==false?' checked':''}> Ask clients to rate their visit (text sent about 2 hours after)</label>`:''}`)
   +`<div class="savebar"><button class="primary">Save settings</button><p class="msg" id="setMsg" role="status"></p></div>`;
   $$('#setForm details').forEach(d=>d.addEventListener('toggle',()=>{S.openSec=S.openSec||{};S.openSec[d.dataset.sec]=d.open}));
 }
@@ -344,7 +394,7 @@ $('#setForm').addEventListener('submit',async e=>{
   for(let d=0;d<7;d++){const a=toMin(f['from'+d].value),b=toMin(f['to'+d].value);
     if(f['open'+d].checked){if(b<=a){m.textContent=FULL[d]+': closing time must be after opening.';return}hours[d]=[a,b]}else hours[d]=null}
   const row={business_name:f.business_name.value.trim()||'My Business',tagline:f.tagline.value.trim(),phone:f.phone.value.trim(),address:f.address.value.trim(),email:f.email.value.trim(),instagram:f.instagram.value.trim(),facebook:f.facebook.value.trim(),instagram_feed:f.instagram_feed.value.trim(),about:f.about.value.trim(),
-    slot_step:+f.slot_step.value,booking_window_days:+f.booking_window_days.value,min_notice_mins:+f.min_notice_mins.value,cancel_cutoff_hours:+f.cancel_cutoff_hours.value,reminder_hours:+f.reminder_hours.value,hours};
+    slot_step:+f.slot_step.value,...(f.review_texts?{review_texts:f.review_texts.checked}:{}),booking_window_days:+f.booking_window_days.value,min_notice_mins:+f.min_notice_mins.value,cancel_cutoff_hours:+f.cancel_cutoff_hours.value,reminder_hours:+f.reminder_hours.value,hours};
   m.textContent='Saving…';
   const {data,error}=await sb.from('settings').update(row).eq('id',1).select().single();
   if(error){m.textContent='Couldn’t save: '+error.message;return}
@@ -416,6 +466,7 @@ function detailRow(b,ps,st,cols,rid){
       </dl><div class="bd-acts"><a class="bd-btn" href="tel:${esc(tel)}">Call</a><a class="bd-btn" href="sms:${esc(tel)}">Text</a>${b.email?`<a class="bd-btn" href="mailto:${esc(b.email)}">Email</a>`:''}</div></section>
       <section class="bd-g"><h4>Appointment</h4><dl>
         ${kv('Service',esc(b.service_name))}
+        ${b.staff_id&&person(b.staff_id)?kv('With',chip(b.staff_id)):''}
         ${kv('When',`${esc(shortDate(b.date))}<div class="bd-sm">${hm(b.start_min)}–${hm(b.end_min)} · ${esc(dur(b.end_min-b.start_min))}</div>`)}
         ${kv('Booked',`${esc(stamp(b.created_at))}<div class="bd-sm">${b.source==='admin'?'Added by you':'Online'}</div>`)}
         ${isCx?kv('Cancelled',`<span class="bd-red">${esc(stamp(b.cancelled_at))||'Yes'}</span>`):kv('Status',esc(st))}
@@ -432,7 +483,7 @@ function detailRow(b,ps,st,cols,rid){
   </div></td></tr>`;
 }
 const tgBtn=rid=>`<button type="button" class="cx-tg" aria-expanded="false" aria-controls="${esc(rid)}" title="Show details"><span class="ar" aria-hidden="true">▸</span><span class="sr">Show details</span></button>`;
-document.addEventListener('click',e=>{const f=e.target.closest('[data-df]');if(f){dFilter=f.dataset.df;renderDiary();return}const t=e.target.closest('.cx-tg');if(!t)return;const row=document.getElementById(t.getAttribute('aria-controls'));const open=t.getAttribute('aria-expanded')!=='true';t.setAttribute('aria-expanded',open?'true':'false');if(row)row.hidden=!open});
+document.addEventListener('click',e=>{const ds=e.target.closest('[data-dstaff]');if(ds){S.dStaff=ds.dataset.dstaff;renderDiary();return}const f=e.target.closest('[data-df]');if(f){dFilter=f.dataset.df;renderDiary();return}const t=e.target.closest('.cx-tg');if(!t)return;const row=document.getElementById(t.getAttribute('aria-controls'));const open=t.getAttribute('aria-expanded')!=='true';t.setAttribute('aria-expanded',open?'true':'false');if(row)row.hidden=!open});
 
 /* ---------- clients ---------- */
 const clean=v=>v.replace(/[%*,()"\\]/g,'').trim();
@@ -506,12 +557,146 @@ $('#cList').addEventListener('click',e=>{
   if(t.dataset.cgo){diaryDate=t.dataset.cgo;location.hash='#diary'}
 });
 
+/* ---------- Staff tab (owner only) ---------- */
+const starTxt=n=>'★★★★★'.slice(0,n)+'☆☆☆☆☆'.slice(0,5-n);
+async function loadStaffTab(){
+  if(!S.staffOn){$('#stfList').innerHTML='<p class="empty">One-off setup needed: run <b>10_staff.sql</b> in Supabase, then reload this page.</p>';return}
+  if(!S.staffAll)$('#stfList').innerHTML='<p class="empty">Loading team…</p>';
+  const [a,r]=await Promise.all([sb.from('staff').select('*').order('sort').order('created_at'),sb.from('reviews').select('*').order('created_at.desc').limit(500)]);
+  if(a.error){$('#stfList').innerHTML=`<p class="empty">Couldn’t load the team: ${esc(a.error.message||a.error.code)}</p>`;return}
+  S.staffAll=a.data||[];S.reviews=r.error?[]:(r.data||[]);renderStaff();
+}
+function renderStaff(){
+  S.openSec=S.openSec||{};
+  const cats=BK.cats(S.cfg).map(c=>[c.id,c.name]).concat([['','Other']]);
+  const face=(p,cls)=>p.photo_url?`<img class="${cls}" src="${esc(p.photo_url)}" alt="">`:`<span class="${cls} stf-in" aria-hidden="true">${esc((p.name||'?').charAt(0))}</span>`;
+  $('#stfList').innerHTML=S.staffAll.map(p=>{
+    const mine=!!S.me.id&&p.id===S.me.id;
+    const list=S.reviews.filter(x=>x.staff_id===p.id),shown=list.filter(x=>!x.hidden);
+    const avg=shown.length?shown.reduce((t,x)=>t+x.rating,0)/shown.length:0;
+    const hint=[ROLE[p.role]||p.role,!p.active?'Inactive':p.takes_bookings?'Takes bookings online':'Not bookable online',p.user_id?'Has a login':'No login yet'].join(' · ');
+    const key='stf-'+p.id,all=!p.service_ids||!p.service_ids.length;
+    const svcBoxes=cats.map(c=>{const l=S.services.filter(x=>(x.category||'')===c[0]||(c[0]===''&&!cats.some(k=>k[0]&&k[0]===x.category)));return l.length?`<div class="stf-sg"><span>${esc(c[1])}</span>${l.map(x=>`<label class="chkline"><input type="checkbox" name="svc" value="${esc(x.id)}"${all||p.service_ids.indexOf(x.id)>=0?' checked':''}${all?' disabled':''}> ${esc(x.name)}${x.active?'':' <span class="opt">(hidden)</span>'}</label>`).join('')}</div>`:''}).join('');
+    const login=p.user_id
+      ?`<p><span class="opt">Login</span> <b>${esc(p.email||'(email not stored)')}</b></p>
+        <div class="stf-pw"><input type="text" placeholder="New password (8+ characters)" autocomplete="off" data-pwfor="${esc(p.id)}"><button type="button" class="ab ab-ns" data-setpw="${esc(p.id)}">Reset password</button>${mine?'':`<button type="button" class="ab ab-cx" data-rmlogin="${esc(p.id)}">Remove login</button>`}</div>`
+      :`<p class="small" style="margin:0 0 8px">Give ${esc(p.name)} a login so they can sign in here and see ${p.role==='staff'?'their':'the'} diary. Tell them the password; they can change it under their name at the top.</p>
+        <div class="stf-pw"><input type="email" placeholder="Their email" autocomplete="off" data-newemail="${esc(p.id)}" value="${esc(p.email||'')}"><input type="text" placeholder="Starter password (8+ characters)" autocomplete="off" data-newpw="${esc(p.id)}"><button type="button" class="ab ab-pay" data-mklogin="${esc(p.id)}">Create login</button></div>`;
+    const revs=list.length?list.slice(0,12).map(x=>`<div class="rv${x.hidden?' off':''}"><div><span class="rv-st" aria-label="${x.rating} out of 5">${starTxt(x.rating)}</span> <b>${esc(x.client_name||'Client')}</b> <span class="opt">${esc(x.service_name)} · ${esc(stamp(x.created_at))}</span></div>${x.comment?`<p>“${esc(x.comment)}”</p>`:''}<button type="button" class="linkbtn" data-rvhide="${esc(x.id)}" data-h="${x.hidden?0:1}">${x.hidden?'Show on booking page':'Hide from booking page'}</button></div>`).join(''):'<p class="small" style="margin:0">No ratings yet. Clients get a link to rate their visit after each appointment.</p>';
+    return `<details class="sset stf" data-sec="${esc(key)}"${S.openSec[key]?' open':''}><summary>${face(p,'ss-ic stf-ic')}<span class="ss-t">${esc(p.name)}${mine?' <span class="opt">(you)</span>':''}${shown.length?` <span class="stars">★ ${avg.toFixed(1)} <span>(${shown.length})</span></span>`:''}<span class="ss-h">${esc(hint)}</span></span><span class="ss-ar" aria-hidden="true"></span></summary>
+      <div class="ss-b">
+      <form class="stfm" data-id="${esc(p.id)}">
+        <div class="stf-ph">${face(p,'stf-big')}<div><label class="ab ab-ns upl">Upload photo<input type="file" accept="image/*" data-photo="${esc(p.id)}" hidden></label>${p.photo_url?`<button type="button" class="ab ab-cx" data-photorm="${esc(p.id)}">Remove photo</button>`:''}<p class="small" style="margin:6px 0 0">Shown on the booking page. Square photos look best.</p></div></div>
+        <div class="grid2">
+          <label>Name<input name="name" value="${esc(p.name)}" maxlength="60" required></label>
+          <label><span>Mobile <span class="opt">gets a text for each new booking</span></span><input name="phone" type="tel" value="${esc(p.phone||'')}"></label>
+          <label class="full"><span>Short bio <span class="opt">shown on the booking page</span></span><input name="bio" value="${esc(p.bio||'')}" maxlength="140" placeholder="e.g. Lash & brow specialist"></label>
+        </div>
+        <h4 class="stf-h">Access</h4>
+        <div class="grid2">
+          <label>Level<select name="role"${mine?' disabled':''}>${['owner','manager','staff'].map(r=>`<option value="${r}"${p.role===r?' selected':''}>${ROLE[r]}</option>`).join('')}</select></label>
+          <div class="stf-lv small">${p.role==='owner'?'<b>Owner:</b> everything, including Staff, Settings and payments.':p.role==='manager'?'<b>Manager:</b> all bookings, clients and services. No Staff or Settings tabs.':'<b>Staff:</b> their own bookings and clients only, unless you tick below.'}</div>
+          <label class="chkline full"${p.role==='staff'?'':' hidden'}><input type="checkbox" name="see_all"${p.see_all?' checked':''}> Can see everyone’s bookings</label>
+          <label class="chkline full"><input type="checkbox" name="active"${p.active?' checked':''}${mine?' disabled':''}> Active team member <span class="opt">untick if they leave – keeps their booking history</span></label>
+        </div>
+        <h4 class="stf-h">Online bookings</h4>
+        <label class="chkline"><input type="checkbox" name="takes_bookings"${p.takes_bookings?' checked':''}> Clients can book ${esc(p.name)} online</label>
+        <label class="chkline"><input type="checkbox" name="svc_all"${all?' checked':''}> Does every treatment</label>
+        <div class="stf-svcs">${svcBoxes||'<p class="small">Add services on the Services tab first.</p>'}</div>
+        <div class="savebar"><button class="primary">Save</button><span class="msg"></span></div>
+      </form>
+      <h4 class="stf-h">Login</h4><div class="stf-login">${login}<p class="msg stf-lmsg"></p></div>
+      <h4 class="stf-h">Ratings</h4><div class="stf-revs">${revs}</div>
+      </div></details>`;
+  }).join('')+`<button type="button" class="ab ab-ns catadd" id="stfAdd"><span class="ai" aria-hidden="true">+</span>Add a team member</button>`;
+  $$('#stfList details.sset').forEach(d=>d.addEventListener('toggle',()=>{S.openSec[d.dataset.sec]=d.open}));
+}
+async function afterStaffChange(){await loadTeam();const r=S.me.id&&(S.staffAll||[]).find(p=>p.id===S.me.id);if(r){S.me.name=r.name;S.me.photo=r.photo_url||'';const mb=$('#meBtn');mb.innerHTML=`${S.me.photo?`<img src="${esc(S.me.photo)}" alt="">`:`<span>${esc(S.me.name.charAt(0))}</span>`}<b>${esc(S.me.name)}</b>`}}
+document.addEventListener('submit',async e=>{
+  const f=e.target;if(!f.classList.contains('stfm'))return;e.preventDefault();
+  const m=$('.savebar .msg',f),id=f.dataset.id,old=S.staffAll.find(p=>p.id===id);
+  const role=f.role.value,owners=S.staffAll.filter(p=>p.active&&p.role==='owner'&&p.id!==id).length;
+  if(old.role==='owner'&&(role!=='owner'||!f.active.checked)&&!owners){m.textContent='There must always be at least one active owner.';return}
+  const picked=$$('input[name=svc]',f).filter(x=>x.checked).map(x=>x.value);
+  const row={name:f.name.value.trim()||'Team member',phone:f.phone.value.trim(),bio:f.bio.value.trim(),role,see_all:role==='staff'&&f.see_all.checked,active:f.active.checked,takes_bookings:f.takes_bookings.checked,service_ids:f.svc_all.checked?null:picked};
+  if(!f.svc_all.checked&&!picked.length&&row.takes_bookings){m.textContent='Tick at least one treatment, or “Does every treatment”.';return}
+  m.textContent='Saving…';
+  const {error}=await sb.from('staff').update(row).eq('id',id);
+  if(error){m.textContent='Couldn’t save: '+(error.message||error.code);return}
+  Object.assign(old,row);S.openSec['stf-'+id]=true;renderStaff();await afterStaffChange();
+  const nm=document.querySelector('.stfm[data-id="'+id+'"] .savebar .msg');if(nm)nm.textContent='Saved ✓';
+});
+document.addEventListener('change',async e=>{
+  const t=e.target;
+  if(t.name==='svc_all'&&t.form&&t.form.classList.contains('stfm')){$$('input[name=svc]',t.form).forEach(x=>{x.disabled=t.checked;if(t.checked)x.checked=true});return}
+  if(t.name==='role'&&t.form&&t.form.classList.contains('stfm')){const l=t.form.see_all.closest('label');l.hidden=t.value!=='staff';const d=$('.stf-lv',t.form);d.innerHTML=t.value==='owner'?'<b>Owner:</b> everything, including Staff, Settings and payments.':t.value==='manager'?'<b>Manager:</b> all bookings, clients and services. No Staff or Settings tabs.':'<b>Staff:</b> their own bookings and clients only, unless you tick below.';return}
+  if(t.dataset&&t.dataset.photo&&t.files&&t.files[0]){
+    const id=t.dataset.photo,f=t.closest('.stfm'),m=$('.savebar .msg',f);m.textContent='Uploading photo…';
+    try{
+      const blob=await shrinkPhoto(t.files[0]);const path=id+'/'+Date.now()+'.jpg';
+      const up=await sb.storage.upload('staff-photos',path,blob,'image/jpeg');
+      if(up.error)throw new Error(up.error.message||up.error.error||'Upload failed');
+      const url=sb.storage.publicUrl('staff-photos',path);
+      const {error}=await sb.from('staff').update({photo_url:url}).eq('id',id);if(error)throw new Error(error.message);
+      S.staffAll.find(p=>p.id===id).photo_url=url;S.openSec['stf-'+id]=true;renderStaff();await afterStaffChange();
+    }catch(err){m.textContent='Photo: '+err.message}
+  }
+});
+function shrinkPhoto(file){return new Promise((res,rej)=>{
+  const img=new Image(),u=window.URL.createObjectURL(file);
+  img.onload=()=>{const w=img.naturalWidth,h=img.naturalHeight,sq=Math.min(w,h),size=Math.min(600,sq);const c=document.createElement('canvas');c.width=c.height=size;
+    c.getContext('2d').drawImage(img,(w-sq)/2,(h-sq)/2,sq,sq,0,0,size,size);window.URL.revokeObjectURL(u);
+    c.toBlob(b=>b?res(b):rej(new Error('couldn’t read that photo')),'image/jpeg',0.86)};
+  img.onerror=()=>{window.URL.revokeObjectURL(u);rej(new Error('that file isn’t a photo this browser can read – try a JPG or PNG'))};
+  img.src=u})}
+async function staffAction(btn,body,okMsg){
+  const box=btn.closest('.stf-login'),m=$('.stf-lmsg',box);m.textContent='Working…';btn.disabled=true;
+  try{await call('staff-admin',body);m.textContent=okMsg;await loadStaffTab();const nm=document.querySelector('[data-sec="stf-'+body.staff_id+'"] .stf-lmsg');if(nm)nm.textContent=okMsg}
+  catch(err){m.textContent=err.message;btn.disabled=false}
+}
+document.addEventListener('click',async e=>{
+  const t=e.target.closest('button');if(!t)return;
+  if(t.id==='stfAdd'){t.disabled=true;const sort=(S.staffAll||[]).reduce((m,p)=>Math.max(m,+p.sort||0),0)+1;
+    const {data,error}=await sb.from('staff').insert({name:'New team member',role:'staff',takes_bookings:false,sort}).select().single();
+    if(error){note('Couldn’t add: '+(error.message||error.code));t.disabled=false;return}
+    S.openSec['stf-'+data.id]=true;await loadStaffTab();const i=document.querySelector('.stfm[data-id="'+data.id+'"] input[name=name]');if(i){i.focus();i.select()}return}
+  if(t.dataset.photorm){const id=t.dataset.photorm;const {error}=await sb.from('staff').update({photo_url:''}).eq('id',id);if(!error){S.staffAll.find(p=>p.id===id).photo_url='';renderStaff();await afterStaffChange()}return}
+  if(t.dataset.mklogin){const id=t.dataset.mklogin;staffAction(t,{action:'create_login',staff_id:id,email:(document.querySelector('[data-newemail="'+id+'"]').value||'').trim(),password:document.querySelector('[data-newpw="'+id+'"]').value||''},'Login created ✓ – tell them their email and password.');return}
+  if(t.dataset.setpw){const id=t.dataset.setpw;staffAction(t,{action:'set_password',staff_id:id,password:document.querySelector('[data-pwfor="'+id+'"]').value||''},'Password changed ✓');return}
+  if(t.dataset.rmlogin){const id=t.dataset.rmlogin;arm(t,'Tap again – they won’t be able to sign in',()=>staffAction(t,{action:'remove_login',staff_id:id},'Login removed'));return}
+  if(t.dataset.rvhide){const id=t.dataset.rvhide,h=t.dataset.h==='1';const {error}=await sb.from('reviews').update({hidden:h}).eq('id',id);if(error){note('Couldn’t change that: '+error.message);return}const r=S.reviews.find(x=>x.id===id);if(r)r.hidden=h;renderStaff();return}
+});
+
+/* ---------- My account (everyone) ---------- */
+async function renderAccount(){
+  const me=S.me;
+  $('#acct').innerHTML=`<div class="sset acct"><div class="ss-b">
+    <div class="stf-ph">${me.photo?`<img class="stf-big" src="${esc(me.photo)}" alt="">`:`<span class="stf-big stf-in">${esc(me.name.charAt(0))}</span>`}<div><p class="card-h" style="margin:0">${esc(me.name)}</p><p class="small" style="margin:2px 0 0">${esc(ROLE[me.role]||me.role)}${me.role==='staff'?(me.seeAll?' · can see everyone’s bookings':' · sees own bookings'):''}</p></div></div>
+    <h4 class="stf-h">Change your password</h4>
+    <form id="pwForm" class="grid2"><label>New password<input name="p1" type="password" autocomplete="new-password" minlength="8" required></label><label>Type it again<input name="p2" type="password" autocomplete="new-password" minlength="8" required></label>
+      <div class="savebar full"><button class="primary">Change password</button><span class="msg" id="pwMsg"></span></div></form>
+    ${me.id?'<h4 class="stf-h">Your ratings</h4><div id="myRevs"><p class="small">Loading…</p></div>':''}
+  </div></div>`;
+  if(me.id){const r=await sb.from('reviews').select('*').eq('staff_id',me.id).order('created_at.desc');const l=(r.data||[]).filter(x=>!x.hidden);
+    const avg=l.length?l.reduce((t,x)=>t+x.rating,0)/l.length:0;
+    $('#myRevs').innerHTML=l.length?`<p><span class="stars">★ ${avg.toFixed(1)}</span> from ${l.length} rating${l.length===1?'':'s'}</p>`+l.slice(0,20).map(x=>`<div class="rv"><div><span class="rv-st">${starTxt(x.rating)}</span> <b>${esc(x.client_name||'Client')}</b> <span class="opt">${esc(x.service_name)} · ${esc(stamp(x.created_at))}</span></div>${x.comment?`<p>“${esc(x.comment)}”</p>`:''}</div>`).join(''):'<p class="small" style="margin:0">No ratings yet.</p>'}
+}
+document.addEventListener('submit',async e=>{
+  if(e.target.id!=='pwForm')return;e.preventDefault();const f=e.target,m=$('#pwMsg');
+  if(f.p1.value.length<8){m.textContent='At least 8 characters, please.';return}
+  if(f.p1.value!==f.p2.value){m.textContent='Those don’t match.';return}
+  m.textContent='Saving…';const {error}=await sb.auth.updateUser({password:f.p1.value});
+  m.textContent=error?'Couldn’t change it: '+(error.msg||error.message||error.error_description||'try again'):'Password changed ✓';if(!error)f.reset();
+});
+
 function route(){
   if(!S.admin)return;
-  let v=(location.hash||'#diary').slice(1);if(!['diary','clients','services','settings'].includes(v))v='diary';
-  $('#vDiary').hidden=v!=='diary';$('#vClients').hidden=v!=='clients';$('#vServices').hidden=v!=='services';$('#vSettings').hidden=v!=='settings';
+  let v=(location.hash||'#diary').slice(1);
+  const need={services:'admin',settings:'owner',staff:'owner'};
+  if(!['diary','clients','services','settings','staff','account'].includes(v)||(need[v]&&!can(need[v])))v='diary';
+  ['Diary','Clients','Services','Settings','Staff','Account'].forEach(n=>{$('#v'+n).hidden=v!==n.toLowerCase()});
   $$('#tabs a[data-v]').forEach(a=>{if(a.dataset.v===v)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
-  if(v==='diary')loadDay();if(v==='clients'&&!$('#cList').innerHTML)searchClients(false);if(v==='services')renderSvcs();if(v==='settings')renderSettings();
+  if(v==='diary')loadDay();if(v==='clients'&&!$('#cList').innerHTML)searchClients(false);if(v==='services')renderSvcs();if(v==='settings')renderSettings();if(v==='staff')loadStaffTab();if(v==='account')renderAccount();
 }
 addEventListener('hashchange',route);
 setInterval(()=>{if(S.admin&&!$('#vDiary').hidden&&document.visibilityState==='visible')loadDay()},60000);
