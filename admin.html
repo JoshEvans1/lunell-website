@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<script src="theme.js?v=20261201d"></script>
+<script src="theme.js?v=20261201f"></script>
 <link rel="manifest" href="app-diary.webmanifest">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Lunell">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<script src="app.js?v=20261201d" defer></script>
+<script src="app.js?v=20261201f" defer></script>
 <meta name="robots" content="noindex">
 <title>Diary – owner</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -20,7 +20,7 @@
 <meta name="theme-color" content="#ead9cc" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#6a5249" media="(prefers-color-scheme: dark)">
 <meta name="color-scheme" content="light dark">
-<link rel="stylesheet" href="style.css?v=20261201d">
+<link rel="stylesheet" href="style.css?v=20261201f">
 <script>
 /* Shows any loading problem on the page (helps with older browsers) */
 (function(){
@@ -40,7 +40,7 @@
   <div class="wrap">
     <div class="bar"><h1 class="adminbrand"><img class="lg-l" src="logo.png" alt="Lunell Beauty" width="900" height="795"><img class="lg-d" src="logo-light.png" alt="" width="900" height="795"><span class="lbl">Diary</span><span class="sr" id="bizName">Diary</span></h1><a class="mebtn" id="meBtn" href="#account" hidden></a><button class="signout" id="signOut" type="button" hidden>Sign out</button></div>
     <nav class="tabs" aria-label="Sections" id="tabs" hidden>
-      <a href="#diary" data-v="diary">Diary</a><a href="#clients" data-v="clients" data-need="f:tab_clients">Clients</a><a href="#reviews" data-v="reviews" data-need="team f:tab_reviews">Reviews</a><a href="#services" data-v="services" data-need="admin f:tab_services">Services</a><a href="#staff" data-v="staff" data-need="owner f:staff_accounts">Staff</a><a href="#settings" data-v="settings" data-need="owner">Settings</a><a href="#dev" data-v="dev" data-need="developer">Developer</a><a class="tab-book" href="index.html" target="_blank" rel="noopener">View website</a>
+      <a href="#diary" data-v="diary">Diary</a><a href="#clients" data-v="clients" data-need="f:tab_clients">Clients</a><a href="#reviews" data-v="reviews" data-need="team f:tab_reviews">Reviews</a><a href="#services" data-v="services" data-need="admin f:tab_services">Services</a><a href="#staff" data-v="staff" data-need="admin f:staff_accounts">Staff</a><a href="#settings" data-v="settings" data-need="owner">Settings</a><a href="#dev" data-v="dev" data-need="developer">Developer</a><a class="tab-book" href="index.html" target="_blank" rel="noopener">View website</a>
     </nav>
   </div>
 </header>
@@ -136,8 +136,8 @@
   </section>
 </main>
 
-<script src="config.js?v=20261201d"></script>
-<script src="common.js?v=20261201d"></script>
+<script src="config.js?v=20261201f"></script>
+<script src="common.js?v=20261201f"></script>
 <script>
 (function(){
 "use strict";
@@ -408,11 +408,24 @@ function renderSettings(){
     <label><span>Phone <span class="opt">shown to clients</span></span><input name="phone" value="${esc(c.phone)}"></label>
     <label><span>Email <span class="opt">shown on home page</span></span><input name="email" type="email" value="${esc(c.email||'')}"></label>
     <label class="full">Address<input name="address" value="${esc(c.address)}"></label></div>`)
-  +sec('home','❝','About me page',c.about?(c.about.length>60?c.about.slice(0,60)+'…':c.about):'Not written yet',`
-    <div class="stf-ph">${c.about_photo?`<img class="ab-ph" src="${esc(c.about_photo)}" alt="">`:'<span class="ab-ph stf-in">✦</span>'}<div><label class="ab ab-ns upl">Upload photo<input type="file" accept="image/*" data-aboutphoto hidden></label>${c.about_photo?'<button type="button" class="ab ab-cx" data-aboutphotorm>Remove photo</button>':''}<p class="small" style="margin:6px 0 0">Shown on the home page and About page. A portrait photo works best.</p></div></div>
-    <label><span>Your story <span class="opt">the first paragraph also shows on the home page; leave a blank line between paragraphs</span></span><textarea name="about" rows="8" maxlength="3000">${esc(c.about||'')}</textarea></label>
+  +sec('home','❝','About '+(c.business_name||'the business')+' (home page)',c.about?(c.about.length>60?c.about.slice(0,60)+'…':c.about):'Not written yet',`
+    ${'home_photo' in c?`<div class="stf-ph">${c.home_photo?`<img class="ab-ph" src="${esc(c.home_photo)}" alt="">`:'<span class="ab-ph stf-in">✦</span>'}<div><label class="ab ab-ns upl">Upload photo<input type="file" accept="image/*" data-sphoto="home_photo" hidden></label>${c.home_photo?'<button type="button" class="ab ab-cx" data-sphotorm="home_photo">Remove photo</button>':''}<p class="small" style="margin:6px 0 0">Shown next to “About ${esc(c.business_name||'us')}” on the home page – your salon, your work, or your logo.</p></div></div>`:''}
+    <label><span>About the business <span class="opt">what you do and where – leave a blank line between paragraphs</span></span><textarea name="about" rows="7" maxlength="3000">${esc(c.about||'')}</textarea></label>
+    <p class="msg" id="hpMsg"></p>`)
+  +('about_me' in c?sec('me','☺',(BK.site&&BK.site.about_label==='About us')?'About us page':'About me page',c.about_me?(c.about_me.length>60?c.about_me.slice(0,60)+'…':c.about_me):'Not written yet',`
+    <div class="stf-ph">${c.about_photo?`<img class="ab-ph" src="${esc(c.about_photo)}" alt="">`:'<span class="ab-ph stf-in">✦</span>'}<div><label class="ab ab-ns upl">Upload photo<input type="file" accept="image/*" data-sphoto="about_photo" hidden></label>${c.about_photo?'<button type="button" class="ab ab-cx" data-sphotorm="about_photo">Remove photo</button>':''}<p class="small" style="margin:6px 0 0">A photo of you. A portrait photo works best.</p></div></div>
+    <label><span>Who you are <span class="opt">your story, experience, what you love about the job – leave a blank line between paragraphs</span></span><textarea name="about_me" rows="8" maxlength="4000">${esc(c.about_me||'')}</textarea></label>
     ${'qualifications' in c?`<label style="margin-top:12px"><span>Qualifications <span class="opt">one per line, e.g. Level 3 Lash Technician</span></span><textarea name="quals" rows="5" maxlength="2000">${esc(quals.join('\n'))}</textarea></label>`:''}
-    <p class="msg" id="abMsg"></p>`)
+    <p class="msg" id="abMsg"></p>`):'')
+  +('services_intro' in c?sec('svcp','✂','Services page',c.services_intro?(c.services_intro.length>60?c.services_intro.slice(0,60)+'…':c.services_intro):'Your treatment menu shows automatically',`
+    <label><span>Intro text <span class="opt">optional – shown above your treatment menu. Prices and times come from the Services tab.</span></span><textarea name="services_intro" rows="5" maxlength="3000">${esc(c.services_intro||'')}</textarea></label>`):'')
+  +('seo_title' in c?sec('seo','⌕','Google',(BK.site&&BK.site.search_visible)?'Showing on Google':'Not on Google yet',`
+    <p class="small" style="margin:0 0 12px">${(BK.site&&BK.site.search_visible)?'Your website can be found on Google.':'Your website is hidden from Google for now – your website provider will switch it on when you’re ready.'} Everything below is filled in automatically from your business details – only change it if you want to.</p>
+    <div class="grid2">
+    <label><span>Town or area <span class="opt">e.g. Pontypridd</span></span><input name="seo_area" value="${esc(c.seo_area||'')}" maxlength="80"></label>
+    <label><span>Title on Google <span class="opt">leave blank for automatic</span></span><input name="seo_title" value="${esc(c.seo_title||'')}" maxlength="70" placeholder="${esc((c.business_name||'')+(c.seo_area?' – '+c.seo_area:''))}"></label>
+    <label class="full"><span>Description on Google <span class="opt">about 150 characters, leave blank for automatic</span></span><textarea name="seo_description" rows="3" maxlength="300">${esc(c.seo_description||'')}</textarea></label>
+    <label class="full"><span>What people search for <span class="opt">comma separated, e.g. hair extensions, lash lift</span></span><input name="seo_keywords" value="${esc(c.seo_keywords||'')}" maxlength="300"></label></div>`):'')
   +sec('soc','◎','Socials & gallery',socials.length?socials.join(' · ')+' linked':'Nothing linked yet',`<div class="grid2">
     <label><span>Instagram <span class="opt">e.g. @lunellbeauty</span></span><input name="instagram" value="${esc(c.instagram||'')}"></label>
     <label>Facebook page link<input name="facebook" type="url" placeholder="https://facebook.com/…" value="${esc(c.facebook||'')}"></label>
@@ -434,8 +447,8 @@ $('#setForm').addEventListener('submit',async e=>{
   e.preventDefault();const f=e.target,m=$('#setMsg'),hours={};
   for(let d=0;d<7;d++){const a=toMin(f['from'+d].value),b=toMin(f['to'+d].value);
     if(f['open'+d].checked){if(b<=a){m.textContent=FULL[d]+': closing time must be after opening.';return}hours[d]=[a,b]}else hours[d]=null}
-  const row={business_name:f.business_name.value.trim()||'My Business',tagline:f.tagline.value.trim(),phone:f.phone.value.trim(),address:f.address.value.trim(),email:f.email.value.trim(),instagram:f.instagram.value.trim(),facebook:f.facebook.value.trim(),instagram_feed:f.instagram_feed.value.trim(),about:f.about.value.trim(),...(f.quals?{qualifications:f.quals.value.split('\n').map(x=>x.trim()).filter(Boolean).slice(0,30)}:{}),
-    slot_step:+f.slot_step.value,...(f.review_texts?{review_texts:f.review_texts.checked}:{}),booking_window_days:+f.booking_window_days.value,min_notice_mins:+f.min_notice_mins.value,cancel_cutoff_hours:+f.cancel_cutoff_hours.value,reminder_hours:+f.reminder_hours.value,hours};
+  const row=Object.assign({business_name:f.business_name.value.trim()||'My Business',tagline:f.tagline.value.trim(),phone:f.phone.value.trim(),address:f.address.value.trim(),email:f.email.value.trim(),instagram:f.instagram.value.trim(),facebook:f.facebook.value.trim(),instagram_feed:f.instagram_feed.value.trim(),about:f.about.value.trim(),
+    slot_step:+f.slot_step.value,booking_window_days:+f.booking_window_days.value,min_notice_mins:+f.min_notice_mins.value,cancel_cutoff_hours:+f.cancel_cutoff_hours.value,reminder_hours:+f.reminder_hours.value,hours},f.about_me?{about_me:f.about_me.value.trim()}:{},f.services_intro?{services_intro:f.services_intro.value.trim()}:{},f.seo_title?{seo_title:f.seo_title.value.trim(),seo_description:f.seo_description.value.trim(),seo_area:f.seo_area.value.trim(),seo_keywords:f.seo_keywords.value.trim()}:{},f.quals?{qualifications:f.quals.value.split('\n').map(x=>x.trim()).filter(Boolean).slice(0,30)}:{},f.review_texts?{review_texts:f.review_texts.checked}:{});
   m.textContent='Saving…';
   const {data,error}=await sb.from('settings').update(row).eq('id',1).select().single();
   if(error){m.textContent='Couldn’t save: '+error.message;return}
@@ -449,16 +462,18 @@ function shrinkKeep(file,max){return new Promise((res,rej)=>{const img=new Image
     c.toBlob(b=>b?res(b):rej(new Error('couldn’t read that photo')),'image/jpeg',0.86)};
   img.onerror=()=>{window.URL.revokeObjectURL(u);rej(new Error('that file isn’t a photo this browser can read – try a JPG or PNG'))};img.src=u})}
 document.addEventListener('change',async e=>{
-  const t=e.target;if(!t.hasAttribute||!t.hasAttribute('data-aboutphoto')||!t.files||!t.files[0])return;
-  const m=$('#abMsg');m.textContent='Uploading photo…';
-  try{const blob=await shrinkKeep(t.files[0],1400),path='about/'+Date.now()+'.jpg';
+  const t=e.target;if(!t.hasAttribute||!t.hasAttribute('data-sphoto')||!t.files||!t.files[0])return;
+  const col=t.getAttribute('data-sphoto')==='home_photo'?'home_photo':'about_photo',sec=col==='home_photo'?'home':'me',m=$(col==='home_photo'?'#hpMsg':'#abMsg');
+  if(m)m.textContent='Uploading photo…';
+  try{const blob=await shrinkKeep(t.files[0],1400),path=(col==='home_photo'?'home/':'about/')+Date.now()+'.jpg';
     const up=await sb.storage.upload('brand',path,blob,'image/jpeg');if(up.error)throw new Error(up.error.message||up.error.error||'Upload failed');
-    const url=sb.storage.publicUrl('brand',path);const {data,error}=await sb.from('settings').update({about_photo:url}).eq('id',1).select().single();if(error)throw new Error(error.message);
-    S.cfg=data;S.openSec=S.openSec||{};S.openSec.home=true;renderSettings();$('#abMsg').textContent='Photo updated ✓'}
-  catch(err){m.textContent='Photo: '+err.message}
+    const url=sb.storage.publicUrl('brand',path);const {data,error}=await sb.from('settings').update({[col]:url}).eq('id',1).select().single();if(error)throw new Error(error.message);
+    S.cfg=data;S.openSec=S.openSec||{};S.openSec[sec]=true;renderSettings();const m2=$(col==='home_photo'?'#hpMsg':'#abMsg');if(m2)m2.textContent='Photo updated ✓'}
+  catch(err){if(m)m.textContent='Photo: '+err.message}
 });
-document.addEventListener('click',async e=>{const t=e.target.closest('[data-aboutphotorm]');if(!t)return;
-  const {data,error}=await sb.from('settings').update({about_photo:''}).eq('id',1).select().single();if(!error){S.cfg=data;renderSettings()}});
+document.addEventListener('click',async e=>{const t=e.target.closest('[data-sphotorm]');if(!t)return;
+  const col=t.getAttribute('data-sphotorm')==='home_photo'?'home_photo':'about_photo';
+  const {data,error}=await sb.from('settings').update({[col]:''}).eq('id',1).select().single();if(!error){S.cfg=data;renderSettings()}});
 
 /* ---------- events ---------- */
 document.addEventListener('submit',async e=>{
@@ -567,15 +582,24 @@ async function searchClients(force){
     if(!p.error&&p.data)pays=pays.concat(p.data);
   }
   await loadRatings(rows.map(b=>b.id));
+  const lk=await sb.from('client_links').select('*');S.clientLinks=lk.error?[]:(lk.data||[]);
   if(seq!==cSeq)return;
-  renderClients(rows,pays,all);
+  S.lastClients=[rows,pays,all];renderClients(rows,pays,all);
 }
 function renderClients(rows,pays,all){
   if(!rows.length){$('#cList').innerHTML=`<p class="empty">${all?'No bookings yet.':'No bookings found under that name.'}</p>`;return}
   const today=localNow(S.cfg.timezone).date, map={}, order=[];
   const want=b=>cFilter==='upcoming'?(b.status==='booked'&&b.date>=today):cFilter==='cancelled'?b.status==='cancelled':true;
-  rows.forEach(b=>{const k=cKey(b);if(!map[k]){map[k]={name:b.name,phones:[],emails:[],list:[]};order.push(k)}
-    const c=map[k];c.list.push(b);if(b.phone&&!c.phones.some(x=>x.replace(/\D/g,'')===String(b.phone).replace(/\D/g,'')))c.phones.push(b.phone);if(b.email&&c.emails.indexOf(b.email)<0)c.emails.push(b.email)});
+  // Group bookings into clients: same phone or same email (with the same first name), plus any manual merges
+  const par={},find=k=>{while(par[k]!==k){par[k]=par[par[k]];k=par[k]}return k},join=(a,b)=>{if(!(a in par))par[a]=a;if(!(b in par))par[b]=b;const x=find(a),y=find(b);if(x!==y)par[y]=x};
+  const idKeys=b=>{const first=String(b.name||'').trim().split(/\s+/)[0].toLowerCase(),ph=String(b.phone||'').replace(/\D/g,'').replace(/^44/,'0'),em=String(b.email||'').trim().toLowerCase(),ks=[];
+    if(ph)ks.push('p:'+ph+'|'+first);if(em)ks.push('e:'+em+'|'+first);if(!ks.length)ks.push('n:'+String(b.name||'').trim().toLowerCase());return ks};
+  const bk={};rows.forEach(b=>{const ks=idKeys(b);bk[b.id]=ks;ks.forEach(k=>{if(!(k in par))par[k]=k});for(let i=1;i<ks.length;i++)join(ks[0],ks[i])});
+  (S.clientLinks||[]).forEach(l=>{if(l.a in par&&l.b in par)join(l.a,l.b)});
+  rows.forEach(b=>{const k=find(bk[b.id][0]);if(!map[k]){map[k]={name:b.name,phones:[],emails:[],list:[],keys:[]};order.push(k)}
+    const c=map[k];c.list.push(b);bk[b.id].forEach(x=>{if(c.keys.indexOf(x)<0)c.keys.push(x)});
+    if(String(b.name||'').trim().split(/\s+/).length>String(c.name||'').trim().split(/\s+/).length)c.name=b.name; // full name if we have it
+    if(b.phone&&!c.phones.some(x=>x.replace(/\D/g,'')===String(b.phone).replace(/\D/g,'')))c.phones.push(b.phone);if(b.email&&c.emails.indexOf(b.email)<0)c.emails.push(b.email)});
   let keys=order.filter(k=>map[k].list.some(want));
   if(cFilter==='upcoming'){keys.forEach(k=>map[k].show=map[k].list.filter(want).sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:a.start_min-b.start_min));keys.sort((a,b)=>{const x=map[a].show[0],y=map[b].show[0];return x.date<y.date?-1:x.date>y.date?1:x.start_min-y.start_min})}
   else{keys.forEach(k=>map[k].show=map[k].list.filter(want));keys.sort((a,b)=>map[a].name.localeCompare(map[b].name,'en-GB',{sensitivity:'base'}))}
@@ -603,7 +627,11 @@ function renderClients(rows,pays,all){
         <td data-l="Status"><span class="st st-${esc(b.status)}">${esc(st)}</span></td></tr>`;
       tr+=detailRow(b,ps,st,5,rid);
       return tr}).join('');
-    return `<article class="client">
+    const linked=(S.clientLinks||[]).filter(l=>c.keys.indexOf(l.a)>=0&&c.keys.indexOf(l.b)>=0);
+    const mergeBtns=!can('admin')?'':S.mergeFrom?(S.mergeFrom===c.keys[0]?`<button type="button" class="ab ab-cx" data-mcancel>Cancel merge</button>`:`<button type="button" class="ab ab-ns" data-minto="${esc(c.keys[0])}">Merge into this client</button>`)
+      :`<button type="button" class="ab ab-ns" data-mfrom="${esc(c.keys[0])}" title="Same person booked with a different number or email">Merge…</button>${linked.length?`<button type="button" class="ab ab-cx" data-munlink="${esc(linked.map(l=>l.id).join(','))}">Undo merge</button>`:''}`;
+    return `<article class="client${S.mergeFrom===c.keys[0]?' merging':''}">
+      ${mergeBtns?`<div class="cl-mg">${mergeBtns}</div>`:''}
       <div class="cl-h"><div><h3>${esc(c.name)}</h3><div class="cl-ct">${c.phones.map(p=>`<a href="tel:${esc(p)}">${esc(p)}</a>`).join(' · ')}${c.emails.length?' · '+c.emails.map(e=>`<a href="mailto:${esc(e)}">${esc(e)}</a>`).join(' · '):''}</div></div>
         <div class="cl-st"><span><b>${visits.length}</b> visit${visits.length===1?'':'s'}</span><span><b>${esc(money(spent))}</b> spent</span>${paidOnline?`<span><b>${esc(money(paidOnline))}</b> paid online</span>`:''}${upcoming?`<span><b>${upcoming}</b> upcoming</span>`:''}<span><b>${cx}</b> cancelled</span>${ns?`<span><b>${ns}</b> no-show${ns===1?'':'s'}</span>`:''}</div></div>
       <table class="ctable"><thead><tr><th>Date</th><th>Service</th><th class="num">Price</th><th class="num">Paid</th><th>Status</th></tr></thead><tbody>${body}</tbody></table>
@@ -614,9 +642,18 @@ function renderClients(rows,pays,all){
 $('#cForm').addEventListener('submit',e=>{e.preventDefault();searchClients(true)});
 $('#cForm').addEventListener('input',()=>{clearTimeout(cTimer);cTimer=setTimeout(()=>{const f=$('#cForm');if(clean(f.first.value)||clean(f.last.value))searchClients(false)},450)});
 $$('.cfil button').forEach(btn=>btn.addEventListener('click',()=>{cFilter=btn.dataset.cf;$$('.cfil button').forEach(x=>x.setAttribute('aria-pressed',x===btn?'true':'false'));searchClients(true)}));
-$('#cList').addEventListener('click',e=>{
+$('#cList').addEventListener('click',async e=>{
   const t=e.target.closest('button');if(!t)return;
-  if(t.dataset.cgo){diaryDate=t.dataset.cgo;location.hash='#diary'}
+  if(t.dataset.cgo){diaryDate=t.dataset.cgo;location.hash='#diary';return}
+  const again=()=>{if(S.lastClients)renderClients.apply(null,S.lastClients)};
+  if(t.dataset.mfrom){S.mergeFrom=t.dataset.mfrom;again();const n=$('#cList');n.insertAdjacentHTML('afterbegin','<p class="note mgnote">Now tap <b>Merge into this client</b> on the other record for the same person.</p>');return}
+  if(t.hasAttribute('data-mcancel')){S.mergeFrom=null;again();return}
+  if(t.dataset.minto){const a=S.mergeFrom,b=t.dataset.minto;S.mergeFrom=null;
+    const r=await sb.from('client_links').insert({a,b});if(r.error){alert('Couldn’t merge: '+(r.error.message||r.error.code));again();return}
+    searchClients(true);return}
+  if(t.dataset.munlink){if(!confirm('Split these back into separate clients?'))return;
+    const ids=t.dataset.munlink.split(',');const r=await sb.from('client_links').delete().in('id',ids);if(r.error){alert('Couldn’t undo: '+(r.error.message||r.error.code));return}
+    searchClients(true);return}
 });
 
 /* ---------- Staff tab (owner only) ---------- */
@@ -626,13 +663,80 @@ async function loadStaffTab(){
   if(!S.staffAll)$('#stfList').innerHTML='<p class="empty">Loading team…</p>';
   const [a,r]=await Promise.all([sb.from('staff').select('*').order('sort').order('created_at'),sb.from('reviews').select('*').order('created_at.desc').limit(500)]);
   if(a.error){$('#stfList').innerHTML=`<p class="empty">Couldn’t load the team: ${esc(a.error.message||a.error.code)}</p>`;return}
-  S.staffAll=a.data||[];S.reviews=r.error?[]:(r.data||[]);renderStaff();
+  S.staffAll=a.data||[];S.reviews=r.error?[]:(r.data||[]);
+  const [to,rq]=await Promise.all([sb.from('staff_time_off').select('*').order('from_date'),sb.from('staff_requests').select('*').eq('status','pending').order('created_at')]);
+  S.timeOff=to.error?null:(to.data||[]);S.requests=rq.error?[]:(rq.data||[]);
+  renderStaff();
 }
+/* ---------- Working hours, breaks and time off (owners + managers) ---------- */
+const DAY_ORDER=[1,2,3,4,5,6,0];
+function hoursBlock(p){
+  if(!('work_hours' in p))return '<p class="small">Run <b>15_pages_hours_clients.sql</b> in Supabase to switch on working hours.</p>';
+  const own=p.work_hours&&typeof p.work_hours==='object',shop=S.cfg.hours||{};
+  const row=d=>{const w=own?p.work_hours[d]:shop[d],on=Array.isArray(w),dv=on?w:(Array.isArray(shop[d])?shop[d]:[540,1020]);
+    return `<div class="hrow"><label class="chk"><input type="checkbox" name="won${d}"${on?' checked':''}> ${FULL[d]}</label><input type="time" name="wfrom${d}" value="${hm(dv[0])}" step="900" aria-label="${FULL[d]} start"><span>to</span><input type="time" name="wto${d}" value="${hm(dv[1])}" step="900" aria-label="${FULL[d]} finish"></div>`};
+  const brk=(b,i)=>`<div class="hrow brow"><select name="bday${i}" aria-label="Break day"><option value="">Every day</option>${DAY_ORDER.map(d=>`<option value="${d}"${b.day!==null&&b.day!==undefined&&+b.day===d?' selected':''}>${FULL[d]}</option>`).join('')}</select><input type="time" name="bfrom${i}" value="${hm(+b.start)}" step="300" aria-label="Break start"><span>to</span><input type="time" name="bto${i}" value="${hm(+b.end)}" step="300" aria-label="Break end"><button type="button" class="ab ab-cx" data-brm="${i}" aria-label="Remove break">✕</button></div>`;
+  const breaks=Array.isArray(p.breaks)?p.breaks:[];
+  const today=localNow(S.cfg.timezone).date,offs=(S.timeOff||[]).filter(t=>t.staff_id===p.id&&t.to_date>=today);
+  return `<form class="hrsf" data-id="${esc(p.id)}">
+    <label class="chkline"><input type="checkbox" name="own"${own?' checked':''}> ${esc(p.name)} works different hours from the shop</label>
+    <div class="hours whours"${own?'':' hidden'}>${DAY_ORDER.map(row).join('')}</div>
+    <label class="chkline"><input type="checkbox" name="outside"${p.outside_hours?' checked':''}> Can be booked outside the shop’s opening hours <span class="opt">e.g. late evenings or Sundays</span></label>
+    <h5 class="stf-h5">Breaks <span class="opt">times nobody can book ${esc(p.name)}</span></h5>
+    <div class="breaks" data-n="${breaks.length}">${breaks.map(brk).join('')}</div>
+    <button type="button" class="ab ab-ns" data-badd><span class="ai" aria-hidden="true">+</span>Add a break</button>
+    <div class="savebar"><button class="primary">Save hours</button><span class="msg"></span></div>
+  </form>
+  ${S.timeOff?`<h5 class="stf-h5">Time off <span class="opt">holidays and days off – ${esc(p.name)} can’t be booked on these days</span></h5>
+  <ul class="toff">${offs.length?offs.map(t=>`<li><span>${esc(shortDate(t.from_date))}${t.to_date!==t.from_date?' – '+esc(shortDate(t.to_date)):''}${t.reason?' · '+esc(t.reason):''}</span><button type="button" class="ab ab-cx" data-torm="${esc(t.id)}">Remove</button></li>`).join(''):'<li class="small">None booked.</li>'}</ul>
+  <form class="toadd" data-id="${esc(p.id)}"><label>From<input type="date" name="a" required min="${today}"></label><label>To<input type="date" name="b" required min="${today}"></label><label>Reason <span class="opt">optional</span><input name="r" maxlength="80" placeholder="e.g. Holiday"></label><button class="ab ab-ns">Add time off</button><span class="msg"></span></form>`:''}`;
+}
+function requestsBlock(){
+  const rq=S.requests||[];if(!rq.length)return '';
+  const nm=id=>{const p=(S.staffAll||[]).find(x=>x.id===id);return p?p.name:'Someone'};
+  return `<section class="reqs"><h3 class="stf-h first">Requests waiting</h3>${rq.map(r=>`<div class="req"><div><b>${esc(nm(r.staff_id))}</b> · ${r.kind==='time_off'?'Time off '+esc(shortDate(r.from_date))+(r.to_date&&r.to_date!==r.from_date?' – '+esc(shortDate(r.to_date)):''):'Change of hours'}${r.details?`<div class="small">“${esc(r.details)}”</div>`:''}</div><div class="req-b"><button type="button" class="ab ab-pay" data-rqok="${esc(r.id)}">${r.kind==='time_off'?'Approve':'Done'}</button><button type="button" class="ab ab-cx" data-rqno="${esc(r.id)}">Decline</button></div></div>`).join('')}</section>`;
+}
+function readHours(f){
+  const own=f.own.checked,wh={};
+  if(own)for(const d of DAY_ORDER){if(f['won'+d].checked){const a=toMin(f['wfrom'+d].value),b=toMin(f['wto'+d].value);if(!(b>a))throw new Error(FULL[d]+': finish time must be after start.');wh[d]=[a,b]}else wh[d]=null}
+  const br=[];$$('.brow',f).forEach((r,i)=>{const sel=$('select',r),ins=$$('input',r),a=toMin(ins[0].value),b=toMin(ins[1].value);if(!(b>a))throw new Error('A break finishes before it starts.');br.push({day:sel.value===''?null:+sel.value,start:a,end:b})});
+  return {own:own?wh:null,breaks:br,outside:f.outside.checked};
+}
+document.addEventListener('change',e=>{const t=e.target;if(t.name==='own'&&t.closest('.hrsf')){$('.whours',t.closest('.hrsf')).hidden=!t.checked}});
+document.addEventListener('click',async e=>{
+  const t=e.target.closest('button');if(!t)return;
+  if(t.hasAttribute('data-badd')){const f=t.closest('.hrsf'),box=$('.breaks',f),i=Date.now()%100000;
+    box.insertAdjacentHTML('beforeend',`<div class="hrow brow"><select aria-label="Break day"><option value="">Every day</option>${DAY_ORDER.map(d=>`<option value="${d}">${FULL[d]}</option>`).join('')}</select><input type="time" value="13:00" step="300" aria-label="Break start"><span>to</span><input type="time" value="13:30" step="300" aria-label="Break end"><button type="button" class="ab ab-cx" data-brm="${i}" aria-label="Remove break">✕</button></div>`);return}
+  if(t.hasAttribute('data-brm')){t.closest('.brow').remove();return}
+  if(t.dataset.torm){if(!confirm('Remove this time off?'))return;const r=await sb.from('staff_time_off').delete().eq('id',t.dataset.torm);if(r.error){alert(r.error.message);return}await loadStaffTab();return}
+  if(t.dataset.rqok||t.dataset.rqno){const id=t.dataset.rqok||t.dataset.rqno,ok=!!t.dataset.rqok,r=(S.requests||[]).find(x=>x.id===id);if(!r)return;
+    if(ok&&r.kind==='time_off'&&r.from_date){const a=await sb.from('staff_time_off').insert({staff_id:r.staff_id,from_date:r.from_date,to_date:r.to_date||r.from_date,reason:r.details||''});if(a.error){alert('Couldn’t add the time off: '+a.error.message);return}}
+    await sb.from('staff_requests').update({status:ok?'approved':'declined',decided_at:new Date().toISOString()}).eq('id',id);
+    if(ok&&r.kind==='hours'){S.openSec['stf-'+r.staff_id]=true}
+    await loadStaffTab();return}
+});
+document.addEventListener('submit',async e=>{
+  const f=e.target;
+  if(f.classList.contains('hrsf')){e.preventDefault();const m=$('.savebar .msg',f);let h;try{h=readHours(f)}catch(err){m.textContent=err.message;return}
+    m.textContent='Saving…';const r=await sb.rpc('set_staff_hours',{p_staff:f.dataset.id,p_hours:h.own,p_breaks:h.breaks,p_outside:h.outside});
+    if(r.error){m.textContent='Couldn’t save: '+(r.error.message||r.error.code);return}
+    const p=S.staffAll.find(x=>x.id===f.dataset.id);if(p){p.work_hours=h.own;p.breaks=h.breaks;p.outside_hours=h.outside}
+    S.openSec['stf-'+f.dataset.id]=true;renderStaff();const nm=document.querySelector('.hrsf[data-id="'+f.dataset.id+'"] .savebar .msg');if(nm)nm.textContent='Saved ✓';return}
+  if(f.classList.contains('toadd')){e.preventDefault();const m=$('.msg',f);if(f.b.value<f.a.value){m.textContent='“To” is before “From”.';return}
+    const r=await sb.from('staff_time_off').insert({staff_id:f.dataset.id,from_date:f.a.value,to_date:f.b.value,reason:f.r.value.trim()});
+    if(r.error){m.textContent='Couldn’t add: '+(r.error.message||r.error.code);return}
+    S.openSec['stf-'+f.dataset.id]=true;await loadStaffTab();return}
+});
 function renderStaff(){
   S.openSec=S.openSec||{};
   const cats=BK.cats(S.cfg).map(c=>[c.id,c.name]).concat([['','Other']]);
   const face=(p,cls)=>p.photo_url?`<img class="${cls}" src="${esc(p.photo_url)}" alt="">`:`<span class="${cls} stf-in" aria-hidden="true">${esc((p.name||'?').charAt(0))}</span>`;
-  $('#stfList').innerHTML=S.staffAll.map(p=>{
+  if(!can('owner')){
+    $('#stfList').innerHTML=requestsBlock()+'<p class="small">As a manager you can set everyone’s working hours, breaks and time off.</p>'+S.staffAll.filter(p=>p.active&&p.takes_bookings&&p.role!=='developer').map(p=>{const key='stf-'+p.id;
+      return `<details class="sset stf" data-sec="${esc(key)}"${S.openSec[key]?' open':''}><summary>${face(p,'ss-ic stf-ic')}<span class="ss-t">${esc(p.name)}<span class="ss-h">${esc(ROLE[p.role]||p.role)}</span></span><span class="ss-ar" aria-hidden="true"></span></summary><div class="ss-b">${hoursBlock(p)}</div></details>`}).join('');
+    $$('#stfList details.sset').forEach(d=>d.addEventListener('toggle',()=>{S.openSec[d.dataset.sec]=d.open}));return;
+  }
+  $('#stfList').innerHTML=requestsBlock()+S.staffAll.map(p=>{
     const mine=!!S.me.id&&p.id===S.me.id;
     if(p.role==='developer'&&!can('developer'))return `<details class="sset stf locked"><summary>${face(p,'ss-ic stf-ic')}<span class="ss-t">${esc(p.name)} <span class="lockb">Developer</span><span class="ss-h">Builds and looks after this website · can’t be changed or removed here</span></span></summary></details>`;
     const list=S.reviews.filter(x=>x.staff_id===p.id),shown=list.filter(x=>!x.hidden);
@@ -667,6 +771,7 @@ function renderStaff(){
         <div class="stf-svcs">${svcBoxes||'<p class="small">Add services on the Services tab first.</p>'}</div>
         <div class="savebar"><button class="primary">Save</button><span class="msg"></span></div>
       </form>
+      <h4 class="stf-h">Hours &amp; time off</h4>${hoursBlock(p)}
       <h4 class="stf-h">Login</h4><div class="stf-login">${login}<p class="msg stf-lmsg"></p></div>
       <h4 class="stf-h">Reviews</h4><p class="small" style="margin:0">${shown.length?`★ ${avg.toFixed(1)} from ${shown.length} review${shown.length===1?'':'s'}. `:'No reviews yet. '}<a href="#reviews" data-rvgo="${esc(p.id)}">See ${esc(p.name)}’s reviews →</a></p>
       ${mine?'':`<div class="stf-del"><button type="button" class="ab ab-cx" data-stfdel="${esc(p.id)}"><span class="ai" aria-hidden="true">✕</span>Delete ${esc(p.name)}</button><span class="small">Removes them and their login. Past appointments and ratings are kept.</span><p class="msg stf-dmsg"></p></div>`}
@@ -778,7 +883,7 @@ document.addEventListener('click',async e=>{
 });
 
 /* ---------- Developer tab (developer only) ---------- */
-const DEV_FEATS=[['Pages',[['page_gallery','Gallery page'],['page_about','About page'],['home_reviews','Reviews on the home page']]],
+const DEV_FEATS=[['Pages',[['page_gallery','Gallery page'],['page_about','About page'],['page_services','Services page'],['home_reviews','Reviews on the home page']]],
   ['Admin tabs',[['tab_clients','Clients tab'],['tab_reviews','Reviews tab'],['tab_services','Services tab']]],
   ['Features',[['payments','Online payments (Stripe links)'],['staff_accounts','Staff accounts (team, roles, Staff tab, “Who with?”)'],['phone_calendar','Phone calendar sync'],['app','Home-screen app']]]];
 const DEV_TEXTS=[['text_confirm','Booking confirmations & cancellations'],['text_reminder','Appointment reminders'],['text_review','Rating requests'],['text_alerts','Alerts to owner & staff'],['text_payment','Payment links']];
@@ -921,9 +1026,27 @@ async function renderAccount(){
         <div class="savebar"><button class="primary">Change password</button><span class="msg" id="pwMsg"></span></div></form>
       ${can('team f:tab_reviews')?'<p class="small acct-rv">Your client ratings are on the <a href="#reviews">Reviews</a> tab.</p>':''}
     </div>
+    ${S.staffOn&&me.id&&!can('admin')?`<div class="acct-box"><h4 class="stf-h first">Hours &amp; time off</h4><div id="myHours"><p class="small">Loading…</p></div>
+      <form id="rqForm" class="pwf"><label>I’d like to request<select name="kind"><option value="time_off">Time off</option><option value="hours">A change to my hours</option></select></label>
+        <div class="grid2 rq-dates"><label>From<input type="date" name="a"></label><label>To<input type="date" name="b"></label></div>
+        <label>Details <span class="opt">optional</span><input name="d" maxlength="300" placeholder="e.g. Holiday, or “Tuesdays 12–8 from next month”"></label>
+        <div class="savebar"><button class="primary">Send request</button><span class="msg" id="rqMsg"></span></div></form></div>`:''}
   </div>`;
   renderCalBox();renderAppBox();
+  if($('#myHours')){const [mp,to,rq]=await Promise.all([sb.from('staff').select('*').eq('id',me.id).single(),sb.from('staff_time_off').select('*').eq('staff_id',me.id).order('from_date'),sb.from('staff_requests').select('*').eq('staff_id',me.id).order('created_at.desc').limit(5)]);
+    const p=mp.data||{},shop=S.cfg.hours||{},own=p.work_hours&&typeof p.work_hours==='object',src=own?p.work_hours:shop,today=localNow(S.cfg.timezone).date;
+    const days=DAY_ORDER.map(d=>{const w=src[d];return `<div><dt>${FULL[d].slice(0,3)}</dt><dd>${Array.isArray(w)?hm(w[0])+'–'+hm(w[1]):'Off'}</dd></div>`}).join('');
+    const offs=(to.data||[]).filter(t=>t.to_date>=today);
+    $('#myHours').innerHTML=`<dl class="myhrs">${days}</dl>${offs.length?'<p class="small"><b>Time off:</b> '+offs.map(t=>esc(shortDate(t.from_date))+(t.to_date!==t.from_date?' – '+esc(shortDate(t.to_date)):'')).join(', ')+'</p>':''}${(rq.data||[]).length?'<p class="small"><b>Your requests:</b> '+(rq.data||[]).map(r=>(r.kind==='time_off'?'Time off '+esc(shortDate(r.from_date)):'Hours change')+' – '+({pending:'waiting',approved:'approved',declined:'declined'}[r.status]||r.status)).join(' · ')+'</p>':''}`}
 }
+document.addEventListener('change',e=>{if(e.target.name==='kind'&&e.target.closest('#rqForm'))$('#rqForm .rq-dates').hidden=e.target.value!=='time_off'});
+document.addEventListener('submit',async e=>{
+  if(e.target.id!=='rqForm')return;e.preventDefault();const f=e.target,m=$('#rqMsg'),kind=f.kind.value;
+  if(kind==='time_off'&&(!f.a.value||(f.b.value&&f.b.value<f.a.value))){m.textContent='Pick the dates you’d like off.';return}
+  if(kind==='hours'&&!f.d.value.trim()){m.textContent='Say what you’d like to change.';return}
+  m.textContent='Sending…';const r=await sb.from('staff_requests').insert({staff_id:S.me.id,kind,from_date:kind==='time_off'?f.a.value:null,to_date:kind==='time_off'?(f.b.value||f.a.value):null,details:f.d.value.trim()});
+  m.textContent=r.error?'Couldn’t send: '+(r.error.message||r.error.code):'Sent ✓ – you’ll see the answer here.';if(!r.error){f.reset();renderAccount()}
+});
 document.addEventListener('submit',async e=>{
   if(e.target.id!=='pwForm')return;e.preventDefault();const f=e.target,m=$('#pwMsg');
   if(f.p1.value.length<8){m.textContent='At least 8 characters, please.';return}

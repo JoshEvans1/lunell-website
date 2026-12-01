@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<script src="theme.js?v=20261201f"></script>
+<link rel="manifest" href="app-site.webmanifest">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Lunell">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<script src="app.js?v=20261201f" defer></script>
+<title>Services &amp; prices</title>
+<meta name="description" content="Treatments, prices and how long each one takes. Book online any time.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Jost:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link rel="icon" href="favicon.png" type="image/png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#ead9cc" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#6a5249" media="(prefers-color-scheme: dark)">
+<meta name="color-scheme" content="light dark">
+<link rel="stylesheet" href="style.css?v=20261201f">
+</head>
+<body class="home" data-feature="page_services">
+<header class="top band">
+  <div class="wrap">
+    <div class="bar"><h1 class="adminbrand homebrand"><img class="lg-l" src="logo.png" alt="Lunell Beauty" width="900" height="795"><img class="lg-d" src="logo-light.png" alt="" width="900" height="795"><span class="lbl tagl" id="bizTag">Hair&nbsp;extensions&nbsp;· Brows&nbsp;· Lashes&nbsp;· Spray&nbsp;tans</span></h1></div>
+    <nav class="tabs" aria-label="Pages"><a href="index.html">Home</a><a href="services.html" aria-current="page">Services</a><a href="gallery.html">Gallery</a><a href="about.html">About me</a><a class="tab-book" href="book.html">Book online</a></nav>
+  </div>
+</header>
+<p id="note" class="note" role="status" hidden></p>
+
+<main>
+  <section class="band wrap svcpage" aria-labelledby="sHead">
+    <h2 class="sec" id="sHead">Services we offer</h2>
+    <div id="intro" class="about svc-intro"></div>
+    <div id="svcMenu"><p class="empty">Loading…</p></div>
+  </section>
+  <section class="band ctaband">
+    <div class="wrap center">
+      <h2 class="sec">Ready when you are</h2>
+      <p>Choose your treatment and a time that suits you – it only takes a minute.</p>
+      <a class="btn primary" href="book.html">Book an appointment</a>
+    </div>
+  </section>
+</main>
+<footer class="foot"><a href="book.html">Book online</a> · <a href="privacy.html">Privacy</a> · <a href="admin.html">Owner login</a></footer>
+<script src="config.js?v=20261201f"></script>
+<script src="common.js?v=20261201f"></script>
+<script>
+(function(){
+"use strict";
+var BK=window.BK,$=BK.$,esc=BK.esc;
+async function load(){
+  var r=await Promise.all([BK.sb.from('settings').select('*').eq('id',1).single(),BK.sb.from('services').select('*').eq('active',true).order('sort').order('name')]);
+  var c=r[0].data,list=r[1].data||[];if(!c)return;
+  BK.header(c);document.title='Services & prices – '+(c.business_name||'');
+  var intro=$('#intro');intro.innerHTML='';
+  String(c.services_intro||'').split(/\n\s*\n/).map(function(p){return p.trim()}).filter(Boolean).forEach(function(p){var el=document.createElement('p');el.textContent=p;intro.appendChild(el)});
+  intro.hidden=!intro.children.length;
+  if(!list.length){$('#svcMenu').innerHTML='<p class="empty">Our treatment menu is coming soon.</p>';return}
+  var cats=BK.cats(c).map(function(x){return [x.id,x.name]});
+  var known=function(s){return cats.some(function(x){return x[0]===s.category})};
+  if(list.some(function(s){return !known(s)}))cats.push(['__other','Other treatments']);
+  $('#svcMenu').innerHTML=cats.map(function(cat){
+    var items=list.filter(function(s){return cat[0]==='__other'?!known(s):s.category===cat[0]});
+    if(!items.length)return '';
+    return '<section class="svc-cat"><h3>'+esc(cat[1])+'</h3><ul class="svc-menu">'+items.map(function(s){
+      return '<li><div class="sm-t"><span class="sm-n">'+esc(s.name)+'</span>'+(s.description?'<span class="sm-d">'+esc(s.description)+'</span>':'')+'</div>'+
+        '<span class="sm-l">'+esc(BK.dur(s.mins))+'</span><span class="sm-p">'+esc(BK.price(s.price,s.price_from))+'</span></li>'}).join('')+'</ul>'+
+      (cat[0]!=='__other'?'<p class="sm-b"><a href="book.html#'+encodeURIComponent(cat[0])+'">Book '+esc(cat[1].toLowerCase())+' <span aria-hidden="true">→</span></a></p>':'')+'</section>';
+  }).join('');
+}
+if(!BK.sb)BK.notConfigured();else load().catch(function(){});
+})();
+</script>
+</body>
+</html>

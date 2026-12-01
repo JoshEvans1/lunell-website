@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<script src="theme.js?v=20261201d"></script>
+<script src="theme.js?v=20261201f"></script>
 <link rel="manifest" href="app-site.webmanifest">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Lunell">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<script src="app.js?v=20261201d" defer></script>
+<script src="app.js?v=20261201f" defer></script>
 <title>Book online – Lunell Beauty</title>
 <meta name="description" content="Book your appointment online.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -20,7 +20,7 @@
 <meta name="theme-color" content="#ead9cc" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#6a5249" media="(prefers-color-scheme: dark)">
 <meta name="color-scheme" content="light dark">
-<link rel="stylesheet" href="style.css?v=20261201d">
+<link rel="stylesheet" href="style.css?v=20261201f">
 <script>
 /* Shows any loading problem on the page (helps with older browsers) */
 (function(){
@@ -40,7 +40,7 @@
   <div class="wrap">
     <div class="bar"><h1 class="adminbrand homebrand"><img class="lg-l" src="logo.png" alt="Lunell Beauty" width="900" height="795"><img class="lg-d" src="logo-light.png" alt="" width="900" height="795"><span class="lbl tagl" id="bizTag">Hair&nbsp;extensions&nbsp;· Brows&nbsp;· Lashes&nbsp;· Spray&nbsp;tans</span><span class="sr" id="bizName">Lunell Beauty</span></h1></div>
     <p id="bizContact" class="contact hc"></p>
-    <nav class="tabs" aria-label="Views"><a href="index.html">Home</a><a href="gallery.html">Gallery</a><a href="about.html">About me</a><a class="tab-book" href="book.html" aria-current="page">Book online</a></nav>
+    <nav class="tabs" aria-label="Views"><a href="index.html">Home</a><a href="services.html">Services</a><a href="gallery.html">Gallery</a><a href="about.html">About me</a><a class="tab-book" href="book.html" aria-current="page">Book online</a></nav>
   </div>
 </header>
 <p id="note" class="note" role="status" hidden></p>
@@ -73,8 +73,8 @@
 </main>
 <footer class="foot"><a href="privacy.html">Privacy</a> · <a href="admin.html">Owner login</a></footer>
 
-<script src="config.js?v=20261201d"></script>
-<script src="common.js?v=20261201d"></script>
+<script src="config.js?v=20261201f"></script>
+<script src="common.js?v=20261201f"></script>
 <script>
 (function(){
 "use strict";
@@ -93,14 +93,25 @@ const face=p=>p.photo_url?`<img class="who-ph" src="${esc(p.photo_url)}" alt="" 
 const note=t=>{const n=$('#note');n.textContent=t||'';n.hidden=!t};
 
 function days(){const now=localNow(S.cfg.timezone);const n=Math.min(Math.max(+S.cfg.booking_window_days||28,1),365);return Array.from({length:n+1},(_,i)=>addDays(now.date,i))}
+// Each person's working window that day: their own hours (inside shop hours unless allowed outside), else the shop's
+function offDay(id,ds){return S.busy.some(b=>b.date===ds&&b.staff_id===id&&+b.start_min===0&&+b.end_min===1440)}
+function winFor(p,ds){
+  const shop=hoursFor(S.cfg,ds);if(!p)return shop;if(offDay(p.id,ds))return null;
+  let w=shop;
+  if(p.work_hours&&typeof p.work_hours==='object'){const own=p.work_hours[String(dow(ds))];w=Array.isArray(own)?[+own[0],+own[1]]:null;
+    if(w&&!p.outside_hours)w=shop?[Math.max(w[0],shop[0]),Math.min(w[1],shop[1])]:null}
+  return w&&w[0]<w[1]?w:null;
+}
+const onBreak=(p,ds,t,mins)=>(p&&Array.isArray(p.breaks)?p.breaks:[]).some(b=>(b.day===null||b.day===undefined||+b.day===dow(ds))&&+b.start<t+mins&&t<+b.end);
 function slots(ds,mins){
-  const h=hoursFor(S.cfg,ds);if(!h||!(mins>0))return[];
+  if(!(mins>0))return[];
   const step=Math.max(+S.cfg.slot_step||15,5),now=localNow(S.cfg.timezone),ahead=daysBetween(now.date,ds),notice=+S.cfg.min_notice_mins||0;
-  const busy=S.busy.filter(b=>b.date===ds),out=[];
-  const ids=staffMode()?whoIds():[null];
+  const busy=S.busy.filter(b=>b.date===ds),seen={};
+  const people=staffMode()?whoIds().map(id=>S.team.find(p=>p.id===id)).filter(Boolean):[null];
   const clear=(id,t)=>!busy.some(b=>(staffMode()?b.staff_id===id:true)&&+b.start_min<t+mins&&t<+b.end_min);
-  for(let t=h[0];t+mins<=h[1];t+=step)out.push({t,free:ahead*1440+t-now.min>=notice&&ids.some(id=>clear(id,t))});
-  return out;
+  people.forEach(p=>{const w=winFor(p,ds);if(!w)return;
+    for(let t=w[0];t+mins<=w[1];t+=step){const ok=ahead*1440+t-now.min>=notice&&clear(p?p.id:null,t)&&!onBreak(p,ds,t,mins);if(!(t in seen))seen[t]=false;if(ok)seen[t]=true}});
+  return Object.keys(seen).map(Number).sort((a,b)=>a-b).map(t=>({t,free:seen[t]}));
 }
 const CATS=()=>BK.cats(S.cfg).map(c=>[c.id,c.name]);
 const catOf=s=>CATS().some(c=>c[0]===s.category)?s.category:'other';
@@ -118,7 +129,7 @@ function renderServices(){
 }
 function renderDates(){
   const svc=curSvc(),el=$('#dateStrip'),sl=el.scrollLeft;
-  el.innerHTML=days().map(ds=>{const h=hoursFor(S.cfg,ds),free=h&&(!svc?slots(ds,15).some(s=>s.free):slots(ds,+svc.mins).some(s=>s.free));const d=new Date(ds+'T12:00:00Z');
+  el.innerHTML=days().map(ds=>{const all=slots(ds,svc?+svc.mins:15),h=all.length>0,free=all.some(s=>s.free);const d=new Date(ds+'T12:00:00Z');
     return `<button type="button" class="day${sel.date===ds?' on':''}" data-date="${ds}"${free?'':' disabled'} aria-label="${esc(longDate(ds))}"><span>${DAYS[dow(ds)]}</span><b>${d.getUTCDate()}</b><span>${!h?'Closed':!free?'Full':MON[d.getUTCMonth()]}</span></button>`}).join('');
   el.scrollLeft=sl;
 }
@@ -146,7 +157,7 @@ function renderWho(){
   $('#whoStep').hidden=!show;$('#nDay').textContent=show?3:2;$('#nTime').textContent=show?4:3;
   if(!show)return;
   const card=(id,ph,nm,extra,sub)=>`<button type="button" class="who${sel.who===id?' on':''}" data-who="${esc(id)}" aria-pressed="${sel.who===id}">${ph}<span class="who-t"><span class="who-n">${esc(nm)}</span>${extra}${sub?`<span class="who-b">${esc(sub)}</span>`:''}</span></button>`;
-  $('#whoList').innerHTML=`<div class="whos">`+card('any','<span class="who-ph who-any" aria-hidden="true">✦</span>','Anyone available','','First free person')
+  $('#whoList').innerHTML=`<div class="whos">`+card('any','<span class="who-ph who-any" aria-hidden="true">✦</span>','Anyone available','','Shares bookings between the team')
     +able.map(p=>card(p.id,face(p),p.name,stars(p),p.bio)).join('')+`</div>`;
 }
 function render(){if(!S.cfg)return;header(S.cfg);document.title=(S.cfg.business_name||'Book')+' – book online';renderServices();renderWho();renderDates();renderTimes();renderSum()}
@@ -176,7 +187,7 @@ async function book(f){
     const b=r.booking||{};
     try{localStorage.setItem('bk-me',JSON.stringify({name,phone,email:f.cemail.value.trim()}))}catch(e){}
     f.cnotes.value='';msg.textContent='';
-    $('#done').innerHTML=`<p class="ok">You're booked in.</p><p>${esc(b.service||svc.name)}${b.staff?' with '+esc(b.staff):''}<br><b>${esc(longDate(sel.date))}, ${hm(sel.time)}–${hm(sel.time+(+svc.mins))}</b><br>${esc(price(svc.price,svc.price_from))}</p><p class="small">${r.texted?'We’ve texted you a confirmation with a link to cancel if you need to.':'Your booking is saved. If you need to change it, please get in touch.'}</p><button type="button" class="ghost" id="again">Book another</button>`;
+    $('#done').innerHTML=`<p class="ok">You're booked in.</p><p>${esc(b.service||svc.name)}${b.staff?' with '+esc(b.staff):''}<br><b>${esc(longDate(sel.date))}, ${hm(sel.time)}–${hm(sel.time+(+svc.mins))}</b><br>${esc(price(svc.price,svc.price_from))}</p><p class="small">${r.texted?'We’ve texted you a confirmation with a link to cancel if you need to.':'Your booking is saved. If you need to change it, please get in touch.'}</p>`+BK.calButtons({title:(b.service||svc.name)+' – '+(S.cfg.business_name||''),date:sel.date,start_min:sel.time,end_min:sel.time+(+svc.mins),tz:S.cfg.timezone,location:S.cfg.address||'',details:b.staff?'With '+b.staff:'',token:b.token,manage:b.token?location.origin+'/cancel.html?t='+b.token:''})+`<button type="button" class="ghost" id="again">Book another</button>`;
     f.hidden=true;$('#sum').hidden=true;$('#done').hidden=false;sel.time=null;loadBusy();
   }catch(err){msg.textContent=err.message;if(err.status===409){sel.time=null;loadBusy()}}
   finally{renderSum()}
