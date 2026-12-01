@@ -19,8 +19,10 @@
     return '<p class="app-note">On your phone, open <b>' + location.host + '</b> and add it to your home screen: on iPhone use Safari’s <b>Share → Add to Home Screen</b>; on Android use Chrome’s <b>⋮ → Install app</b>.</p>';
   }
   // Fills a box with the right install help for this phone
+  function appOn() { var c = window.BK && window.BK.site; var f = c && c.features; return !f || f.app !== false; }
   function render(box, isDiary) {
     if (!box) return;
+    if (!appOn()) { box.innerHTML = '<p class="app-note">The Lunell app isn’t part of this plan.</p>'; return; }
     if (standalone) { box.innerHTML = '<p class="app-ok">✓ You’re using the Lunell app.</p>'; return; }
     box.innerHTML = '<p class="app-lead">Add Lunell to your home screen and it opens like an app – full screen, with its own icon.</p>' +
       (deferred ? '<button type="button" class="ab ab-pay app-install"><span class="ai" aria-hidden="true">+</span>Install the Lunell app</button>' : steps(isDiary));
@@ -35,7 +37,7 @@
   // Clients: a small "Get the app" link in the footer of the public pages (phones only, not once installed)
   document.addEventListener("DOMContentLoaded", function () {
     var foot = document.querySelector(".foot");
-    if (!foot || standalone || document.body.hasAttribute("data-noapp") || !(ios || android)) return;
+    if (!foot || standalone || document.body.hasAttribute("data-noapp") || !(ios || android) || !appOn()) return;
     var a = document.createElement("a"); a.href = "#"; a.className = "app-link"; a.textContent = "Get the Lunell app";
     foot.appendChild(document.createTextNode(" · ")); foot.appendChild(a);
     var panel = document.createElement("div"); panel.className = "app-panel"; panel.hidden = true;

@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<script src="theme.js?v=20261201c"></script>
+<script src="theme.js?v=20261201d"></script>
 <link rel="manifest" href="app-site.webmanifest">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Lunell">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<script src="app.js?v=20261201c" defer></script>
+<script src="app.js?v=20261201d" defer></script>
 <title>Lunell Beauty – hair extensions, brows, lashes &amp; spray tans</title>
 <meta name="description" content="Lunell Beauty – hair extensions, brows, lashes and spray tans. Book your appointment online.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -20,13 +20,13 @@
 <meta name="theme-color" content="#ead9cc" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#6a5249" media="(prefers-color-scheme: dark)">
 <meta name="color-scheme" content="light dark">
-<link rel="stylesheet" href="style.css?v=20261201c">
+<link rel="stylesheet" href="style.css?v=20261201d">
 </head>
 <body class="home">
 <header class="top band">
   <div class="wrap">
     <div class="bar"><h1 class="adminbrand homebrand"><img class="lg-l" src="logo.png" alt="Lunell Beauty" width="900" height="795"><img class="lg-d" src="logo-light.png" alt="" width="900" height="795"><span class="lbl tagl" id="bizTag">Hair&nbsp;extensions&nbsp;· Brows&nbsp;· Lashes&nbsp;· Spray&nbsp;tans</span></h1></div>
-    <nav class="tabs" aria-label="Pages"><a href="index.html" aria-current="page">Home</a><a href="gallery.html">Gallery</a><a class="tab-book" href="book.html">Book online</a></nav>
+    <nav class="tabs" aria-label="Pages"><a href="index.html" aria-current="page">Home</a><a href="gallery.html">Gallery</a><a href="about.html">About me</a><a class="tab-book" href="book.html">Book online</a></nav>
   </div>
 </header>
 <p id="note" class="note" role="status" hidden></p>
@@ -67,8 +67,8 @@
 </main>
 <footer class="foot"><a href="book.html">Book online</a> · <a href="privacy.html">Privacy</a> · <a href="admin.html">Owner login</a></footer>
 
-<script src="config.js?v=20261201c"></script>
-<script src="common.js?v=20261201c"></script>
+<script src="config.js?v=20261201d"></script>
+<script src="common.js?v=20261201d"></script>
 <script>
 (function(){
 "use strict";
@@ -98,7 +98,11 @@ function renderPrices(services){
 }
 function renderInfo(cfg){
   BK.header(cfg);
-  if(cfg.about){var a=$('#about');a.innerHTML='';String(cfg.about).split(/\n\s*\n/).forEach(function(p){var el=document.createElement('p');el.textContent=p.trim();if(el.textContent)a.appendChild(el)})}
+  if(cfg.about_photo){var ph=document.querySelector('.aph-img');ph.style.display='';ph.src=cfg.about_photo}
+  if(cfg.about){var a=$('#about');a.innerHTML='';var paras=String(cfg.about).split(/\n\s*\n/).map(function(p){return p.trim()}).filter(Boolean);
+    var aboutOn=BK.feat('page_about');
+    (aboutOn?paras.slice(0,1):paras).forEach(function(p){var el=document.createElement('p');el.textContent=p;a.appendChild(el)});
+    if(aboutOn){var more=document.createElement('p');more.className='amore';more.innerHTML='<a href="about.html" data-keep>'+esc((BK.site&&BK.site.about_label)==='About us'?'More about us':'More about me')+' <span aria-hidden="true">→</span></a>';a.appendChild(more)}}
   var rows=[];
   if(cfg.address)rows.push(['Address',esc(cfg.address)]);
   if(cfg.phone)rows.push(['Phone','<a href="tel:'+esc(String(cfg.phone).replace(/\s/g,''))+'">'+esc(cfg.phone)+'</a>']);

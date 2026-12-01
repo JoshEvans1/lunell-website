@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<script src="theme.js?v=20261201c"></script>
+<script src="theme.js?v=20261201d"></script>
 <link rel="manifest" href="app-diary.webmanifest">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Lunell">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<script src="app.js?v=20261201c" defer></script>
+<script src="app.js?v=20261201d" defer></script>
 <meta name="robots" content="noindex">
 <title>Diary – owner</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -20,7 +20,7 @@
 <meta name="theme-color" content="#ead9cc" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#6a5249" media="(prefers-color-scheme: dark)">
 <meta name="color-scheme" content="light dark">
-<link rel="stylesheet" href="style.css?v=20261201c">
+<link rel="stylesheet" href="style.css?v=20261201d">
 <script>
 /* Shows any loading problem on the page (helps with older browsers) */
 (function(){
@@ -40,7 +40,7 @@
   <div class="wrap">
     <div class="bar"><h1 class="adminbrand"><img class="lg-l" src="logo.png" alt="Lunell Beauty" width="900" height="795"><img class="lg-d" src="logo-light.png" alt="" width="900" height="795"><span class="lbl">Diary</span><span class="sr" id="bizName">Diary</span></h1><a class="mebtn" id="meBtn" href="#account" hidden></a><button class="signout" id="signOut" type="button" hidden>Sign out</button></div>
     <nav class="tabs" aria-label="Sections" id="tabs" hidden>
-      <a href="#diary" data-v="diary">Diary</a><a href="#clients" data-v="clients">Clients</a><a href="#reviews" data-v="reviews" data-need="team">Reviews</a><a href="#services" data-v="services" data-need="admin">Services</a><a href="#staff" data-v="staff" data-need="owner">Staff</a><a href="#settings" data-v="settings" data-need="owner">Settings</a><a class="tab-book" href="index.html" target="_blank" rel="noopener">View website</a>
+      <a href="#diary" data-v="diary">Diary</a><a href="#clients" data-v="clients" data-need="f:tab_clients">Clients</a><a href="#reviews" data-v="reviews" data-need="team f:tab_reviews">Reviews</a><a href="#services" data-v="services" data-need="admin f:tab_services">Services</a><a href="#staff" data-v="staff" data-need="owner f:staff_accounts">Staff</a><a href="#settings" data-v="settings" data-need="owner">Settings</a><a href="#dev" data-v="dev" data-need="developer">Developer</a><a class="tab-book" href="index.html" target="_blank" rel="noopener">View website</a>
     </nav>
   </div>
 </header>
@@ -123,6 +123,10 @@
     <div id="rvList"></div>
   </section>
 
+  <section id="vDev" class="band wrap view" hidden>
+    <div id="devBox"></div>
+  </section>
+
   <section id="vAccount" class="band wrap view" hidden>
     <div id="acct"></div>
   </section>
@@ -132,8 +136,8 @@
   </section>
 </main>
 
-<script src="config.js?v=20261201c"></script>
-<script src="common.js?v=20261201c"></script>
+<script src="config.js?v=20261201d"></script>
+<script src="common.js?v=20261201d"></script>
 <script>
 (function(){
 "use strict";
@@ -142,7 +146,8 @@ const S={cfg:null,services:[],day:[],pay:[],admin:false};
 let diaryDate=null,dFilter='all';
 // ---- access levels ----
 const isTop=r=>r==='owner'||r==='developer';
-const can=need=>!S.me?false:need==='owner'?isTop(S.me.role):need==='admin'?(isTop(S.me.role)||S.me.role==='manager'):need==='developer'?S.me.role==='developer':need==='team'?!!S.staffOn:true;
+const can=need=>String(need||'').split(' ').filter(Boolean).every(n=>n.slice(0,2)==='f:'?BK.feat(n.slice(2)):can1(n));
+const can1=need=>!S.me?false:need==='owner'?isTop(S.me.role):need==='admin'?(isTop(S.me.role)||S.me.role==='manager'):need==='developer'?S.me.role==='developer':need==='team'?!!S.staffOn:true;
 const ROLE={developer:'Developer',owner:'Owner',manager:'Manager',staff:'Staff'};
 // ---- team (names + photos for the diary) ----
 async function loadTeam(){
@@ -170,6 +175,7 @@ async function boot(){
     if(!isAdmin){showLogin('This account isn’t set up as an owner yet – see README step 4.');return}
     S.me={role:'owner',id:null,name:'Owner',seeAll:true,photo:''};S.staffOn=false;
   }
+  await BK.siteReady;
   S.admin=true;$('#vLogin').hidden=true;$('#signOut').hidden=false;$('#tabs').hidden=false;
   $$('#tabs [data-need]').forEach(a=>{a.hidden=!can(a.dataset.need)});
   const mb=$('#meBtn');mb.hidden=false;mb.innerHTML=`${S.me.photo?`<img src="${esc(S.me.photo)}" alt="">`:`<span>${esc(S.me.name.charAt(0))}</span>`}<b>${esc(S.me.name)}</b>`;mb.title='My account';
@@ -250,7 +256,7 @@ function renderDiary(){
       return `<tr class="free"><td class="t" data-l="Time">${hm(r.from)}–${hm(r.to)}</td><td colspan="5" class="fr">Free · ${esc(dur(free))}</td><td class="act">${free>=step?`<button type="button" class="ghost sm" data-addat="${r.from}">+ Add</button>`:''}</td></tr>`}
     const b=r.b;
     const id=esc(b.id);
-    const reqBtn=`<button type="button" class="ab ab-pay" data-pay="${id}"><span class="ai" aria-hidden="true">£</span>Request</button>`;
+    const reqBtn=BK.feat('payments')?`<button type="button" class="ab ab-pay" data-pay="${id}"><span class="ai" aria-hidden="true">£</span>Request</button>`:'';
     const acts=`<div class="abar">`+(b.status==='booked'
       ?`${reqBtn}<button type="button" class="ab ab-done" data-st="done" data-id="${id}"><span class="ai" aria-hidden="true">✓</span>Done</button><button type="button" class="ab ab-ns" data-st="no_show" data-id="${id}">No-show</button><button type="button" class="ab ab-cx" data-cancel="${id}"><span class="ai" aria-hidden="true">✕</span>Cancel</button>`
       :`${b.status==='done'?reqBtn:''}<button type="button" class="ab ab-ns" data-st="booked" data-id="${id}"><span class="ai" aria-hidden="true">↺</span>Undo</button>`)+`</div>`;
@@ -391,14 +397,22 @@ function renderSettings(){
   const openDays=[1,2,3,4,5,6,0].filter(d=>Array.isArray(c.hours&&c.hours[d]));
   const socials=[c.instagram?'Instagram':'',c.facebook?'Facebook':'',c.instagram_feed?'Gallery feed':''].filter(Boolean);
   const sec=(id,icon,title,hint,body)=>`<details class="sset" data-sec="${id}"${S.openSec&&S.openSec[id]?' open':''}><summary><span class="ss-ic" aria-hidden="true">${icon}</span><span class="ss-t">${title}<span class="ss-h">${esc(hint)}</span></span><span class="ss-ar" aria-hidden="true"></span></summary><div class="ss-b">${body}</div></details>`;
-  $('#setForm').innerHTML=
+  const site=BK.site||{},locked=!!site.lock_name&&!can('developer');
+  const planLine=site.plan_name?`<p class="planline"><span>Your plan: <b>${esc(site.plan_name)}</b></span><span>${/^https?:\/\//.test(site.credit_url||'')?`To change your plan, <a href="${esc(site.credit_url)}" target="_blank" rel="noopener">get in touch</a>.`:'To change your plan, get in touch with your website provider.'}</span></p>`:'';
+  const quals=Array.isArray(c.qualifications)?c.qualifications:[];
+  $('#setForm').innerHTML=planLine+
   sec('biz','✦','Business details',[c.business_name,c.phone].filter(Boolean).join(' · ')||'Name, contact details, address',`<div class="grid2">
-    <label>Business name<input name="business_name" value="${esc(c.business_name)}" maxlength="60"></label>
-    <label>Tagline<input name="tagline" value="${esc(c.tagline)}" maxlength="120"></label>
+    <label>Business name<input name="business_name" value="${esc(c.business_name)}" maxlength="60"${locked?' readonly':''}></label>
+    <label>Tagline<input name="tagline" value="${esc(c.tagline)}" maxlength="120"${locked?' readonly':''}></label>
+    ${locked?'<p class="small full" style="margin:-4px 0 0">The business name and tagline are locked – ask your website provider to change them.</p>':''}
     <label><span>Phone <span class="opt">shown to clients</span></span><input name="phone" value="${esc(c.phone)}"></label>
     <label><span>Email <span class="opt">shown on home page</span></span><input name="email" type="email" value="${esc(c.email||'')}"></label>
     <label class="full">Address<input name="address" value="${esc(c.address)}"></label></div>`)
-  +sec('home','❝','Home page – About',c.about?(c.about.length>60?c.about.slice(0,60)+'…':c.about):'Not written yet',`<label><span>About <span class="opt">shown on the home page</span></span><textarea name="about" rows="6" maxlength="1200">${esc(c.about||'')}</textarea></label>`)
+  +sec('home','❝','About me page',c.about?(c.about.length>60?c.about.slice(0,60)+'…':c.about):'Not written yet',`
+    <div class="stf-ph">${c.about_photo?`<img class="ab-ph" src="${esc(c.about_photo)}" alt="">`:'<span class="ab-ph stf-in">✦</span>'}<div><label class="ab ab-ns upl">Upload photo<input type="file" accept="image/*" data-aboutphoto hidden></label>${c.about_photo?'<button type="button" class="ab ab-cx" data-aboutphotorm>Remove photo</button>':''}<p class="small" style="margin:6px 0 0">Shown on the home page and About page. A portrait photo works best.</p></div></div>
+    <label><span>Your story <span class="opt">the first paragraph also shows on the home page; leave a blank line between paragraphs</span></span><textarea name="about" rows="8" maxlength="3000">${esc(c.about||'')}</textarea></label>
+    ${'qualifications' in c?`<label style="margin-top:12px"><span>Qualifications <span class="opt">one per line, e.g. Level 3 Lash Technician</span></span><textarea name="quals" rows="5" maxlength="2000">${esc(quals.join('\n'))}</textarea></label>`:''}
+    <p class="msg" id="abMsg"></p>`)
   +sec('soc','◎','Socials & gallery',socials.length?socials.join(' · ')+' linked':'Nothing linked yet',`<div class="grid2">
     <label><span>Instagram <span class="opt">e.g. @lunellbeauty</span></span><input name="instagram" value="${esc(c.instagram||'')}"></label>
     <label>Facebook page link<input name="facebook" type="url" placeholder="https://facebook.com/…" value="${esc(c.facebook||'')}"></label>
@@ -420,13 +434,31 @@ $('#setForm').addEventListener('submit',async e=>{
   e.preventDefault();const f=e.target,m=$('#setMsg'),hours={};
   for(let d=0;d<7;d++){const a=toMin(f['from'+d].value),b=toMin(f['to'+d].value);
     if(f['open'+d].checked){if(b<=a){m.textContent=FULL[d]+': closing time must be after opening.';return}hours[d]=[a,b]}else hours[d]=null}
-  const row={business_name:f.business_name.value.trim()||'My Business',tagline:f.tagline.value.trim(),phone:f.phone.value.trim(),address:f.address.value.trim(),email:f.email.value.trim(),instagram:f.instagram.value.trim(),facebook:f.facebook.value.trim(),instagram_feed:f.instagram_feed.value.trim(),about:f.about.value.trim(),
+  const row={business_name:f.business_name.value.trim()||'My Business',tagline:f.tagline.value.trim(),phone:f.phone.value.trim(),address:f.address.value.trim(),email:f.email.value.trim(),instagram:f.instagram.value.trim(),facebook:f.facebook.value.trim(),instagram_feed:f.instagram_feed.value.trim(),about:f.about.value.trim(),...(f.quals?{qualifications:f.quals.value.split('\n').map(x=>x.trim()).filter(Boolean).slice(0,30)}:{}),
     slot_step:+f.slot_step.value,...(f.review_texts?{review_texts:f.review_texts.checked}:{}),booking_window_days:+f.booking_window_days.value,min_notice_mins:+f.min_notice_mins.value,cancel_cutoff_hours:+f.cancel_cutoff_hours.value,reminder_hours:+f.reminder_hours.value,hours};
   m.textContent='Saving…';
   const {data,error}=await sb.from('settings').update(row).eq('id',1).select().single();
   if(error){m.textContent='Couldn’t save: '+error.message;return}
   S.cfg=data;renderSettings();$('#setMsg').textContent='Saved ✓';$('#bizName').textContent=(S.cfg.business_name||'Diary')+' – diary';
 });
+
+// About photo: keep its shape, max 1400px
+function shrinkKeep(file,max){return new Promise((res,rej)=>{const img=new Image(),u=window.URL.createObjectURL(file);
+  img.onload=()=>{const sc=Math.min(1,max/Math.max(img.naturalWidth,img.naturalHeight)),w=Math.round(img.naturalWidth*sc),h=Math.round(img.naturalHeight*sc);
+    const c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(img,0,0,w,h);window.URL.revokeObjectURL(u);
+    c.toBlob(b=>b?res(b):rej(new Error('couldn’t read that photo')),'image/jpeg',0.86)};
+  img.onerror=()=>{window.URL.revokeObjectURL(u);rej(new Error('that file isn’t a photo this browser can read – try a JPG or PNG'))};img.src=u})}
+document.addEventListener('change',async e=>{
+  const t=e.target;if(!t.hasAttribute||!t.hasAttribute('data-aboutphoto')||!t.files||!t.files[0])return;
+  const m=$('#abMsg');m.textContent='Uploading photo…';
+  try{const blob=await shrinkKeep(t.files[0],1400),path='about/'+Date.now()+'.jpg';
+    const up=await sb.storage.upload('brand',path,blob,'image/jpeg');if(up.error)throw new Error(up.error.message||up.error.error||'Upload failed');
+    const url=sb.storage.publicUrl('brand',path);const {data,error}=await sb.from('settings').update({about_photo:url}).eq('id',1).select().single();if(error)throw new Error(error.message);
+    S.cfg=data;S.openSec=S.openSec||{};S.openSec.home=true;renderSettings();$('#abMsg').textContent='Photo updated ✓'}
+  catch(err){m.textContent='Photo: '+err.message}
+});
+document.addEventListener('click',async e=>{const t=e.target.closest('[data-aboutphotorm]');if(!t)return;
+  const {data,error}=await sb.from('settings').update({about_photo:''}).eq('id',1).select().single();if(!error){S.cfg=data;renderSettings()}});
 
 /* ---------- events ---------- */
 document.addEventListener('submit',async e=>{
@@ -745,6 +777,101 @@ document.addEventListener('click',async e=>{
   const go=e.target.closest('[data-rvgo]');if(go){S.rvWho=go.dataset.rvgo;S.rvStar='all'}
 });
 
+/* ---------- Developer tab (developer only) ---------- */
+const DEV_FEATS=[['Pages',[['page_gallery','Gallery page'],['page_about','About page'],['home_reviews','Reviews on the home page']]],
+  ['Admin tabs',[['tab_clients','Clients tab'],['tab_reviews','Reviews tab'],['tab_services','Services tab']]],
+  ['Features',[['payments','Online payments (Stripe links)'],['staff_accounts','Staff accounts (team, roles, Staff tab, “Who with?”)'],['phone_calendar','Phone calendar sync'],['app','Home-screen app']]]];
+const DEV_TEXTS=[['text_confirm','Booking confirmations & cancellations'],['text_reminder','Appointment reminders'],['text_review','Rating requests'],['text_alerts','Alerts to owner & staff'],['text_payment','Payment links']];
+const planKeys=()=>DEV_FEATS.reduce((a,g)=>a.concat(g[1].map(x=>x[0])),[]);
+async function loadDev(){
+  const box=$('#devBox');
+  const [r,u]=await Promise.all([sb.from('site_config').select('*').eq('id',1).single(),sb.rpc('sms_this_month')]);
+  if(r.error||!r.data){box.innerHTML='<p class="empty">One-off setup needed: run <b>14_platform.sql</b> in Supabase, then reload.</p>';return}
+  S.dev=JSON.parse(JSON.stringify(r.data));S.devUsed=u.error?null:u.data;S.devSaved=JSON.stringify(r.data);renderDev();
+}
+function devPlanMatch(d){const p=d.plans&&d.plans[d.plan];if(!p)return false;return planKeys().every(k=>(p.features[k]!==false)===(d.features[k]!==false))}
+function renderDev(){
+  const d=S.dev,f=d.features||{},on=k=>f[k]!==false,sec=(id,icon,title,hint,body)=>`<details class="sset" data-sec="${id}"${S.openSec&&S.openSec[id]?' open':''}><summary><span class="ss-ic" aria-hidden="true">${icon}</span><span class="ss-t">${title}<span class="ss-h">${esc(hint)}</span></span><span class="ss-ar" aria-hidden="true"></span></summary><div class="ss-b">${body}</div></details>`;
+  const plans=d.plans||{},pk=Object.keys(plans),cur=plans[d.plan],matches=devPlanMatch(d);
+  const tg=(k,label,dis)=>`<label class="dv-tg${dis?' dis':''}"><input type="checkbox" data-feat="${k}"${on(k)?' checked':''}${dis?' disabled':''}><span class="dv-sw" aria-hidden="true"></span><span>${label}</span></label>`;
+  const T=LBTheme.PRESETS,th=d.theme||{preset:'nude'},cpal=LBTheme.build(th.accent||'#d9bcaa',th.bg||'#fbf7f3',th.ink||'#4a3a2f');
+  const used=S.devUsed,cap=+d.sms_cap||0;
+  S.openSec=S.openSec||{};
+  $('#devBox').innerHTML=`<p class="planline"><span>This site is on <b>${esc(cur?cur.name:d.plan)}</b>${matches?'':' <span class="dv-cust">customised</span>'}</span><span class="small">Only you can see this tab.</span></p>`
+  +sec('dvplan','★','Plan',cur?cur.name+(matches?'':' (customised)'):'No plan',`
+    <div class="dv-row"><label>Plan for this site<select id="dvPlan">${pk.map(k=>`<option value="${esc(k)}"${k===d.plan?' selected':''}>${esc(plans[k].name)}</option>`).join('')}</select></label>
+    <button type="button" class="ab ab-pay" id="dvApply">Apply plan</button></div>
+    <p class="small">Applying a plan sets the switches below to match it. You can then change any single switch for this customer.</p>
+    <h4 class="stf-h">Edit the plans <span class="opt">(shared starting points – changes here don’t affect this site until you apply a plan)</span></h4>
+    <div class="dv-tbl-w"><table class="dv-tbl"><thead><tr><th></th>${pk.map(k=>`<th><input class="dv-pn" data-pname="${esc(k)}" value="${esc(plans[k].name)}" maxlength="20" aria-label="Plan name"></th>`).join('')}</tr></thead>
+      <tbody>${DEV_FEATS.map(g=>`<tr class="dv-g"><td colspan="${pk.length+1}">${g[0]}</td></tr>`+g[1].map(x=>`<tr><td>${esc(x[1])}</td>${pk.map(k=>`<td class="c"><input type="checkbox" data-pf="${esc(k)}" data-k="${x[0]}"${plans[k].features[x[0]]!==false?' checked':''} aria-label="${esc(plans[k].name)}: ${esc(x[1])}"></td>`).join('')}</tr>`).join('')).join('')}</tbody></table></div>
+    <div class="dv-row"><button type="button" class="ab ab-ns" id="dvAddPlan"><span class="ai" aria-hidden="true">+</span>Add a plan</button>${pk.length>1?`<button type="button" class="ab ab-cx" id="dvDelPlan">Delete “${esc(cur?cur.name:'')}” plan</button>`:''}</div>`)
+  +sec('dvsw','⚙','Switches for this site',planKeys().filter(k=>!on(k)).length?planKeys().filter(k=>!on(k)).length+' switched off':'Everything on',
+    DEV_FEATS.map(g=>`<h4 class="stf-h">${g[0]}</h4><div class="dv-tgs">${g[1].map(x=>tg(x[0],x[1])).join('')}</div>`).join(''))
+  +sec('dvtx','✉','Texts add-on',on('texts')?('On · '+(cap?cap+' a month':'no limit')+(used!=null?' · '+used+' used this month':'')):'Off',`
+    <div class="dv-tgs">${tg('texts','<b>Texts add-on</b> – send any texts at all')}</div>
+    <div class="dv-row"><label>Monthly limit<input type="number" id="dvCap" min="0" step="10" value="${cap}"></label><p class="small" style="margin:0">0 = no limit. ${used!=null?`<b>${used}</b> sent so far this month${cap?` (${Math.round(used/cap*100)}% of the limit)`:''}.`:''} Texts stop for the rest of the month once the limit is reached.</p></div>
+    <h4 class="stf-h">Which texts</h4><div class="dv-tgs">${DEV_TEXTS.map(x=>tg(x[0],x[1],!on('texts'))).join('')}</div>`)
+  +sec('dvth','◐','Colours & fonts',(th.preset==='custom'?'Custom colours':(T[th.preset]||T.nude).name)+' · '+(LBTheme.FONTS[d.font]||LBTheme.FONTS.elegant).name.split(' (')[0],`
+    <div class="dv-pre">${Object.keys(T).map(k=>`<button type="button" class="dv-p${th.preset===k?' on':''}" data-preset="${k}"><span class="dv-sws">${T[k].sw.map(c=>`<i style="background:${c}"></i>`).join('')}</span>${esc(T[k].name)}</button>`).join('')}
+      <button type="button" class="dv-p${th.preset==='custom'?' on':''}" data-preset="custom"><span class="dv-sws"><i style="background:${esc(cpal.light.soft2)}"></i><i style="background:${esc(th.accent||'#d9bcaa')}"></i><i style="background:${esc(th.ink||'#4a3a2f')}"></i></span>Custom</button></div>
+    <div class="dv-cols"${th.preset==='custom'?'':' hidden'}>
+      <label>Main colour<input type="color" data-col="accent" value="${esc(th.accent||'#d9bcaa')}"></label>
+      <label>Background<input type="color" data-col="bg" value="${esc(th.bg||'#fbf7f3')}"></label>
+      <label>Text<input type="color" data-col="ink" value="${esc(th.ink||'#4a3a2f')}"></label>
+      <p class="small">Dark mode colours are worked out automatically.</p></div>
+    <label style="margin-top:14px">Fonts<select id="dvFont">${Object.keys(LBTheme.FONTS).map(k=>`<option value="${k}"${(d.font||'elegant')===k?' selected':''}>${esc(LBTheme.FONTS[k].name)}</option>`).join('')}</select></label>
+    <p class="small">Changes preview straight away on this page. Click <b>Save</b> to put them live.</p>`)
+  +sec('dvbr','✎','Logo & name',d.logo_url?'Custom logo':'Lunell logo',`
+    <div class="dv-logos">
+      <div class="dv-lg"><span class="opt">Logo (light backgrounds)</span><div class="dv-lgb">${d.logo_url?`<img src="${esc(d.logo_url)}" alt="">`:'<img src="logo.png" alt="">'}</div><label class="ab ab-ns upl">Upload<input type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml" data-logo="logo_url" hidden></label>${d.logo_url?'<button type="button" class="linkbtn" data-logorm="logo_url">Use Lunell logo</button>':''}</div>
+      <div class="dv-lg dark"><span class="opt">Logo (dark mode) – optional</span><div class="dv-lgb">${d.logo_dark_url?`<img src="${esc(d.logo_dark_url)}" alt="">`:d.logo_url?`<img src="${esc(d.logo_url)}" alt="">`:'<img src="logo-light.png" alt="">'}</div><label class="ab ab-ns upl">Upload<input type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml" data-logo="logo_dark_url" hidden></label>${d.logo_dark_url?'<button type="button" class="linkbtn" data-logorm="logo_dark_url">Remove</button>':''}</div>
+    </div>
+    <p class="small">PNG with a see-through background works best. The browser-tab icon and app icon are files in the website itself (icon-*.png, favicon.png).</p>
+    <div class="dv-tgs">${`<label class="dv-tg"><input type="checkbox" id="dvLock"${d.lock_name?' checked':''}><span class="dv-sw" aria-hidden="true"></span><span>Lock business name & tagline (owner can’t change them)</span></label>`}</div>`)
+  +sec('dvcr','©','Footer credit',d.credit_text?d.credit_text:'Hidden',`<div class="grid2">
+    <label>Credit text<input id="dvCrT" value="${esc(d.credit_text||'')}" maxlength="60" placeholder="e.g. Website by …"></label>
+    <label>Link <span class="opt">optional, e.g. your website</span><input id="dvCrU" type="url" value="${esc(d.credit_url||'')}" placeholder="https://…"></label></div>
+    <p class="small">Leave the text blank to hide it. The link is also used for “get in touch” on the owner’s plan line.</p>`)
+  +`<div class="savebar dv-save"><button type="button" class="primary" id="dvSave">Save developer settings</button><span class="msg" id="dvMsg"></span></div>`;
+  $$('#devBox details.sset').forEach(x=>x.addEventListener('toggle',()=>{S.openSec[x.dataset.sec]=x.open}));
+}
+function devPreview(){LBTheme.apply({theme:S.dev.theme,font:S.dev.font})}
+function devDirty(){const m=$('#dvMsg');if(m)m.textContent=JSON.stringify(S.dev)!==S.devSaved?'Unsaved changes':''}
+document.addEventListener('change',async e=>{
+  if($('#vDev').hidden||!S.dev)return;const t=e.target,d=S.dev;
+  if(t.dataset.feat){d.features=Object.assign({},d.features,{[t.dataset.feat]:t.checked});renderDev();devDirty();return}
+  if(t.dataset.pf){d.plans[t.dataset.pf].features[t.dataset.k]=t.checked;devDirty();return}
+  if(t.dataset.pname!=null){d.plans[t.dataset.pname].name=t.value.trim()||d.plans[t.dataset.pname].name;devDirty();return}
+  if(t.id==='dvPlan'){d.plan=t.value;renderDev();devDirty();return}
+  if(t.id==='dvCap'){d.sms_cap=Math.max(0,parseInt(t.value,10)||0);devDirty();return}
+  if(t.id==='dvFont'){d.font=t.value;devPreview();devDirty();return}
+  if(t.id==='dvLock'){d.lock_name=t.checked;devDirty();return}
+  if(t.id==='dvCrT'){d.credit_text=t.value.trim();devDirty();return}
+  if(t.id==='dvCrU'){d.credit_url=t.value.trim();devDirty();return}
+  if(t.dataset.logo&&t.files&&t.files[0]){const key=t.dataset.logo,m=$('#dvMsg');m.textContent='Uploading logo…';
+    try{const file=t.files[0];if(file.size>3*1024*1024)throw new Error('please use a file under 3MB');
+      const ext=(file.type.split('/')[1]||'png').replace('svg+xml','svg').replace('jpeg','jpg'),path='logos/'+key+'-'+Date.now()+'.'+ext;
+      const up=await sb.storage.upload('brand',path,file,file.type);if(up.error)throw new Error(up.error.message||up.error.error||'Upload failed');
+      d[key]=sb.storage.publicUrl('brand',path);S.openSec.dvbr=true;renderDev();devDirty()}catch(err){m.textContent='Logo: '+err.message}}
+});
+document.addEventListener('input',e=>{const t=e.target;if(!t.dataset||!t.dataset.col||!S.dev)return;S.dev.theme=Object.assign({},S.dev.theme,{preset:'custom',[t.dataset.col]:t.value});devPreview();devDirty()});
+document.addEventListener('click',async e=>{
+  if($('#vDev').hidden||!S.dev)return;const t=e.target.closest('button');if(!t)return;const d=S.dev;
+  if(t.dataset.preset){const keep=d.theme||{};d.theme=t.dataset.preset==='custom'?{preset:'custom',accent:keep.accent||'#d9bcaa',bg:keep.bg||'#fbf7f3',ink:keep.ink||'#4a3a2f'}:Object.assign({},keep,{preset:t.dataset.preset});S.openSec.dvth=true;renderDev();devPreview();devDirty();return}
+  if(t.id==='dvApply'){const p=d.plans[d.plan];if(!p)return;const nf=Object.assign({},d.features);planKeys().forEach(k=>{nf[k]=p.features[k]!==false});d.features=nf;S.openSec.dvsw=true;renderDev();devDirty();$('#dvMsg').textContent='Plan applied – click Save to put it live.';return}
+  if(t.id==='dvAddPlan'){const n=Object.keys(d.plans).length+1,k='plan'+Date.now().toString(36);const fe={};planKeys().forEach(x=>{fe[x]=d.features[x]!==false});d.plans[k]={name:'Plan '+n,features:fe};S.openSec.dvplan=true;renderDev();devDirty();return}
+  if(t.id==='dvDelPlan'){arm(t,'Tap again to delete this plan',()=>{const ks=Object.keys(d.plans);if(ks.length<2)return;delete d.plans[d.plan];d.plan=Object.keys(d.plans)[0];renderDev();devDirty()});return}
+  if(t.dataset.logorm){d[t.dataset.logorm]='';renderDev();devDirty();return}
+  if(t.id==='dvSave'){const m=$('#dvMsg');m.textContent='Saving…';t.disabled=true;
+    const row={plan:d.plan,features:d.features,plans:d.plans,sms_cap:+d.sms_cap||0,theme:d.theme,font:d.font||'elegant',logo_url:d.logo_url||'',logo_dark_url:d.logo_dark_url||'',lock_name:!!d.lock_name,credit_text:d.credit_text||'',credit_url:/^https?:\/\//.test(d.credit_url||'')?d.credit_url:'',updated_at:new Date().toISOString()};
+    const {data,error}=await sb.from('site_config').update(row).eq('id',1).select().single();t.disabled=false;
+    if(error){m.textContent='Couldn’t save: '+(error.message||error.code);return}
+    S.dev=JSON.parse(JSON.stringify(data));S.devSaved=JSON.stringify(data);
+    const site=Object.assign({},BK.site||{},{theme:data.theme,font:data.font,logo_url:data.logo_url,logo_dark_url:data.logo_dark_url,credit_text:data.credit_text,credit_url:data.credit_url,features:data.features,plan:data.plan,plan_name:(data.plans[data.plan]||{}).name||'',lock_name:data.lock_name});
+    BK.site=site;LBTheme.save(site);$$('#tabs [data-need]').forEach(a=>{a.hidden=!can(a.dataset.need)});renderDev();$('#dvMsg').textContent='Saved ✓ – live on the website now.';return}
+});
+
 /* ---------- Phone calendar (My account) ---------- */
 async function renderCalBox(){
   const box=$('#calBox');if(!box)return;
@@ -784,15 +911,15 @@ async function renderAccount(){
   const me=S.me;
   $('#acct').innerHTML=`<div class="acct-top">${me.photo?`<img class="acct-ph" src="${esc(me.photo)}" alt="">`:`<span class="acct-ph stf-in">${esc(me.name.charAt(0))}</span>`}<div><p class="acct-n">${esc(me.name)}</p><p class="acct-r">${esc(ROLE[me.role]||me.role)}${me.role==='staff'?(me.seeAll?' · can see everyone’s bookings':' · sees own bookings'):''}</p></div></div>
   <div class="acct-grid">
-    <div class="acct-box">
-      <h4 class="stf-h first">Phone calendar</h4><div id="calBox"><p class="small">Loading…</p></div>
-      <h4 class="stf-h">Lunell app</h4><div id="appBox"></div>
-    </div>
+    ${BK.feat('phone_calendar')||BK.feat('app')?`<div class="acct-box">
+      ${BK.feat('phone_calendar')?'<h4 class="stf-h first">Phone calendar</h4><div id="calBox"><p class="small">Loading…</p></div>':''}
+      ${BK.feat('app')?`<h4 class="stf-h${BK.feat('phone_calendar')?'':' first'}">Lunell app</h4><div id="appBox"></div>`:''}
+    </div>`:''}
     <div class="acct-box">
       <h4 class="stf-h first">Change your password</h4>
       <form id="pwForm" class="pwf"><label>New password<input name="p1" type="password" autocomplete="new-password" minlength="8" required></label><label>Type it again<input name="p2" type="password" autocomplete="new-password" minlength="8" required></label>
         <div class="savebar"><button class="primary">Change password</button><span class="msg" id="pwMsg"></span></div></form>
-      ${S.staffOn?'<p class="small acct-rv">Your client ratings are on the <a href="#reviews">Reviews</a> tab.</p>':''}
+      ${can('team f:tab_reviews')?'<p class="small acct-rv">Your client ratings are on the <a href="#reviews">Reviews</a> tab.</p>':''}
     </div>
   </div>`;
   renderCalBox();renderAppBox();
@@ -808,11 +935,11 @@ document.addEventListener('submit',async e=>{
 function route(){
   if(!S.admin)return;
   let v=(location.hash||'#diary').slice(1);
-  const need={services:'admin',settings:'owner',staff:'owner',reviews:'team'};
-  if(!['diary','clients','reviews','services','settings','staff','account'].includes(v)||(need[v]&&!can(need[v])))v='diary';
-  ['Diary','Clients','Reviews','Services','Settings','Staff','Account'].forEach(n=>{$('#v'+n).hidden=v!==n.toLowerCase()});
+  const need={clients:'f:tab_clients',services:'admin f:tab_services',settings:'owner',staff:'owner f:staff_accounts',reviews:'team f:tab_reviews',dev:'developer'};
+  if(!['diary','clients','reviews','services','settings','staff','account','dev'].includes(v)||(need[v]&&!can(need[v])))v='diary';
+  ['Diary','Clients','Reviews','Services','Settings','Staff','Account','Dev'].forEach(n=>{$('#v'+n).hidden=v!==n.toLowerCase()});
   $$('#tabs a[data-v]').forEach(a=>{if(a.dataset.v===v)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
-  if(v==='diary')loadDay();if(v==='clients'&&!$('#cList').innerHTML)searchClients(false);if(v==='services')renderSvcs();if(v==='settings')renderSettings();if(v==='staff')loadStaffTab();if(v==='account')renderAccount();if(v==='reviews')loadReviewsTab();
+  if(v==='diary')loadDay();if(v==='clients'&&!$('#cList').innerHTML)searchClients(false);if(v==='services')renderSvcs();if(v==='settings')renderSettings();if(v==='staff')loadStaffTab();if(v==='account')renderAccount();if(v==='reviews')loadReviewsTab();if(v==='dev')loadDev();else if(S.dev&&window.LBTheme)LBTheme.apply(BK.site||{}); // drop unsaved theme previews
 }
 addEventListener('hashchange',route);
 setInterval(()=>{if(S.admin&&!$('#vDiary').hidden&&document.visibilityState==='visible')loadDay()},60000);

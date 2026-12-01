@@ -166,3 +166,54 @@ window.BK = (() => {
   const cats = (cfg) => { const c = cfg && cfg.categories; return Array.isArray(c) && c.length ? c.filter((x) => x && x.id) : DEFAULT_CATS.slice(); };
   return { sb, configured, cats, DEFAULT_CATS, $, $$, esc, pad, hm, toMin, money, price, dur, DAYS, FULL, MON, dow, addDays, daysBetween, longDate, shortDate, localNow, ukPhone, hoursFor, call, header, notConfigured };
 })();
+
+// ---- Per-customer settings from the Developer tab: theme, logo, switched-off pages, footer credit ----
+(function () {
+  var BK = window.BK; if (!BK) return;
+  var cached = window.LBTheme ? window.LBTheme.cached() : null;
+  BK.site = cached;
+  BK.feat = function (k) { var f = BK.site && BK.site.features; return !f || f[k] !== false; };
+  function each(sel, fn) { Array.prototype.forEach.call(document.querySelectorAll(sel), fn); }
+  function applyPage(s) {
+    if (!s) return;
+    var f = s.features || {}, on = function (k) { return f[k] !== false; };
+    // A page that's switched off sends visitors to the home page
+    var need = document.body && document.body.getAttribute("data-feature");
+    if (need && !on(need)) { location.replace("index.html"); return; }
+    // Logos
+    if (s.logo_url) {
+      each('img.lg-l[src^="logo"]', function (i) { i.src = s.logo_url; });
+      each('img.lg-d[src^="logo"]', function (i) { i.src = s.logo_dark_url || s.logo_url; });
+      each('.aph-empty img.lg-l', function (i) { i.src = s.logo_url; });
+      each('.aph-empty img.lg-d', function (i) { i.src = s.logo_dark_url || s.logo_url; });
+    }
+    // Menus and footers
+    each('a[href="gallery.html"]', function (a) { if (!a.closest(".tab-book")) a.hidden = !on("page_gallery"); });
+    each('a[href="about.html"]', function (a) { a.hidden = !on("page_about"); if (s.about_label && !a.hasAttribute("data-keep")) a.textContent = s.about_label; });
+    each(".foot", function (ft) {
+      var old = ft.querySelector(".credit"); if (old) { if (old.previousSibling && old.previousSibling.nodeType === 3) ft.removeChild(old.previousSibling); ft.removeChild(old); }
+      if (!s.credit_text) return;
+      var el = /^https?:\/\//.test(s.credit_url || "") ? document.createElement("a") : document.createElement("span");
+      el.className = "credit"; el.textContent = s.credit_text;
+      if (el.tagName === "A") { el.href = s.credit_url; el.target = "_blank"; el.rel = "noopener"; }
+      ft.appendChild(document.createTextNode(" · ")); ft.appendChild(el);
+    });
+    if (!on("app")) each('link[rel="manifest"]', function (l) { l.parentNode.removeChild(l); });
+  }
+  function whenReady(fn) { if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", fn); else fn(); }
+  whenReady(function () { applyPage(cached); });
+  BK.siteReady = !BK.sb ? Promise.resolve(cached) : Promise.all([
+    BK.sb.from("site_config").select("*").eq("id", 1).single(),
+    BK.sb.rpc("staff_public")
+  ]).then(function (r) {
+    var c = r[0] && r[0].data;
+    if (!c) return cached; // not set up yet (14_platform.sql) – keep Lunell's defaults
+    var team = r[1] && Array.isArray(r[1].data) ? r[1].data.length : 1;
+    var site = { theme: c.theme, font: c.font, logo_url: c.logo_url, logo_dark_url: c.logo_dark_url, credit_text: c.credit_text, credit_url: c.credit_url,
+      features: c.features, plan: c.plan, plan_name: (c.plans && c.plans[c.plan] && c.plans[c.plan].name) || "", lock_name: !!c.lock_name, about_label: team > 1 ? "About us" : "About me" };
+    BK.site = site;
+    if (window.LBTheme) window.LBTheme.save(site);
+    whenReady(function () { applyPage(site); });
+    return site;
+  }).catch(function () { return cached; });
+})();
