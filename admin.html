@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<script src="theme.js?v=20261201b"></script>
+<script src="theme.js?v=20261201c"></script>
 <link rel="manifest" href="app-diary.webmanifest">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Lunell">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<script src="app.js?v=20261201b" defer></script>
+<script src="app.js?v=20261201c" defer></script>
 <meta name="robots" content="noindex">
 <title>Diary – owner</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -20,7 +20,7 @@
 <meta name="theme-color" content="#ead9cc" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#6a5249" media="(prefers-color-scheme: dark)">
 <meta name="color-scheme" content="light dark">
-<link rel="stylesheet" href="style.css?v=20261201b">
+<link rel="stylesheet" href="style.css?v=20261201c">
 <script>
 /* Shows any loading problem on the page (helps with older browsers) */
 (function(){
@@ -40,7 +40,7 @@
   <div class="wrap">
     <div class="bar"><h1 class="adminbrand"><img class="lg-l" src="logo.png" alt="Lunell Beauty" width="900" height="795"><img class="lg-d" src="logo-light.png" alt="" width="900" height="795"><span class="lbl">Diary</span><span class="sr" id="bizName">Diary</span></h1><a class="mebtn" id="meBtn" href="#account" hidden></a><button class="signout" id="signOut" type="button" hidden>Sign out</button></div>
     <nav class="tabs" aria-label="Sections" id="tabs" hidden>
-      <a href="#diary" data-v="diary">Diary</a><a href="#clients" data-v="clients">Clients</a><a href="#services" data-v="services" data-need="admin">Services</a><a href="#staff" data-v="staff" data-need="owner">Staff</a><a href="#settings" data-v="settings" data-need="owner">Settings</a><a class="tab-book" href="index.html" target="_blank" rel="noopener">View website</a>
+      <a href="#diary" data-v="diary">Diary</a><a href="#clients" data-v="clients">Clients</a><a href="#reviews" data-v="reviews" data-need="team">Reviews</a><a href="#services" data-v="services" data-need="admin">Services</a><a href="#staff" data-v="staff" data-need="owner">Staff</a><a href="#settings" data-v="settings" data-need="owner">Settings</a><a class="tab-book" href="index.html" target="_blank" rel="noopener">View website</a>
     </nav>
   </div>
 </header>
@@ -117,6 +117,12 @@
     <div id="stfList"></div>
   </section>
 
+  <section id="vReviews" class="band wrap view" hidden>
+    <div id="rvPeople" class="rvp"></div>
+    <div id="rvStars" class="subtabs dfil" role="group" aria-label="Filter by stars"></div>
+    <div id="rvList"></div>
+  </section>
+
   <section id="vAccount" class="band wrap view" hidden>
     <div id="acct"></div>
   </section>
@@ -126,8 +132,8 @@
   </section>
 </main>
 
-<script src="config.js?v=20261201b"></script>
-<script src="common.js?v=20261201b"></script>
+<script src="config.js?v=20261201c"></script>
+<script src="common.js?v=20261201c"></script>
 <script>
 (function(){
 "use strict";
@@ -136,7 +142,7 @@ const S={cfg:null,services:[],day:[],pay:[],admin:false};
 let diaryDate=null,dFilter='all';
 // ---- access levels ----
 const isTop=r=>r==='owner'||r==='developer';
-const can=need=>!S.me?false:need==='owner'?isTop(S.me.role):need==='admin'?(isTop(S.me.role)||S.me.role==='manager'):need==='developer'?S.me.role==='developer':true;
+const can=need=>!S.me?false:need==='owner'?isTop(S.me.role):need==='admin'?(isTop(S.me.role)||S.me.role==='manager'):need==='developer'?S.me.role==='developer':need==='team'?!!S.staffOn:true;
 const ROLE={developer:'Developer',owner:'Owner',manager:'Manager',staff:'Staff'};
 // ---- team (names + photos for the diary) ----
 async function loadTeam(){
@@ -607,7 +613,6 @@ function renderStaff(){
         <div class="stf-pw"><input type="text" placeholder="New password (8+ characters)" autocomplete="off" data-pwfor="${esc(p.id)}"><button type="button" class="ab ab-ns" data-setpw="${esc(p.id)}">Reset password</button>${mine?'':`<button type="button" class="ab ab-cx" data-rmlogin="${esc(p.id)}">Remove login</button>`}</div>`
       :`<p class="small" style="margin:0 0 8px">Give ${esc(p.name)} a login so they can sign in here and see ${p.role==='staff'?'their':'the'} diary. Tell them the password; they can change it under their name at the top.</p>
         <div class="stf-pw"><input type="email" placeholder="Their email" autocomplete="off" data-newemail="${esc(p.id)}" value="${esc(p.email||'')}"><input type="text" placeholder="Starter password (8+ characters)" autocomplete="off" data-newpw="${esc(p.id)}"><button type="button" class="ab ab-pay" data-mklogin="${esc(p.id)}">Create login</button></div>`;
-    const revs=list.length?list.slice(0,12).map(x=>`<div class="rv${x.hidden?' off':''}"><div><span class="rv-st" aria-label="${x.rating} out of 5">${starTxt(x.rating)}</span> <b>${esc(x.client_name||'Client')}</b> <span class="opt">${esc(x.service_name)} · ${esc(stamp(x.created_at))}</span></div>${x.comment?`<p>“${esc(x.comment)}”</p>`:''}<button type="button" class="linkbtn" data-rvhide="${esc(x.id)}" data-h="${x.hidden?0:1}">${x.hidden?'Show on website':'Hide from website'}</button></div>`).join(''):'<p class="small" style="margin:0">No ratings yet. Clients get a link to rate their visit after each appointment.</p>';
     return `<details class="sset stf" data-sec="${esc(key)}"${S.openSec[key]?' open':''}><summary>${face(p,'ss-ic stf-ic')}<span class="ss-t">${esc(p.name)}${mine?' <span class="opt">(you)</span>':''}${shown.length?` <span class="stars">★ ${avg.toFixed(1)} <span>(${shown.length})</span></span>`:''}<span class="ss-h">${esc(hint)}</span></span><span class="ss-ar" aria-hidden="true"></span></summary>
       <div class="ss-b">
       <form class="stfm" data-id="${esc(p.id)}">
@@ -631,7 +636,7 @@ function renderStaff(){
         <div class="savebar"><button class="primary">Save</button><span class="msg"></span></div>
       </form>
       <h4 class="stf-h">Login</h4><div class="stf-login">${login}<p class="msg stf-lmsg"></p></div>
-      <h4 class="stf-h">Ratings</h4><div class="stf-revs">${revs}</div>
+      <h4 class="stf-h">Reviews</h4><p class="small" style="margin:0">${shown.length?`★ ${avg.toFixed(1)} from ${shown.length} review${shown.length===1?'':'s'}. `:'No reviews yet. '}<a href="#reviews" data-rvgo="${esc(p.id)}">See ${esc(p.name)}’s reviews →</a></p>
       ${mine?'':`<div class="stf-del"><button type="button" class="ab ab-cx" data-stfdel="${esc(p.id)}"><span class="ai" aria-hidden="true">✕</span>Delete ${esc(p.name)}</button><span class="small">Removes them and their login. Past appointments and ratings are kept.</span><p class="msg stf-dmsg"></p></div>`}
       </div></details>`;
   }).join('')+`<button type="button" class="ab ab-ns catadd" id="stfAdd"><span class="ai" aria-hidden="true">+</span>Add a team member</button>`;
@@ -701,10 +706,45 @@ document.addEventListener('click',async e=>{
     arm(t,'Tap again to delete – can’t be undone',async()=>{m.textContent='Deleting…';t.disabled=true;
       try{await call('staff-admin',{action:'delete',staff_id:id});if(S.dStaff===id)S.dStaff='all';await loadStaffTab();await loadTeam();note('Team member deleted.')}
       catch(err){m.textContent=err.message;t.disabled=false}});return}
-  if(t.dataset.rvhide){const id=t.dataset.rvhide,h=t.dataset.h==='1';const {error}=await sb.from('reviews').update({hidden:h}).eq('id',id);if(error){note('Couldn’t change that: '+error.message);return}const r=S.reviews.find(x=>x.id===id);if(r)r.hidden=h;renderStaff();return}
+  if(t.dataset.rvhide){const id=t.dataset.rvhide,h=t.dataset.h==='1';const {error}=await sb.from('reviews').update({hidden:h}).eq('id',id);if(error){note('Couldn’t change that: '+error.message);return}[S.reviews||[],S.rvAll||[]].forEach(l=>{const r=l.find(x=>x.id===id);if(r)r.hidden=h});if(!$('#vReviews').hidden)renderReviewsTab();else renderStaff();return}
 });
 
 function renderAppBox(){const b=$('#appBox');if(!b)return;if(window.LBApp){LBApp.render(b,true);LBApp.onChange(()=>{const x=$('#appBox');if(x)LBApp.render(x,true)})}else b.innerHTML='<p class="small">On your phone: Safari → Share → Add to Home Screen, or Chrome → ⋮ → Install app.</p>'}
+/* ---------- Reviews tab ---------- */
+async function loadReviewsTab(){
+  if(!S.staffOn){$('#rvList').innerHTML='<p class="empty">Reviews appear once staff accounts are set up.</p>';return}
+  if(!S.rvAll)$('#rvList').innerHTML='<p class="empty">Loading reviews…</p>';
+  const r=await sb.from('reviews').select('*').order('created_at.desc').limit(1000);
+  if(r.error){$('#rvList').innerHTML=`<p class="empty">Couldn’t load reviews: ${esc(r.error.message||r.error.code)}</p>`;return}
+  S.rvAll=r.data||[];S.rvWho=S.rvWho||'all';S.rvStar=S.rvStar||'all';renderReviewsTab();
+}
+function renderReviewsTab(){
+  const all=S.rvAll||[],ids=[];all.forEach(x=>{if(x.staff_id&&ids.indexOf(x.staff_id)<0)ids.push(x.staff_id)});
+  const avg=l=>{const v=l.filter(x=>!x.hidden);return v.length?v.reduce((t,x)=>t+x.rating,0)/v.length:0};
+  const people=S.team.filter(p=>ids.indexOf(p.id)>=0||(p.active&&p.takes_bookings!==false&&(S.me.role!=='staff'||p.id===S.me.id)));
+  if(S.rvWho!=='all'&&!people.some(p=>p.id===S.rvWho))S.rvWho='all';
+  const card=(id,face,name,list)=>{const v=list.filter(x=>!x.hidden);return `<button type="button" class="rvp-c${S.rvWho===id?' on':''}" data-rvwho="${esc(id)}" aria-pressed="${S.rvWho===id}">${face}<span class="rvp-t"><b>${esc(name)}</b><span>${v.length?`<span class="rv-st">★</span> ${avg(list).toFixed(1)} · ${v.length} review${v.length===1?'':'s'}`:'No reviews yet'}</span></span></button>`};
+  const face=p=>p.photo_url?`<img src="${esc(p.photo_url)}" alt="">`:`<span class="rvp-i">${esc(p.name.charAt(0))}</span>`;
+  $('#rvPeople').innerHTML=(people.length>1?card('all','<span class="rvp-i">✦</span>','Everyone',all):'')+people.map(p=>card(p.id,face(p),p.name,all.filter(x=>x.staff_id===p.id))).join('');
+  if(people.length<=1)S.rvWho='all';
+  const byWho=all.filter(x=>S.rvWho==='all'||x.staff_id===S.rvWho);
+  const stars={all:['All',()=>true],'5':['5★',x=>x.rating===5],'4':['4★',x=>x.rating===4],'3':['3★ or less',x=>x.rating<=3]};
+  $('#rvStars').innerHTML=['all','5','4','3'].map(k=>`<button type="button" data-rvstar="${k}" aria-pressed="${S.rvStar===k}">${stars[k][0]} <span class="cn">${byWho.filter(stars[k][1]).length}</span></button>`).join('');
+  const list=byWho.filter(stars[S.rvStar][1]);
+  const owner=can('owner');
+  $('#rvList').innerHTML=list.length?`<div class="rvl">${list.map(x=>{const p=person(x.staff_id);return `<article class="rvi${x.hidden?' off':''}">
+      <div class="rvi-h"><span class="rv-st" aria-label="${x.rating} out of 5">${'★★★★★'.slice(0,x.rating)}<span class="rv-off">${'★★★★★'.slice(0,5-x.rating)}</span></span>${x.hidden?'<span class="rvi-tag">Hidden from website</span>':''}</div>
+      ${x.comment?`<p class="rvi-q">“${esc(x.comment)}”</p>`:'<p class="rvi-q none">No comment left</p>'}
+      <div class="rvi-f"><span><b>${esc(x.client_name||'Client')}</b> · ${esc(x.service_name)}${p?' with '+esc(p.name):''} · ${esc(stamp(x.created_at))}</span>${owner?`<button type="button" class="bd-btn sm" data-rvhide="${esc(x.id)}" data-h="${x.hidden?0:1}">${x.hidden?'Show on website':'Hide from website'}</button>`:''}</div>
+    </article>`}).join('')}</div>`
+    :`<p class="empty">${all.length?'No reviews match that filter.':'No reviews yet. After each appointment, clients get a link to rate their visit – you can also send it yourself from the diary (open a booking → Copy rating link).'}</p>`;
+}
+document.addEventListener('click',async e=>{
+  const w=e.target.closest('[data-rvwho]');if(w){S.rvWho=w.dataset.rvwho;renderReviewsTab();return}
+  const st=e.target.closest('[data-rvstar]');if(st){S.rvStar=st.dataset.rvstar;renderReviewsTab();return}
+  const go=e.target.closest('[data-rvgo]');if(go){S.rvWho=go.dataset.rvgo;S.rvStar='all'}
+});
+
 /* ---------- Phone calendar (My account) ---------- */
 async function renderCalBox(){
   const box=$('#calBox');if(!box)return;
@@ -742,19 +782,20 @@ document.addEventListener('click',async e=>{
 /* ---------- My account (everyone) ---------- */
 async function renderAccount(){
   const me=S.me;
-  $('#acct').innerHTML=`<div class="sset acct"><div class="ss-b">
-    <div class="stf-ph">${me.photo?`<img class="stf-big" src="${esc(me.photo)}" alt="">`:`<span class="stf-big stf-in">${esc(me.name.charAt(0))}</span>`}<div><p class="card-h" style="margin:0">${esc(me.name)}</p><p class="small" style="margin:2px 0 0">${esc(ROLE[me.role]||me.role)}${me.role==='staff'?(me.seeAll?' · can see everyone’s bookings':' · sees own bookings'):''}</p></div></div>
-    <h4 class="stf-h">Phone calendar</h4><div id="calBox"><p class="small">Loading…</p></div>
-    <h4 class="stf-h">Lunell app</h4><div id="appBox"></div>
-    <h4 class="stf-h">Change your password</h4>
-    <form id="pwForm" class="grid2"><label>New password<input name="p1" type="password" autocomplete="new-password" minlength="8" required></label><label>Type it again<input name="p2" type="password" autocomplete="new-password" minlength="8" required></label>
-      <div class="savebar full"><button class="primary">Change password</button><span class="msg" id="pwMsg"></span></div></form>
-    ${me.id?'<h4 class="stf-h">Your ratings</h4><div id="myRevs"><p class="small">Loading…</p></div>':''}
-  </div></div>`;
+  $('#acct').innerHTML=`<div class="acct-top">${me.photo?`<img class="acct-ph" src="${esc(me.photo)}" alt="">`:`<span class="acct-ph stf-in">${esc(me.name.charAt(0))}</span>`}<div><p class="acct-n">${esc(me.name)}</p><p class="acct-r">${esc(ROLE[me.role]||me.role)}${me.role==='staff'?(me.seeAll?' · can see everyone’s bookings':' · sees own bookings'):''}</p></div></div>
+  <div class="acct-grid">
+    <div class="acct-box">
+      <h4 class="stf-h first">Phone calendar</h4><div id="calBox"><p class="small">Loading…</p></div>
+      <h4 class="stf-h">Lunell app</h4><div id="appBox"></div>
+    </div>
+    <div class="acct-box">
+      <h4 class="stf-h first">Change your password</h4>
+      <form id="pwForm" class="pwf"><label>New password<input name="p1" type="password" autocomplete="new-password" minlength="8" required></label><label>Type it again<input name="p2" type="password" autocomplete="new-password" minlength="8" required></label>
+        <div class="savebar"><button class="primary">Change password</button><span class="msg" id="pwMsg"></span></div></form>
+      ${S.staffOn?'<p class="small acct-rv">Your client ratings are on the <a href="#reviews">Reviews</a> tab.</p>':''}
+    </div>
+  </div>`;
   renderCalBox();renderAppBox();
-  if(me.id){const r=await sb.from('reviews').select('*').eq('staff_id',me.id).order('created_at.desc');const l=(r.data||[]).filter(x=>!x.hidden);
-    const avg=l.length?l.reduce((t,x)=>t+x.rating,0)/l.length:0;
-    $('#myRevs').innerHTML=l.length?`<p><span class="stars">★ ${avg.toFixed(1)}</span> from ${l.length} rating${l.length===1?'':'s'}</p>`+l.slice(0,20).map(x=>`<div class="rv"><div><span class="rv-st">${starTxt(x.rating)}</span> <b>${esc(x.client_name||'Client')}</b> <span class="opt">${esc(x.service_name)} · ${esc(stamp(x.created_at))}</span></div>${x.comment?`<p>“${esc(x.comment)}”</p>`:''}</div>`).join(''):'<p class="small" style="margin:0">No ratings yet.</p>'}
 }
 document.addEventListener('submit',async e=>{
   if(e.target.id!=='pwForm')return;e.preventDefault();const f=e.target,m=$('#pwMsg');
@@ -767,11 +808,11 @@ document.addEventListener('submit',async e=>{
 function route(){
   if(!S.admin)return;
   let v=(location.hash||'#diary').slice(1);
-  const need={services:'admin',settings:'owner',staff:'owner'};
-  if(!['diary','clients','services','settings','staff','account'].includes(v)||(need[v]&&!can(need[v])))v='diary';
-  ['Diary','Clients','Services','Settings','Staff','Account'].forEach(n=>{$('#v'+n).hidden=v!==n.toLowerCase()});
+  const need={services:'admin',settings:'owner',staff:'owner',reviews:'team'};
+  if(!['diary','clients','reviews','services','settings','staff','account'].includes(v)||(need[v]&&!can(need[v])))v='diary';
+  ['Diary','Clients','Reviews','Services','Settings','Staff','Account'].forEach(n=>{$('#v'+n).hidden=v!==n.toLowerCase()});
   $$('#tabs a[data-v]').forEach(a=>{if(a.dataset.v===v)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
-  if(v==='diary')loadDay();if(v==='clients'&&!$('#cList').innerHTML)searchClients(false);if(v==='services')renderSvcs();if(v==='settings')renderSettings();if(v==='staff')loadStaffTab();if(v==='account')renderAccount();
+  if(v==='diary')loadDay();if(v==='clients'&&!$('#cList').innerHTML)searchClients(false);if(v==='services')renderSvcs();if(v==='settings')renderSettings();if(v==='staff')loadStaffTab();if(v==='account')renderAccount();if(v==='reviews')loadReviewsTab();
 }
 addEventListener('hashchange',route);
 setInterval(()=>{if(S.admin&&!$('#vDiary').hidden&&document.visibilityState==='visible')loadDay()},60000);
