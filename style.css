@@ -742,3 +742,27 @@ img.ss-ic{padding:0}
 .rv-card figcaption b{color:var(--ink);font-weight:600}
 .rv-st{color:#d4a55c;letter-spacing:1px;font-size:15px}.rv-off{color:var(--line)}
 .bd-h2{margin:14px 0 6px;font:600 11px/1 "Jost",sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--accent-strong)}.bd-rv{margin:0;font-size:14px}.bd-rv i{color:var(--mute)}
+
+/* ---- My account: phone calendar + app ---- */
+.cal-opts{margin-bottom:4px}
+.cal-add{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:10px 0}
+.cal-card{display:flex;flex-direction:column;align-items:flex-start;gap:6px;padding:14px 16px;background:var(--panel);border-radius:14px}
+.cal-card p{margin:0 0 4px;flex:1}
+.cal-card .ab{text-decoration:none}
+.cal-warn{margin:6px 0 0}
+@media(max-width:600px){.cal-add{grid-template-columns:minmax(0,1fr)}}
+
+/* ---- Home-screen app help ---- */
+.app-lead{margin:0 0 10px}
+.app-steps{margin:6px 0 8px;padding-left:22px}.app-steps li{margin:5px 0;line-height:1.5}
+.app-ic{display:inline-block;padding:0 4px;border:1px solid var(--line);border-radius:6px;font-size:12px}
+.app-note{font-size:14px;color:var(--mute);margin:6px 0 0}
+.app-ok{margin:0;font-weight:600;color:#3e5a33}
+.app-panel{position:fixed;inset:0;z-index:50;background:rgba(40,28,22,.45);display:flex;align-items:flex-end;justify-content:center;padding:12px}
+.app-panel[hidden]{display:none}
+.app-card{position:relative;width:100%;max-width:440px;background:var(--card);color:var(--ink);border-radius:22px;padding:22px 22px 18px;box-shadow:0 20px 50px -20px rgba(0,0,0,.5);text-align:left}
+.app-card img{display:block;border-radius:16px;margin:0 0 10px}
+.app-title{font:500 24px/1.2 "Cormorant Garamond",Georgia,serif;margin:0 0 6px}
+.app-x{position:absolute;top:10px;right:12px;width:40px;height:40px;min-height:40px;border:0;background:none;font-size:26px;color:var(--mute);cursor:pointer}
+@media screen and (prefers-color-scheme: dark){html:not([data-theme=light]) .app-ok{color:#a9cf98}}
+@media screen{html[data-theme=dark] .app-ok{color:#a9cf98}}

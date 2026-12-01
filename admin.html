@@ -3,7 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<script src="theme.js?v=20261201a"></script>
+<script src="theme.js?v=20261201b"></script>
+<link rel="manifest" href="app-diary.webmanifest">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Lunell">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<script src="app.js?v=20261201b" defer></script>
 <meta name="robots" content="noindex">
 <title>Diary – owner</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -14,7 +20,7 @@
 <meta name="theme-color" content="#ead9cc" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#6a5249" media="(prefers-color-scheme: dark)">
 <meta name="color-scheme" content="light dark">
-<link rel="stylesheet" href="style.css?v=20261201a">
+<link rel="stylesheet" href="style.css?v=20261201b">
 <script>
 /* Shows any loading problem on the page (helps with older browsers) */
 (function(){
@@ -120,8 +126,8 @@
   </section>
 </main>
 
-<script src="config.js?v=20261201a"></script>
-<script src="common.js?v=20261201a"></script>
+<script src="config.js?v=20261201b"></script>
+<script src="common.js?v=20261201b"></script>
 <script>
 (function(){
 "use strict";
@@ -698,16 +704,54 @@ document.addEventListener('click',async e=>{
   if(t.dataset.rvhide){const id=t.dataset.rvhide,h=t.dataset.h==='1';const {error}=await sb.from('reviews').update({hidden:h}).eq('id',id);if(error){note('Couldn’t change that: '+error.message);return}const r=S.reviews.find(x=>x.id===id);if(r)r.hidden=h;renderStaff();return}
 });
 
+function renderAppBox(){const b=$('#appBox');if(!b)return;if(window.LBApp){LBApp.render(b,true);LBApp.onChange(()=>{const x=$('#appBox');if(x)LBApp.render(x,true)})}else b.innerHTML='<p class="small">On your phone: Safari → Share → Add to Home Screen, or Chrome → ⋮ → Install app.</p>'}
+/* ---------- Phone calendar (My account) ---------- */
+async function renderCalBox(){
+  const box=$('#calBox');if(!box)return;
+  if(!S.staffOn||!S.me.id){box.innerHTML='<p class="small">Available once staff accounts are set up (10_staff.sql).</p>';return}
+  const r=await sb.rpc('my_calendar');const c=Array.isArray(r.data)?r.data[0]:r.data;
+  if(r.error||!c){box.innerHTML='<p class="small">One-off setup needed: run <b>12_calendar.sql</b> in Supabase, and add the <b>calendar</b> function.</p>';return}
+  const base=String(window.BOOKING_CONFIG.SUPABASE_URL).replace(/\/+$/,'')+'/functions/v1/calendar?t='+c.token,webcal=base.replace(/^https:/,'webcal:');
+  const opt=(v,l,cur)=>`<option value="${v}"${String(cur)===String(v)?' selected':''}>${l}</option>`;
+  box.innerHTML=`<p class="small" style="margin:0 0 12px">Your bookings show up in your phone’s own calendar and update by themselves. Each one shows the client’s name and treatment – no phone numbers.</p>
+    <div class="grid2 cal-opts">
+      ${c.can_all?`<label>Show<select id="calScope">${opt('mine','My bookings',c.scope)}${opt('all','Everyone’s bookings',c.scope)}</select></label>`:''}
+      <label>Include<select id="calRange">${opt('upcoming','Upcoming only',c.range)}${opt('recent','Last month + upcoming',c.range)}${opt('all','Everything',c.range)}</select></label>
+      <label>Alert<select id="calAlert">${opt(0,'No alert',c.alert)}${opt(15,'15 minutes before',c.alert)}${opt(30,'30 minutes before',c.alert)}${opt(60,'1 hour before',c.alert)}${opt(1440,'1 day before',c.alert)}</select></label>
+    </div><p class="msg" id="calMsg"></p>
+    <div class="cal-add">
+      <div class="cal-card"><b>iPhone, iPad or Mac</b><p class="small">Tap the button on your iPhone, then tap <b>Subscribe</b>.${+c.alert?' To get your alerts, switch <b>Remove Alerts</b> off on that screen.':''}</p><a class="ab ab-pay" href="${esc(webcal)}"><span class="ai" aria-hidden="true">+</span>Add to iPhone calendar</a></div>
+      <div class="cal-card"><b>Android / Google Calendar</b><p class="small">Copy the link. On a computer, open <b>calendar.google.com</b> → <b>Other calendars +</b> → <b>From URL</b>, paste it and tap Add. It then appears on your Android phone. Google can take a few hours to show new bookings.</p><button type="button" class="ab ab-ns" id="calCopy" data-url="${esc(base)}">Copy calendar link</button></div>
+    </div>
+    <p class="small cal-warn">Keep this link private – anyone who has it can see your appointments. If it’s ever shared by mistake, <button type="button" class="linkbtn" id="calReset">make a new link</button> and add the calendar again.</p>`;
+}
+document.addEventListener('change',async e=>{
+  const id=e.target.id;if(id!=='calScope'&&id!=='calRange'&&id!=='calAlert')return;
+  const m=$('#calMsg');m.textContent='Saving…';
+  const sc=$('#calScope');
+  const {error}=await sb.rpc('set_my_calendar',{alert:+$('#calAlert').value,range:$('#calRange').value,scope:sc?sc.value:'mine'});
+  m.textContent=error?'Couldn’t save: '+(error.message||error.code):'Saved ✓ – your phone picks this up next time it refreshes.';
+  if(!error&&id==='calAlert')renderCalBox().then(()=>{const mm=$('#calMsg');if(mm)mm.textContent='Saved ✓ – your phone picks this up next time it refreshes.'});
+});
+document.addEventListener('click',async e=>{
+  const t=e.target.closest('button');if(!t)return;
+  if(t.id==='calCopy'){copyText(t.dataset.url,t);return}
+  if(t.id==='calReset'){arm(t,'tap again – the old link stops working',async()=>{const {error}=await sb.rpc('reset_my_calendar');if(error){note('Couldn’t make a new link: '+error.message);return}await renderCalBox();$('#calMsg').textContent='New link made ✓ – remove the old calendar from your phone and add this one.'});return}
+});
+
 /* ---------- My account (everyone) ---------- */
 async function renderAccount(){
   const me=S.me;
   $('#acct').innerHTML=`<div class="sset acct"><div class="ss-b">
     <div class="stf-ph">${me.photo?`<img class="stf-big" src="${esc(me.photo)}" alt="">`:`<span class="stf-big stf-in">${esc(me.name.charAt(0))}</span>`}<div><p class="card-h" style="margin:0">${esc(me.name)}</p><p class="small" style="margin:2px 0 0">${esc(ROLE[me.role]||me.role)}${me.role==='staff'?(me.seeAll?' · can see everyone’s bookings':' · sees own bookings'):''}</p></div></div>
+    <h4 class="stf-h">Phone calendar</h4><div id="calBox"><p class="small">Loading…</p></div>
+    <h4 class="stf-h">Lunell app</h4><div id="appBox"></div>
     <h4 class="stf-h">Change your password</h4>
     <form id="pwForm" class="grid2"><label>New password<input name="p1" type="password" autocomplete="new-password" minlength="8" required></label><label>Type it again<input name="p2" type="password" autocomplete="new-password" minlength="8" required></label>
       <div class="savebar full"><button class="primary">Change password</button><span class="msg" id="pwMsg"></span></div></form>
     ${me.id?'<h4 class="stf-h">Your ratings</h4><div id="myRevs"><p class="small">Loading…</p></div>':''}
   </div></div>`;
+  renderCalBox();renderAppBox();
   if(me.id){const r=await sb.from('reviews').select('*').eq('staff_id',me.id).order('created_at.desc');const l=(r.data||[]).filter(x=>!x.hidden);
     const avg=l.length?l.reduce((t,x)=>t+x.rating,0)/l.length:0;
     $('#myRevs').innerHTML=l.length?`<p><span class="stars">★ ${avg.toFixed(1)}</span> from ${l.length} rating${l.length===1?'':'s'}</p>`+l.slice(0,20).map(x=>`<div class="rv"><div><span class="rv-st">${starTxt(x.rating)}</span> <b>${esc(x.client_name||'Client')}</b> <span class="opt">${esc(x.service_name)} · ${esc(stamp(x.created_at))}</span></div>${x.comment?`<p>“${esc(x.comment)}”</p>`:''}</div>`).join(''):'<p class="small" style="margin:0">No ratings yet.</p>'}
