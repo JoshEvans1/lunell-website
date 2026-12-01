@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<script src="theme.js?v=20261130e"></script>
+<script src="theme.js?v=20261201a"></script>
 <meta name="robots" content="noindex">
 <title>Diary – owner</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -14,7 +14,7 @@
 <meta name="theme-color" content="#ead9cc" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#6a5249" media="(prefers-color-scheme: dark)">
 <meta name="color-scheme" content="light dark">
-<link rel="stylesheet" href="style.css?v=20261130e">
+<link rel="stylesheet" href="style.css?v=20261201a">
 <script>
 /* Shows any loading problem on the page (helps with older browsers) */
 (function(){
@@ -51,13 +51,19 @@
   </section>
 
   <section id="vDiary" class="band wrap view" hidden>
-    <div class="dnav">
-      <button type="button" class="ghost" id="dPrev">‹ Prev</button>
-      <input type="date" id="dDate" aria-label="Diary date">
-      <button type="button" class="ghost" id="dNext">Next ›</button>
-      <button type="button" class="ghost" id="dToday">Today</button>
-      <button type="button" class="ghost" id="dAddBtn">+ Add booking</button>
-      <button type="button" class="ghost" id="dPrint">Print day</button>
+    <div class="dhead">
+      <div class="dh-top">
+        <div class="dh-nav">
+          <button type="button" class="dh-arrow" id="dPrev" aria-label="Previous day" title="Previous day">‹</button>
+          <div class="dh-date">
+            <h2 id="dTitle">Diary</h2>
+            <div class="dh-sub"><span id="dOpen"></span><button type="button" class="dh-today" id="dToday">Today</button><label class="dh-pick" title="Pick a date"><span class="sr">Pick a date</span><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="3" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M3.5 10h17M8 3v4M16 3v4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><input type="date" id="dDate" aria-label="Diary date"></label></div>
+          </div>
+          <button type="button" class="dh-arrow" id="dNext" aria-label="Next day" title="Next day">›</button>
+        </div>
+        <div class="dh-acts"><button type="button" class="ab ab-pay" id="dAddBtn"><span class="ai" aria-hidden="true">+</span>Add booking</button><button type="button" class="ab ab-ns" id="dPrint">Print day</button></div>
+      </div>
+      <div id="dStats" class="dh-stats"></div>
     </div>
     <form id="addForm" class="addf" hidden>
       <label class="w">Service<select name="service" required></select></label>
@@ -114,8 +120,8 @@
   </section>
 </main>
 
-<script src="config.js?v=20261130e"></script>
-<script src="common.js?v=20261130e"></script>
+<script src="config.js?v=20261201a"></script>
+<script src="common.js?v=20261201a"></script>
 <script>
 (function(){
 "use strict";
@@ -123,14 +129,16 @@ const {sb,$,$$,esc,hm,toMin,money,price,dur,FULL,addDays,longDate,localNow,ukPho
 const S={cfg:null,services:[],day:[],pay:[],admin:false};
 let diaryDate=null,dFilter='all';
 // ---- access levels ----
-const can=need=>!S.me?false:need==='owner'?S.me.role==='owner':need==='admin'?(S.me.role==='owner'||S.me.role==='manager'):true;
-const ROLE={owner:'Owner',manager:'Manager',staff:'Staff'};
+const isTop=r=>r==='owner'||r==='developer';
+const can=need=>!S.me?false:need==='owner'?isTop(S.me.role):need==='admin'?(isTop(S.me.role)||S.me.role==='manager'):need==='developer'?S.me.role==='developer':true;
+const ROLE={developer:'Developer',owner:'Owner',manager:'Manager',staff:'Staff'};
 // ---- team (names + photos for the diary) ----
 async function loadTeam(){
   S.team=[];if(!S.staffOn)return;
   const r=await sb.rpc('staff_names');S.team=r.error||!Array.isArray(r.data)?[]:r.data;
 }
-const teamOn=()=>S.team.filter(p=>p.active).length>1;
+const workers=()=>S.team.filter(p=>p.active&&p.takes_bookings!==false);
+const teamOn=()=>workers().length>1;
 const person=id=>S.team.find(p=>p.id===id)||null;
 const chip=id=>{const p=person(id);if(!p)return '';return `<span class="schip">${p.photo_url?`<img src="${esc(p.photo_url)}" alt="">`:`<span>${esc(p.name.charAt(0))}</span>`}${esc(p.name)}</span>`};
 const note=t=>{const n=$('#note');n.textContent=t||'';n.hidden=!t};
@@ -174,8 +182,10 @@ async function loadBase(){
 async function loadDay(){
   const [r,p]=await Promise.all([sb.from('bookings').select('*').eq('date',diaryDate).order('start_min'),sb.from('payments').select('*').eq('booking_date',diaryDate).order('created_at')]);
   if(r.error){note('Couldn’t load bookings: '+(r.error.message||r.error.code));return}
-  note('');S.day=r.data||[];S.pay=p.error?[]:(p.data||[]);renderDiary();
+  note('');S.day=r.data||[];S.pay=p.error?[]:(p.data||[]);await loadRatings(S.day.map(b=>b.id));renderDiary();
 }
+// Which bookings have a rating (needs 10_staff.sql; skipped quietly before then)
+async function loadRatings(ids){S.revBk=S.revBk||{};if(!S.staffOn||!ids.length)return;for(let i=0;i<ids.length;i+=80){const r=await sb.from('reviews').select('booking_id,rating,comment').in('booking_id',ids.slice(i,i+80));if(r.error)return;(r.data||[]).forEach(x=>{S.revBk[x.booking_id]=x})}}
 
 /* ---------- diary ---------- */
 const svcFrom=id=>{const s=S.services.find(x=>x.id===id);return !!(s&&s.price_from)};
@@ -191,7 +201,7 @@ function renderDiary(){
   // Whose diary? (owner/manager/see-all staff can switch between people)
   const multi=teamOn(), allView=multi&&S.dStaff==='all';
   const wb=$('#dWho');wb.hidden=!(multi&&S.me&&(S.me.role!=='staff'||S.me.seeAll));
-  if(!wb.hidden)wb.innerHTML=[{id:'all',name:'Everyone'}].concat(S.team.filter(p=>p.active)).map(p=>`<button type="button" class="dw${S.dStaff===p.id?' on':''}" data-dstaff="${esc(p.id)}" aria-pressed="${S.dStaff===p.id}">${p.id==='all'?'<span class="dw-i">✦</span>':p.photo_url?`<img src="${esc(p.photo_url)}" alt="">`:`<span class="dw-i">${esc(p.name.charAt(0))}</span>`}${esc(p.name)}</button>`).join('');
+  if(!wb.hidden)wb.innerHTML=[{id:'all',name:'Everyone'}].concat(S.team.filter(p=>p.active&&(p.takes_bookings!==false||S.day.some(b=>b.staff_id===p.id)))).map(p=>`<button type="button" class="dw${S.dStaff===p.id?' on':''}" data-dstaff="${esc(p.id)}" aria-pressed="${S.dStaff===p.id}">${p.id==='all'?'<span class="dw-i">✦</span>':p.photo_url?`<img src="${esc(p.photo_url)}" alt="">`:`<span class="dw-i">${esc(p.name.charAt(0))}</span>`}${esc(p.name)}</button>`).join('');
   const day=S.day.filter(b=>!multi||S.dStaff==='all'||b.staff_id===S.dStaff);
   const h=hoursFor(S.cfg,diaryDate), step=Math.max(+S.cfg.slot_step||15,5);
   const live=day.filter(b=>b.status!=='cancelled').sort((a,b)=>a.start_min-b.start_min);
@@ -199,11 +209,16 @@ function renderDiary(){
   const takings=live.filter(b=>b.status!=='no_show').reduce((t,b)=>t+(+b.price||0),0);
   const bookedMins=live.reduce((t,b)=>t+(b.end_min-b.start_min),0);
   const openMins=h?h[1]-h[0]:0;
-  $('#dStats').innerHTML=`<div class="ds-day">${esc(longDate(diaryDate))}<span>${h?`Open ${hm(h[0])}–${hm(h[1])}`:'Closed'}</span></div>
-    <div class="ds"><b>${live.length}</b><span>appointment${live.length===1?'':'s'}</span></div>
-    <div class="ds"><b>${esc(dur(bookedMins)||'0 min')}</b><span>booked${openMins?` of ${esc(dur(openMins))}`:''}</span></div>
-    <div class="ds"><b>${esc(money(takings))}</b><span>takings</span></div>
-    ${S.pay.some(p=>p.status!=='cancelled')?`<div class="ds"><b>${esc(money(S.pay.filter(p=>p.status==='paid').reduce((t,p)=>t+(+p.amount||0),0)))}</b><span>paid online</span></div><div class="ds"><b>${esc(money(S.pay.filter(p=>p.status==='pending').reduce((t,p)=>t+(+p.amount||0),0)))}</b><span>awaiting payment</span></div>`:''}`;
+  const today=localNow(S.cfg.timezone).date,isToday=diaryDate===today;
+  $('#dTitle').textContent=longDate(diaryDate)+(diaryDate.slice(0,4)!==today.slice(0,4)?' '+diaryDate.slice(0,4):'');
+  $('#dOpen').innerHTML=h?`Open <b>${hm(h[0])}–${hm(h[1])}</b>`:'<b>Closed</b>';
+  const tb=$('#dToday');tb.textContent=isToday?'Today':'Back to today';tb.classList.toggle('on',isToday);tb.disabled=isToday;
+  const pct=openMins?Math.min(100,Math.round(bookedMins/openMins*100)):0;
+  const paidOn=S.pay.filter(p=>p.status==='paid').reduce((t,p)=>t+(+p.amount||0),0),owed=S.pay.filter(p=>p.status==='pending').reduce((t,p)=>t+(+p.amount||0),0);
+  $('#dStats').innerHTML=`<div class="dh-st"><b>${live.length}</b><span>appointment${live.length===1?'':'s'}</span></div>
+    <div class="dh-st dh-fill"><b>${esc(dur(bookedMins)||'0 min')}${openMins?` <i>of ${esc(dur(openMins))}</i>`:''}</b><span class="dh-bar" aria-hidden="true"><span style="width:${pct}%"></span></span><span>${openMins?pct+'% booked':'booked'}</span></div>
+    <div class="dh-st"><b>${esc(money(takings))}</b><span>takings</span></div>
+    ${S.pay.some(p=>p.status!=='cancelled')?`<div class="dh-st"><b class="pd">${esc(money(paidOn))}</b><span>paid online</span></div><div class="dh-st"><b${owed?' class="du"':''}>${esc(money(owed))}</b><span>awaiting payment</span></div>`:''}`;
   const dlab={all:'All',booked:'Booked',done:'Done',no_show:'No-show',cancelled:'Cancelled'};
   const cnt=k=>k==='all'?day.length:day.filter(b=>b.status===k).length;
   $('#dFil').innerHTML=Object.keys(dlab).map(k=>`<button type="button" data-df="${k}" aria-pressed="${dFilter===k}">${dlab[k]} <span class="cn">${cnt(k)}</span></button>`).join('');
@@ -264,11 +279,11 @@ async function cancelBooking(id){
 function openAdd(at){
   const f=$('#addForm');f.hidden=false;
   f.service.innerHTML=S.services.filter(s=>s.active).map(s=>`<option value="${esc(s.id)}">${esc(s.name)} (${esc(dur(s.mins))}, ${esc(price(s.price,s.price_from))})</option>`).join('');
-  const people=S.team.filter(p=>p.active&&(S.me.role!=='staff'||S.me.seeAll||p.id===S.me.id));
+  const people=workers().filter(p=>S.me.role!=='staff'||S.me.seeAll||p.id===S.me.id);
   $('#addWhoL').hidden=!S.staffOn||!people.length;
   f.who.innerHTML=people.map(p=>`<option value="${esc(p.id)}">${esc(p.name)}</option>`).join('');
   const pref=S.dStaff&&S.dStaff!=='all'?S.dStaff:S.me.id;if(pref&&people.some(p=>p.id===pref))f.who.value=pref;
-  $('#addOvL').hidden=!(S.staffOn&&S.me.role==='owner');f.overlap.checked=false;
+  $('#addOvL').hidden=!(S.staffOn&&isTop(S.me.role));f.overlap.checked=false;
   const h=hoursFor(S.cfg,diaryDate);if(at!=null)f.time.value=hm(at);else if(!f.time.value)f.time.value=hm(h?h[0]:540);f.scrollIntoView({block:'nearest'});$('#addMsg').textContent='';f.name.focus();
 }
 $('#addForm').addEventListener('submit',async e=>{
@@ -280,9 +295,9 @@ $('#addForm').addEventListener('submit',async e=>{
   m.textContent='Saving…';
   const row={service_id:svc.id,service_name:svc.name,mins:svc.mins,price:svc.price,date:diaryDate,start_min:start,end_min:start+svc.mins,name:f.name.value.trim(),phone,notes:f.notes.value.trim()||null,source:'admin'};
   if(S.staffOn&&f.who.value)row.staff_id=f.who.value;
-  if(S.staffOn&&S.me.role==='owner'&&f.overlap.checked)row.overlap_ok=true;
+  if(S.staffOn&&isTop(S.me.role)&&f.overlap.checked)row.overlap_ok=true;
   const {error}=await sb.from('bookings').insert(row);
-  if(error){m.textContent=error.code==='23P01'?(S.me.role==='owner'&&S.staffOn?'They’re already booked then. Tick “Allow double booking” to add it anyway.':'They’re already booked then – pick another time.'):error.code==='23514'?'That runs past midnight.':'Couldn’t save: '+error.message;return}
+  if(error){m.textContent=error.code==='23P01'?(isTop(S.me.role)&&S.staffOn?'They’re already booked then. Tick “Allow double booking” to add it anyway.':'They’re already booked then – pick another time.'):error.code==='23514'?'That runs past midnight.':'Couldn’t save: '+error.message;return}
   f.reset();f.hidden=true;loadDay();
 });
 
@@ -455,7 +470,7 @@ function detailRow(b,ps,st,cols,rid){
   const tel=String(b.phone||'').replace(/[^\d+]/g,'');
   const paid=ps.filter(p=>p.status==='paid').reduce((t,p)=>t+(+p.amount||0),0);
   const owed=ps.filter(p=>p.status==='pending').reduce((t,p)=>t+(+p.amount||0),0);
-  const payRows=ps.length?ps.map(p=>kv(esc(p.note||'Payment'),`${esc(money(p.amount))} <span class="bd-pill ${p.status==='paid'?'ok':p.status==='pending'?'due':'off'}">${p.status==='paid'?'Paid':p.status==='pending'?'Unpaid':'Withdrawn'}</span>${p.status==='paid'&&p.paid_at?`<div class="bd-sm">${esc(stamp(p.paid_at))}</div>`:''}${p.status==='pending'&&p.url?`<div class="bd-pa"><button type="button" class="bd-btn sm" data-copy="${esc(p.code?location.origin+'/pay.html?c='+p.code:p.url)}">Copy pay link</button><button type="button" class="bd-btn sm warn" data-paycancel="${esc(p.id)}">Cancel request</button></div>`:''}`)).join(''):kv('Payments','<span class="bd-mu">None taken</span>');
+  const payRows=ps.length?ps.map(p=>kv(esc(p.note||'Payment'),`${esc(money(p.amount))} <span class="bd-pill ${p.status==='paid'?'ok':p.status==='pending'?'due':'off'}">${p.status==='paid'?'Paid':p.status==='pending'?'Unpaid':'Cancelled'}</span>${p.status==='paid'&&p.paid_at?`<div class="bd-sm">${esc(stamp(p.paid_at))}</div>`:''}${p.status==='pending'&&p.url?`<div class="bd-pa"><button type="button" class="bd-btn sm" data-copy="${esc(p.code?location.origin+'/pay.html?c='+p.code:p.url)}">Copy pay link</button><button type="button" class="bd-btn sm warn" data-paycancel="${esc(p.id)}">Cancel request</button></div>`:''}`)).join(''):kv('Payments','<span class="bd-mu">None taken</span>');
   const texts=[`<span class="${b.confirmation_sent_at?'t-ok':'t-no'}">${b.confirmation_sent_at?'✓':'–'} Confirmation${b.confirmation_sent_at?' · '+esc(stamp(b.confirmation_sent_at)):''}</span>`,`<span class="${b.reminder_sent_at?'t-ok':'t-no'}">${b.reminder_sent_at?'✓':'–'} Reminder${b.reminder_sent_at?' · '+esc(stamp(b.reminder_sent_at)):''}</span>`].join('');
   return `<tr class="cx-more" id="${esc(rid)}" hidden><td colspan="${cols}"><div class="bd${isCx?' bd-cx':''}">
     <div class="bd-cols">
@@ -467,7 +482,7 @@ function detailRow(b,ps,st,cols,rid){
       <section class="bd-g"><h4>Appointment</h4><dl>
         ${kv('Service',esc(b.service_name))}
         ${b.staff_id&&person(b.staff_id)?kv('With',chip(b.staff_id)):''}
-        ${S.staffOn&&can('admin')&&b.status==='booked'&&S.team.filter(p=>p.active).length>1?kv('Move to',`<span class="mv"><select data-mvsel="${esc(b.id)}">${S.team.filter(p=>p.active&&p.id!==b.staff_id).map(p=>`<option value="${esc(p.id)}">${esc(p.name)}</option>`).join('')}</select><button type="button" class="bd-btn sm" data-mv="${esc(b.id)}">Move</button></span><span class="bd-sm mvmsg"></span>`):''}
+        ${S.staffOn&&can('admin')&&b.status==='booked'&&workers().length>1?kv('Move to',`<span class="mv"><select data-mvsel="${esc(b.id)}">${workers().filter(p=>p.id!==b.staff_id).map(p=>`<option value="${esc(p.id)}">${esc(p.name)}</option>`).join('')}</select><button type="button" class="bd-btn sm" data-mv="${esc(b.id)}">Move</button></span><span class="bd-sm mvmsg"></span>`):''}
         ${kv('When',`${esc(shortDate(b.date))}<div class="bd-sm">${hm(b.start_min)}–${hm(b.end_min)} · ${esc(dur(b.end_min-b.start_min))}</div>`)}
         ${kv('Booked',`${esc(stamp(b.created_at))}<div class="bd-sm">${b.source==='admin'?'Added by you':'Online'}</div>`)}
         ${isCx?kv('Cancelled',`<span class="bd-red">${esc(stamp(b.cancelled_at))||'Yes'}</span>`):kv('Status',esc(st))}
@@ -477,7 +492,8 @@ function detailRow(b,ps,st,cols,rid){
         ${payRows}
         ${paid&&ps.length>1?kv('Total paid',`<b class="bd-ok">${esc(money(paid))}</b>`):''}
         ${owed?kv('Owed',`<b class="bd-due">${esc(money(owed))}</b>`):''}
-      </dl></section>
+      </dl>${S.staffOn&&b.review_token&&(b.status==='done'||b.status==='booked')?(()=>{const rv=S.revBk&&S.revBk[b.id];const past=b.status==='done'||new Date(b.date+'T00:00:00')<=new Date();
+        return `<h4 class="bd-h2">Rating</h4>${rv?`<p class="bd-rv"><span class="rv-st">${'★★★★★'.slice(0,rv.rating)}<span class="rv-off">${'★★★★★'.slice(0,5-rv.rating)}</span></span>${rv.comment?`<br><i>“${esc(rv.comment)}”</i>`:''}</p>`:past?`<div class="bd-pa"><button type="button" class="bd-btn sm" data-copyrev="${esc(b.review_token)}">Copy rating link</button>${b.review_sent_at?'<span class="bd-sm">Link texted '+esc(stamp(b.review_sent_at))+'</span>':''}</div>`:'<p class="bd-sm">The client can rate this after the appointment.</p>'}`})():''}</section>
     </div>
     ${b.notes?`<div class="bd-note"><span>Client’s note</span>“${esc(b.notes)}”</div>`:''}
     <div class="bd-foot"><span class="bd-fl">Texts</span>${texts}</div>
@@ -506,6 +522,7 @@ async function searchClients(force){
     const p=await sb.from('payments').select('*').in('booking_id',rows.slice(i,i+80).map(b=>b.id)).order('created_at');
     if(!p.error&&p.data)pays=pays.concat(p.data);
   }
+  await loadRatings(rows.map(b=>b.id));
   if(seq!==cSeq)return;
   renderClients(rows,pays,all);
 }
@@ -573,6 +590,7 @@ function renderStaff(){
   const face=(p,cls)=>p.photo_url?`<img class="${cls}" src="${esc(p.photo_url)}" alt="">`:`<span class="${cls} stf-in" aria-hidden="true">${esc((p.name||'?').charAt(0))}</span>`;
   $('#stfList').innerHTML=S.staffAll.map(p=>{
     const mine=!!S.me.id&&p.id===S.me.id;
+    if(p.role==='developer'&&!can('developer'))return `<details class="sset stf locked"><summary>${face(p,'ss-ic stf-ic')}<span class="ss-t">${esc(p.name)} <span class="lockb">Developer</span><span class="ss-h">Builds and looks after this website · can’t be changed or removed here</span></span></summary></details>`;
     const list=S.reviews.filter(x=>x.staff_id===p.id),shown=list.filter(x=>!x.hidden);
     const avg=shown.length?shown.reduce((t,x)=>t+x.rating,0)/shown.length:0;
     const hint=[ROLE[p.role]||p.role,!p.active?'Inactive':p.takes_bookings?'Takes bookings online':'Not bookable online',p.user_id?'Has a login':'No login yet'].join(' · ');
@@ -583,7 +601,7 @@ function renderStaff(){
         <div class="stf-pw"><input type="text" placeholder="New password (8+ characters)" autocomplete="off" data-pwfor="${esc(p.id)}"><button type="button" class="ab ab-ns" data-setpw="${esc(p.id)}">Reset password</button>${mine?'':`<button type="button" class="ab ab-cx" data-rmlogin="${esc(p.id)}">Remove login</button>`}</div>`
       :`<p class="small" style="margin:0 0 8px">Give ${esc(p.name)} a login so they can sign in here and see ${p.role==='staff'?'their':'the'} diary. Tell them the password; they can change it under their name at the top.</p>
         <div class="stf-pw"><input type="email" placeholder="Their email" autocomplete="off" data-newemail="${esc(p.id)}" value="${esc(p.email||'')}"><input type="text" placeholder="Starter password (8+ characters)" autocomplete="off" data-newpw="${esc(p.id)}"><button type="button" class="ab ab-pay" data-mklogin="${esc(p.id)}">Create login</button></div>`;
-    const revs=list.length?list.slice(0,12).map(x=>`<div class="rv${x.hidden?' off':''}"><div><span class="rv-st" aria-label="${x.rating} out of 5">${starTxt(x.rating)}</span> <b>${esc(x.client_name||'Client')}</b> <span class="opt">${esc(x.service_name)} · ${esc(stamp(x.created_at))}</span></div>${x.comment?`<p>“${esc(x.comment)}”</p>`:''}<button type="button" class="linkbtn" data-rvhide="${esc(x.id)}" data-h="${x.hidden?0:1}">${x.hidden?'Show on booking page':'Hide from booking page'}</button></div>`).join(''):'<p class="small" style="margin:0">No ratings yet. Clients get a link to rate their visit after each appointment.</p>';
+    const revs=list.length?list.slice(0,12).map(x=>`<div class="rv${x.hidden?' off':''}"><div><span class="rv-st" aria-label="${x.rating} out of 5">${starTxt(x.rating)}</span> <b>${esc(x.client_name||'Client')}</b> <span class="opt">${esc(x.service_name)} · ${esc(stamp(x.created_at))}</span></div>${x.comment?`<p>“${esc(x.comment)}”</p>`:''}<button type="button" class="linkbtn" data-rvhide="${esc(x.id)}" data-h="${x.hidden?0:1}">${x.hidden?'Show on website':'Hide from website'}</button></div>`).join(''):'<p class="small" style="margin:0">No ratings yet. Clients get a link to rate their visit after each appointment.</p>';
     return `<details class="sset stf" data-sec="${esc(key)}"${S.openSec[key]?' open':''}><summary>${face(p,'ss-ic stf-ic')}<span class="ss-t">${esc(p.name)}${mine?' <span class="opt">(you)</span>':''}${shown.length?` <span class="stars">★ ${avg.toFixed(1)} <span>(${shown.length})</span></span>`:''}<span class="ss-h">${esc(hint)}</span></span><span class="ss-ar" aria-hidden="true"></span></summary>
       <div class="ss-b">
       <form class="stfm" data-id="${esc(p.id)}">
@@ -595,8 +613,8 @@ function renderStaff(){
         </div>
         <h4 class="stf-h">Access</h4>
         <div class="grid2">
-          <label>Level<select name="role"${mine?' disabled':''}>${['owner','manager','staff'].map(r=>`<option value="${r}"${p.role===r?' selected':''}>${ROLE[r]}</option>`).join('')}</select></label>
-          <div class="stf-lv small">${p.role==='owner'?'<b>Owner:</b> everything, including Staff, Settings and payments.':p.role==='manager'?'<b>Manager:</b> all bookings, clients and services. No Staff or Settings tabs.':'<b>Staff:</b> their own bookings and clients only, unless you tick below.'}</div>
+          <label>Level<select name="role"${mine?' disabled':''}>${(can('developer')?['developer','owner','manager','staff']:['owner','manager','staff']).map(r=>`<option value="${r}"${p.role===r?' selected':''}>${ROLE[r]}</option>`).join('')}</select></label>
+          <div class="stf-lv small">${p.role==='developer'?'<b>Developer:</b> everything an owner can do, and owners can’t change or remove this account.':p.role==='owner'?'<b>Owner:</b> everything, including Staff, Settings and payments.':p.role==='manager'?'<b>Manager:</b> all bookings, clients and services. No Staff or Settings tabs.':'<b>Staff:</b> their own bookings and clients only, unless you tick below.'}</div>
           <label class="chkline full"${p.role==='staff'?'':' hidden'}><input type="checkbox" name="see_all"${p.see_all?' checked':''}> Can see everyone’s bookings</label>
           <label class="chkline full"><input type="checkbox" name="active"${p.active?' checked':''}${mine?' disabled':''}> Active team member <span class="opt">untick if they leave – keeps their booking history</span></label>
         </div>
@@ -617,8 +635,8 @@ async function afterStaffChange(){await loadTeam();const r=S.me.id&&(S.staffAll|
 document.addEventListener('submit',async e=>{
   const f=e.target;if(!f.classList.contains('stfm'))return;e.preventDefault();
   const m=$('.savebar .msg',f),id=f.dataset.id,old=S.staffAll.find(p=>p.id===id);
-  const role=f.role.value,owners=S.staffAll.filter(p=>p.active&&p.role==='owner'&&p.id!==id).length;
-  if(old.role==='owner'&&(role!=='owner'||!f.active.checked)&&!owners){m.textContent='There must always be at least one active owner.';return}
+  const role=f.role.value,owners=S.staffAll.filter(p=>p.active&&isTop(p.role)&&p.id!==id).length;
+  if(isTop(old.role)&&(!isTop(role)||!f.active.checked)&&!owners){m.textContent='There must always be at least one active owner.';return}
   const picked=$$('input[name=svc]',f).filter(x=>x.checked).map(x=>x.value);
   const row={name:f.name.value.trim()||'Team member',phone:f.phone.value.trim(),bio:f.bio.value.trim(),role,see_all:role==='staff'&&f.see_all.checked,active:f.active.checked,takes_bookings:f.takes_bookings.checked,service_ids:f.svc_all.checked?null:picked};
   if(!f.svc_all.checked&&!picked.length&&row.takes_bookings){m.textContent='Tick at least one treatment, or “Does every treatment”.';return}
@@ -631,7 +649,7 @@ document.addEventListener('submit',async e=>{
 document.addEventListener('change',async e=>{
   const t=e.target;
   if(t.name==='svc_all'&&t.form&&t.form.classList.contains('stfm')){$$('input[name=svc]',t.form).forEach(x=>{x.disabled=t.checked;if(t.checked)x.checked=true});return}
-  if(t.name==='role'&&t.form&&t.form.classList.contains('stfm')){const l=t.form.see_all.closest('label');l.hidden=t.value!=='staff';const d=$('.stf-lv',t.form);d.innerHTML=t.value==='owner'?'<b>Owner:</b> everything, including Staff, Settings and payments.':t.value==='manager'?'<b>Manager:</b> all bookings, clients and services. No Staff or Settings tabs.':'<b>Staff:</b> their own bookings and clients only, unless you tick below.';return}
+  if(t.name==='role'&&t.form&&t.form.classList.contains('stfm')){const l=t.form.see_all.closest('label');l.hidden=t.value!=='staff';const d=$('.stf-lv',t.form);d.innerHTML=t.value==='developer'?'<b>Developer:</b> everything an owner can do, and owners can’t change or remove this account.':t.value==='owner'?'<b>Owner:</b> everything, including Staff, Settings and payments.':t.value==='manager'?'<b>Manager:</b> all bookings, clients and services. No Staff or Settings tabs.':'<b>Staff:</b> their own bookings and clients only, unless you tick below.';return}
   if(t.dataset&&t.dataset.photo&&t.files&&t.files[0]){
     const id=t.dataset.photo,f=t.closest('.stfm'),m=$('.savebar .msg',f);m.textContent='Uploading photo…';
     try{
@@ -670,6 +688,9 @@ document.addEventListener('click',async e=>{
     m.textContent='Moving…';const {error}=await sb.from('bookings').update({staff_id:to}).eq('id',id);
     if(error){m.textContent=error.code==='23P01'?(person(to)?person(to).name:'They')+' is already booked then.':'Couldn’t move: '+(error.message||error.code);return}
     m.textContent='';note('Moved to '+(person(to)?person(to).name:'them')+'.');if(!$('#vClients').hidden)searchClients(true);else loadDay();return}
+  if(t.dataset.copyrev){const url=location.origin+'/review.html?t='+t.dataset.copyrev;
+    const done=()=>{const o=t.textContent;t.textContent='Copied ✓';setTimeout(()=>{t.textContent=o},2000)};
+    if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(url).then(done,()=>prompt('Copy this link:',url));else prompt('Copy this link:',url);return}
   if(t.dataset.stfdel){const id=t.dataset.stfdel,box=t.closest('.stf-del'),m=$('.stf-dmsg',box);
     arm(t,'Tap again to delete – can’t be undone',async()=>{m.textContent='Deleting…';t.disabled=true;
       try{await call('staff-admin',{action:'delete',staff_id:id});if(S.dStaff===id)S.dStaff='all';await loadStaffTab();await loadTeam();note('Team member deleted.')}

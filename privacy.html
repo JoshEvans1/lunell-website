@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<script src="theme.js?v=20261130e"></script>
+<script src="theme.js?v=20261201a"></script>
 <title>Privacy</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -13,7 +13,7 @@
 <meta name="theme-color" content="#ead9cc" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#6a5249" media="(prefers-color-scheme: dark)">
 <meta name="color-scheme" content="light dark">
-<link rel="stylesheet" href="style.css?v=20261130e">
+<link rel="stylesheet" href="style.css?v=20261201a">
 <style>.doc{max-width:720px}.doc h2{display:block;margin:28px 0 8px}</style>
 </head>
 <body>
@@ -26,18 +26,74 @@
 </header>
 <main class="band wrap doc">
   <h2 class="h" style="display:block">Privacy</h2>
-  <!-- EDIT THIS PAGE: replace the [bracketed] parts with your own details before going live. -->
-  <p>Lunell Beauty ([address]) runs this booking page. This explains what we do with the details you give us when you book.</p>
+  <p class="small">Last updated 1 December 2026</p>
+  <p><span data-biz>Lunell Beauty</span> is a beauty business <span data-where>based in CF38, South Wales</span>. We run this website and booking system, and we're responsible for the personal details you give us. This page explains what we collect, why, and your rights.</p>
+
   <h2>What we collect</h2>
-  <p>Your name, mobile number, and (if you give them) your email address and any notes, plus the appointment you booked.</p>
-  <h2>Why</h2>
-  <p>To manage your appointment: to confirm it, remind you about it by text, and contact you if we need to change it. We don't use your details for marketing and don't sell them.</p>
-  <h2>Who handles it</h2>
-  <p>Bookings are stored with Supabase (our database provider) and texts are sent through Twilio. They process the data only to provide that service to us.</p>
+  <ul>
+    <li><b>When you book:</b> your name, mobile number, and, if you give them, your email address and any notes, plus the treatment, date and time you booked and who it's with.</li>
+    <li><b>When you pay online:</b> the amount and whether it's been paid. Card payments are handled by Stripe – we never see or store your card details.</li>
+    <li><b>If you leave a rating:</b> your star rating and any comment, linked to your appointment.</li>
+    <li><b>Our team:</b> staff names, photos and short bios shown on the booking page, and staff login details for the diary.</li>
+  </ul>
+
+  <h2>Why we use it</h2>
+  <ul>
+    <li>To book, confirm and manage your appointment, send you a text confirmation and reminder, and contact you if something changes. This is needed to provide the service you've asked for.</li>
+    <li>To take payments and keep the financial records the law requires.</li>
+    <li>To ask how your visit went, about two hours after your appointment, and to show ratings on our website. We do this because it helps us improve and helps other clients choose; you don't have to reply.</li>
+  </ul>
+  <p>We don't send marketing messages, and we never sell or share your details for anyone else's marketing.</p>
+
+  <h2>Ratings</h2>
+  <p>If you leave a rating, your <b>first name only</b>, your star rating, your comment, the treatment and who it was with may be shown on our website. If you'd like a rating removed, just ask.</p>
+
+  <h2>Who helps us run things</h2>
+  <p>These companies process data for us only to provide their service, under contracts that protect it:</p>
+  <ul>
+    <li><b>Supabase</b> – stores bookings, ratings and staff accounts.</li>
+    <li><b>Twilio</b> – sends our text messages.</li>
+    <li><b>Stripe</b> – takes card payments.</li>
+    <li><b>GitHub Pages</b> – hosts this website. Like any web host, it may log visitors' IP addresses for security.</li>
+    <li><b>Google Fonts</b> – supplies the fonts this site uses, so your browser connects to Google when the page loads.</li>
+    <li><b>Behold / Instagram</b> – show our Instagram photos on the Gallery page.</li>
+  </ul>
+  <p>Some of these companies are based in, or use servers in, the USA. Where your data leaves the UK, it's protected by the legal safeguards UK data protection law requires.</p>
+
+  <h2>Cookies</h2>
+  <p>We don't use advertising or tracking cookies. The site only saves small settings on your device, such as whether you chose light or dark mode, and keeps staff signed in to the diary.</p>
+
   <h2>How long we keep it</h2>
-  <p>We keep booking records for [e.g. 2 years] so we have a history of your appointments, then delete them.</p>
+  <ul>
+    <li>Booking details: up to 2 years after your last appointment, so we have a history of your treatments.</li>
+    <li>Payment records: 6 years, as required for tax.</li>
+    <li>Ratings: until you ask us to remove them, or we stop showing them.</li>
+  </ul>
+
   <h2>Your rights</h2>
-  <p>You can ask us for a copy of your details, ask us to correct them, or ask us to delete them, by contacting [phone / email]. You can also complain to the Information Commissioner's Office (ico.org.uk).</p>
+  <p>You can ask us for a copy of your details, to correct them, or to delete them, and you can object to us asking for ratings. Contact us <span data-contact>through Instagram or Facebook</span>. We'll reply within one month.</p>
+  <p>If you're unhappy with how we've handled your details, you can complain to the Information Commissioner's Office at <a href="https://ico.org.uk" target="_blank" rel="noopener">ico.org.uk</a>.</p>
 </main>
+<footer class="foot"><a href="book.html">Book online</a> · <a href="index.html">Home</a> · <a href="admin.html">Owner login</a></footer>
+<script src="config.js?v=20261201a"></script>
+<script src="common.js?v=20261201a"></script>
+<script>
+(function(){
+"use strict";
+// Fill in contact details from Settings so this page stays up to date
+var BK=window.BK;if(!BK||!BK.sb)return;
+BK.sb.from('settings').select('business_name,phone,email,address,instagram,facebook').eq('id',1).single().then(function(r){
+  var c=r&&r.data;if(!c)return;var esc=BK.esc,ways=[];
+  if(c.business_name)Array.prototype.forEach.call(document.querySelectorAll('[data-biz]'),function(e){e.textContent=c.business_name});
+  if(c.address)document.querySelector('[data-where]').textContent='at '+c.address;
+  if(c.email)ways.push('by email at <a href="mailto:'+esc(c.email)+'">'+esc(c.email)+'</a>');
+  if(c.phone)ways.push('by phone or text on <a href="tel:'+esc(String(c.phone).replace(/\s/g,''))+'">'+esc(c.phone)+'</a>');
+  var ig=String(c.instagram||'').replace(/^https?:\/\/(www\.)?instagram\.com\//i,'').replace(/^@/,'').replace(/[\/?#].*$/,'');
+  if(ig)ways.push('by message on Instagram (<a href="https://instagram.com/'+encodeURIComponent(ig)+'" target="_blank" rel="noopener">@'+esc(ig)+'</a>)');
+  if(/^https:\/\//.test(c.facebook||''))ways.push('on <a href="'+esc(c.facebook)+'" target="_blank" rel="noopener">Facebook</a>');
+  if(ways.length)document.querySelector('[data-contact]').innerHTML=ways.length>1?ways.slice(0,-1).join(', ')+' or '+ways[ways.length-1]:ways[0];
+});
+})();
+</script>
 </body>
 </html>

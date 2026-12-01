@@ -667,3 +667,78 @@ img.ss-ic{padding:0}
 .stf-del{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin-top:22px;padding-top:16px;border-top:1px solid var(--line)}
 .stf-del .small{margin:0}.stf-del .msg{flex-basis:100%;margin:0}
 .mv{display:flex;gap:6px;align-items:center;flex-wrap:wrap}.mv select{width:auto;min-height:32px;padding:4px 8px;font-size:14px}
+
+/* ---- Gallery: social follow cards ---- */
+.social{display:grid;grid-template-columns:repeat(2,minmax(0,250px));gap:10px}
+.soc{display:flex;align-items:center;gap:12px;padding:10px 14px 10px 10px;min-height:62px;border:1.5px solid var(--line);border-radius:16px;background:var(--card);color:var(--ink);text-decoration:none;transition:border-color .15s,box-shadow .15s}
+.soc:hover{border-color:var(--accent-strong);box-shadow:0 6px 16px -10px rgba(79,59,44,.4)}
+.soc-ic{flex:none;display:grid;place-items:center;width:42px;height:42px;border-radius:12px;background:var(--accent);color:var(--accent-ink)}
+.soc-t{flex:1;min-width:0;display:grid;line-height:1.25}
+.soc-t b{font-weight:600;font-size:15px}
+.soc-t span{font-size:13px;color:var(--mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.soc-go{flex:none;font-size:13px;font-weight:600;color:var(--accent-strong)}
+@media(max-width:600px){.ghead{align-items:stretch}.ghead>div:first-child{width:100%}.social{width:100%;grid-template-columns:minmax(0,1fr)}.soc{min-height:58px}}
+
+/* ---- Privacy / text pages ---- */
+.doc{max-width:760px}
+.doc h2:not(.h){font:500 26px/1.2 "Cormorant Garamond",Georgia,serif;margin:30px 0 8px}
+.doc p,.doc li{line-height:1.65}
+.doc ul{padding-left:20px;margin:8px 0 12px}
+.doc li{margin:6px 0}
+.doc a{color:inherit;text-underline-offset:3px}
+
+/* ---- Diary: day header ---- */
+.dhead{background:var(--card);border:1px solid var(--line);border-radius:18px;margin:0 0 14px;overflow:hidden}
+.dh-top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 20px;padding:16px 18px}
+.dh-nav{display:flex;align-items:center;gap:12px;min-width:0}
+.dh-arrow{flex:none;width:44px;height:44px;min-height:44px;padding:0;border-radius:50%;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);font-size:24px;line-height:1;cursor:pointer;display:grid;place-items:center}
+.dh-arrow:hover{border-color:var(--accent-strong);background:var(--panel)}
+.dh-date{min-width:0}
+.dh-date h2{margin:0;font:500 30px/1.1 "Cormorant Garamond",Georgia,serif}
+.dh-sub{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin-top:6px;font-size:14px;color:var(--mute)}
+.dh-sub b{color:var(--ink);font-weight:500}
+.dh-today{min-height:30px;padding:0 12px;border-radius:99px;border:1.5px solid var(--accent-strong);background:transparent;color:var(--ink);font:500 13px "Jost",sans-serif;cursor:pointer}
+.dh-today.on{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);cursor:default}
+.dh-pick{position:relative;display:inline-flex;align-items:center;gap:6px;min-height:30px;padding:0 4px 0 10px;border:1.5px solid var(--line);border-radius:99px;color:var(--ink);cursor:pointer}
+.dh-pick input{border:0;background:transparent;padding:0 6px 0 0;min-height:28px;width:auto;font:500 13px "Jost",sans-serif;color:var(--ink)}
+.dh-pick:hover{border-color:var(--accent-strong)}
+.dh-acts{display:flex;gap:8px;flex-wrap:wrap}
+.dh-stats{display:flex;flex-wrap:wrap;border-top:1px solid var(--line);background:var(--panel)}
+.dh-st{flex:1 1 130px;display:flex;flex-direction:column;justify-content:center;gap:2px;padding:12px 18px;border-right:1px solid var(--line);min-width:0}
+.dh-st:last-child{border-right:0}
+.dh-st b{font:600 19px/1.2 "Jost",sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap}
+.dh-st b i{font-style:normal;font-weight:400;font-size:14px;color:var(--mute)}
+.dh-st>span{font-size:12.5px;color:var(--mute)}
+.dh-st .pd{color:#3e5a33}.dh-st .du{color:#8a5a1f}
+.dh-fill{flex-basis:190px}
+.dh-bar{display:block;height:5px;border-radius:99px;background:var(--line);overflow:hidden;margin:4px 0 2px}
+.dh-bar span{display:block;height:100%;background:var(--accent-strong);border-radius:99px}
+@media(max-width:600px){
+  .dh-top{padding:14px}
+  .dh-nav{width:100%;justify-content:space-between}
+  .dh-date{text-align:center;flex:1}
+  .dh-date h2{font-size:25px}
+  .dh-sub{justify-content:center}
+  .dh-acts{width:100%}.dh-acts .ab{flex:1;justify-content:center}
+  .dh-st{flex:1 1 45%;padding:10px 14px;border-bottom:1px solid var(--line)}
+  .dh-st:nth-child(2n){border-right:0}
+}
+@media screen and (prefers-color-scheme: dark){html:not([data-theme=light]) .dh-st .pd{color:#a9cf98}html:not([data-theme=light]) .dh-st .du{color:#e4b67a}}
+@media screen{html[data-theme=dark] .dh-st .pd{color:#a9cf98}html[data-theme=dark] .dh-st .du{color:#e4b67a}}
+@media print{.dh-arrow,.dh-acts,.dh-today,.dh-pick,.dwho,.dfil{display:none!important}.dhead{border:0}.dh-stats{background:none}}
+.lockb{display:inline-block;font:600 11px/1 "Jost",sans-serif;letter-spacing:.08em;text-transform:uppercase;padding:4px 8px;border-radius:99px;background:var(--ink);color:var(--bg);vertical-align:2px;margin-left:4px}.stf.locked>summary{cursor:default}
+.stf.locked>summary{pointer-events:none}
+
+/* ---- Home: what clients say ---- */
+.rv-head{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:8px 20px;margin-bottom:16px}
+.rv-head .sec{margin:0}
+.rv-sum{display:flex;align-items:center;gap:10px;margin:0}
+.rv-big{font:500 34px/1 "Cormorant Garamond",Georgia,serif}
+.rv-cnt{font-size:14px;color:var(--mute)}
+.rv-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
+.rv-card{margin:0;padding:18px 20px;background:var(--card);border:1px solid var(--line);border-radius:18px;display:flex;flex-direction:column;gap:10px}
+.rv-card blockquote{margin:0;font:500 20px/1.35 "Cormorant Garamond",Georgia,serif;flex:1}
+.rv-card figcaption{font-size:13px;color:var(--mute)}
+.rv-card figcaption b{color:var(--ink);font-weight:600}
+.rv-st{color:#d4a55c;letter-spacing:1px;font-size:15px}.rv-off{color:var(--line)}
+.bd-h2{margin:14px 0 6px;font:600 11px/1 "Jost",sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--accent-strong)}.bd-rv{margin:0;font-size:14px}.bd-rv i{color:var(--mute)}
