@@ -292,14 +292,14 @@ window.BK = (() => {
     var pubNav = document.querySelector("nav.tabs:not(#tabs)");
     if (pubNav) {
       each("h1.homebrand", function (h) { if (h.parentNode.tagName !== "A") { var a = document.createElement("a"); a.href = "index.html"; a.className = "brandlink"; a.setAttribute("aria-label", "Home"); h.parentNode.insertBefore(a, h); a.appendChild(h); } });
-      if (!pubNav.querySelector(".tab-vch")) { var bk = pubNav.querySelector(".tab-book"), v = document.createElement("a"); v.href = "vouchers.html"; v.className = "tab-vch"; v.textContent = "Gift vouchers"; if (/vouchers\.html/.test(location.pathname)) v.setAttribute("aria-current", "page"); pubNav.insertBefore(v, bk); }
+      if (!pubNav.querySelector(".tab-vch")) { var bk = pubNav.querySelector(".tab-book"), v = document.createElement("a"); v.href = "vouchers.html"; v.className = "tab-vch"; v.textContent = "Gift vouchers"; if (/\/vouchers(\.html)?$/.test(location.pathname)) v.setAttribute("aria-current", "page"); pubNav.insertBefore(v, bk); }
       each(".tab-vch", function (a) { a.hidden = !on("vouchers"); a.textContent = window.innerWidth < 600 ? "Vouchers" : on("packages") ? "Vouchers & packages" : "Gift vouchers"; });
       var bar = document.querySelector("header.top .bar");
-      if (bar && !bar.querySelector(".loginlink")) { var l = document.createElement("a"), me = false; try { me = !!localStorage.getItem("bk-my"); } catch (e) {} l.href = "my.html"; l.className = "loginlink"; l.textContent = me ? "My bookings" : "Log in"; if (/my\.html/.test(location.pathname)) l.setAttribute("aria-current", "page"); bar.appendChild(l); }
+      if (bar && !bar.querySelector(".loginlink")) { var l = document.createElement("a"), me = false; try { me = !!localStorage.getItem("bk-my"); } catch (e) {} l.href = "my.html"; l.className = "loginlink"; l.textContent = me ? "My bookings" : "Log in"; if (/\/my(\.html)?$/.test(location.pathname)) l.setAttribute("aria-current", "page"); bar.appendChild(l); }
     }
     // Phones: app-style bar at the bottom (Home · Book · My bookings · More); the header shrinks
     if (pubNav && !document.getElementById("botNav")) {
-      var path = location.pathname.split("/").pop() || "index.html", cur = function (h) { return path === h ? ' aria-current="page"' : ""; };
+      var path = (location.pathname.split("/").pop() || "index").replace(/\.html$/, "") + ".html", cur = function (h) { return path === h ? ' aria-current="page"' : ""; };
       var nav = document.createElement("nav"); nav.id = "botNav"; nav.className = "botnav"; nav.setAttribute("aria-label", "App menu");
       var other = Array.prototype.filter.call(pubNav.querySelectorAll("a"), function (a) { return !a.hidden && !/^(index|book|my)\.html/.test(a.getAttribute("href") || ""); });
       nav.innerHTML = '<a href="index.html"' + cur("index.html") + ">" + BK.icon("home", 22) + "<span>Home</span></a>" +

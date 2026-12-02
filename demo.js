@@ -328,7 +328,7 @@ window.BKDemo = (function () {
     if (document.getElementById("demoFab")) return;
     css();
     document.body.classList.add("has-demo");
-    var admin = /admin\.html$/.test(location.pathname), key = demoKey(), pl = PLAN[key] || "pro", P = PLANS[pl], B = BRANDS[key] || BRANDS.salon;
+    var admin = /\/admin(\.html)?$/.test(location.pathname), key = demoKey(), pl = PLAN[key] || "pro", P = PLANS[pl], B = BRANDS[key] || BRANDS.salon;
     var signedIn = false, as = "owner"; try { signedIn = !!sessionStorage.getItem("demo-session"); as = sessionStorage.getItem("demo-as") || "owner"; } catch (e) {}
     var db0 = seed(key), me = who(db0, as);
     // No strip along the top any more: who's signed in and the owner's-side link live in the Plans sheet
