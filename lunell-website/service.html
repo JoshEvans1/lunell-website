@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<script src="theme.js?v=20261203d"></script>
+<link rel="manifest" href="app-site.webmanifest">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Lunell">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<script src="app.js?v=20261203d" defer></script>
+<title>Treatments</title>
+<meta name="description" content="Treatments, prices and how long each one takes. Book online any time.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Jost:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link rel="icon" href="favicon.png" type="image/png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#ead9cc" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#6a5249" media="(prefers-color-scheme: dark)">
+<meta name="color-scheme" content="light dark">
+<link rel="stylesheet" href="style.css?v=20261203d">
+</head>
+<body class="home" data-feature="page_services">
+<header class="top band">
+  <div class="wrap">
+    <div class="bar"><h1 class="adminbrand homebrand"><img class="lg-l" src="logo.png" alt="Lunell Beauty" width="900" height="795"><img class="lg-d" src="logo-light.png" alt="" width="900" height="795"><span class="lbl tagl" id="bizTag">Hair&nbsp;extensions&nbsp;· Brows&nbsp;· Lashes&nbsp;· Spray&nbsp;tans</span></h1></div>
+    <nav class="tabs" aria-label="Pages"><a href="index.html">Home</a><a href="services.html" aria-current="page">Services</a><a href="gallery.html">Gallery</a><a href="about.html">About me</a><a class="tab-book" href="book.html">Book online</a></nav>
+  </div>
+</header>
+<p id="note" class="note" role="status" hidden></p>
+
+<main>
+  <article class="band wrap svpage" id="sv">
+    <div class="skel" role="status" aria-label="Loading"><span class="sk-row"><i></i><i></i></span><span class="sk-row"><i></i><i></i></span></div>
+  </article>
+  <section class="band wrap svmore" id="svMore" hidden><h2 class="sec">More treatments</h2><div class="svm-row" id="svMoreL"></div></section>
+</main>
+<footer class="foot"><a href="book.html">Book online</a> · <a href="vouchers.html">Gift vouchers</a> · <a href="privacy.html">Privacy</a> · <a href="admin.html">Owner login</a></footer>
+<script src="config.js?v=20261203d"></script>
+<script src="common.js?v=20261203d"></script>
+<script>
+(function(){
+"use strict";
+var BK=window.BK,$=BK.$,esc=BK.esc;
+var id=new URLSearchParams(location.search).get('c')||'';
+var ph=function(u){return !u?'':/^https?:/.test(u)?u:'https://images.unsplash.com/photo-'+u+'?w=1400&q=72&auto=format&fit=crop'};
+function groupsOf(x){return Array.isArray(x.groups)?x.groups:[].concat(x.items&&x.items.length?[{title:'Treatments',items:x.items.map(function(n){return {n:n,d:''}})}]:[],x.extras&&x.extras.length?[{title:'Details',items:x.extras.map(function(n){return {n:n,d:''}})}]:[])}
+async function load(){
+  var r=await Promise.all([BK.sb.from('settings').select('*').eq('id',1).single(),BK.sb.from('services').select('*').eq('active',true).order('sort').order('name')]);
+  var c=r[0].data,list=r[1].data||[];if(!c)return;
+  BK.header(c);
+  var cats=BK.cats(c).filter(function(x){return list.some(function(s){return s.category===x.id})});
+  var x=cats.filter(function(k){return k.id===id})[0];
+  if(!x){location.replace('services.html');return}
+  document.title=x.name+' – '+(c.business_name||'');
+  var f=(x.from!==''&&x.from!=null&&+x.from>0)?+x.from:(function(){var l=list.filter(function(s){return s.category===x.id&&+s.price>0});return l.length?Math.min.apply(null,l.map(function(s){return +s.price})):0})();
+  var gs=groupsOf(x);
+  if(!gs.length)gs=[{title:'What we offer',items:list.filter(function(s){return s.category===x.id}).map(function(s){return {n:s.name,d:s.description||''}})}];
+  var p=ph(x.photo);
+  var paras=String(x.intro||'').split(/\n\s*\n/).map(function(t){return t.trim()}).filter(Boolean);
+  $('#sv').innerHTML='<a class="sv-back" href="services.html"><span aria-hidden="true">←</span> All treatments</a>'+
+    '<header class="sv-hero'+(p?'':' no-ph')+'">'+(p?'<div class="sv-ph" style="background-image:url(\''+esc(p)+'\')" role="img" aria-label="'+esc(x.name)+'"></div>':'')+
+    '<div class="sv-ht"><p class="sv-ey">'+esc(c.business_name||'Treatments')+'</p><h1 class="sv-h1">'+esc(x.name)+'</h1>'+(x.blurb?'<p class="sv-bl">'+esc(x.blurb)+'</p>':'')+
+    (f&&c.show_prices!==false?'<p class="sv-from">Prices starting from <b>'+esc(BK.money(f))+'</b></p>':'')+'<a class="btn primary" href="book.html#'+encodeURIComponent(x.id)+'">Book '+esc(x.name.toLowerCase())+'</a></div></header>'+
+    (paras.length?'<div class="sv-intro">'+paras.map(function(t){return '<p>'+esc(t)+'</p>'}).join('')+'</div>':'')+
+    '<div class="sv-groups">'+gs.map(function(g){var desc=(g.items||[]).some(function(i){return i.d});
+      return '<section class="sv-g"><h2>'+esc(g.title||'')+'</h2>'+(desc?'<ul class="sv-dl">'+(g.items||[]).map(function(i){return '<li><b>'+esc(i.n)+'</b>'+(i.d?'<span>'+esc(i.d)+'</span>':'')+'</li>'}).join('')+'</ul>':'<ul class="sv-chips">'+(g.items||[]).map(function(i){return '<li>'+esc(i.n)+'</li>'}).join('')+'</ul>')+'</section>'}).join('')+'</div>'+
+    '<div class="sv-cta">'+(f&&c.show_prices!==false?'<p><span>Prices starting from</span><b>'+esc(BK.money(f))+'</b></p>':'<p><span>Ready when you are</span></p>')+'<div><a class="btn primary" href="book.html#'+encodeURIComponent(x.id)+'">Book '+esc(x.name.toLowerCase())+'</a><span class="small">You’ll see the full price list when you book.</span></div></div>';
+  var others=cats.filter(function(k){return k.id!==x.id});
+  if(others.length){$('#svMoreL').innerHTML=others.map(function(k){var q=ph(k.photo);return '<a class="svm" href="service.html?c='+encodeURIComponent(k.id)+'">'+(q?'<span class="svm-ph" style="background-image:url(\''+esc(q)+'\')"></span>':'')+'<span>'+esc(k.name)+' <span aria-hidden="true">→</span></span></a>'}).join('');$('#svMore').hidden=false}
+}
+if(!BK.sb)BK.notConfigured();else load().catch(function(){$('#sv').innerHTML='<p class="empty">Something went wrong – <a href="services.html">see all treatments</a>.</p>'});
+})();
+</script>
+</body>
+</html>

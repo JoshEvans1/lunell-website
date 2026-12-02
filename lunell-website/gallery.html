@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<script src="theme.js?v=20261203d"></script>
+<link rel="manifest" href="app-site.webmanifest">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Lunell">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<script src="app.js?v=20261203d" defer></script>
+<title>Gallery – Lunell Beauty</title>
+<meta name="description" content="Recent work from Lunell Beauty – hair extensions, brows, lashes and spray tans.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Jost:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link rel="icon" href="favicon.png" type="image/png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#ead9cc" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#6a5249" media="(prefers-color-scheme: dark)">
+<meta name="color-scheme" content="light dark">
+<link rel="stylesheet" href="style.css?v=20261203d">
+</head>
+<body data-feature="page_gallery">
+<header class="top band">
+  <div class="wrap">
+    <div class="bar"><h1 class="adminbrand homebrand"><img class="lg-l" src="logo.png" alt="Lunell Beauty" width="900" height="795"><img class="lg-d" src="logo-light.png" alt="" width="900" height="795"><span class="lbl tagl" id="bizTag">Hair&nbsp;extensions&nbsp;· Brows&nbsp;· Lashes&nbsp;· Spray&nbsp;tans</span></h1></div>
+    <nav class="tabs" aria-label="Pages"><a href="index.html">Home</a><a href="services.html">Services</a><a href="gallery.html" aria-current="page">Gallery</a><a href="about.html">About me</a><a class="tab-book" href="book.html">Book online</a></nav>
+  </div>
+</header>
+
+<main class="band wrap">
+  <div class="ghead">
+    <div>
+      <h2 class="sec" style="margin-bottom:6px">Gallery</h2>
+      <p class="small" style="margin:0" id="gsub">Recent work, straight from Instagram.</p>
+    </div>
+    <div class="social" id="social"></div>
+  </div>
+  <div id="ggrid" class="ggrid" aria-live="polite">
+    <div class="gtile sk"></div><div class="gtile sk"></div><div class="gtile sk"></div>
+    <div class="gtile sk"></div><div class="gtile sk"></div><div class="gtile sk"></div>
+  </div>
+  <div class="center" style="margin-top:28px"><a class="btn primary" href="book.html">Book an appointment</a></div>
+</main>
+<footer class="foot"><a href="book.html">Book online</a> · <a href="vouchers.html">Gift vouchers</a> · <a href="privacy.html">Privacy</a> · <a href="admin.html">Owner login</a></footer>
+
+<script src="config.js?v=20261203d"></script>
+<script src="common.js?v=20261203d"></script>
+<script>
+(function(){
+"use strict";
+var BK=window.BK,$=BK.$,esc=BK.esc;
+function igHandle(v){return String(v||'').replace(/^https?:\/\/(www\.)?instagram\.com\//i,'').replace(/^@/,'').replace(/[\/?#].*$/,'').trim()}
+function safeUrl(u){u=String(u||'');return /^https:\/\//.test(u)?u:''}
+
+function socialButtons(cfg,handle){
+  var out='';
+  var IG='<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5.5" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="12" r="4.2" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="17.3" cy="6.7" r="1.2" fill="currentColor"/></svg>';
+  var FB='<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M13.4 21v-7.6h2.6l.4-3h-3V8.5c0-.9.3-1.5 1.5-1.5h1.6V4.3c-.3 0-1.2-.1-2.3-.1-2.3 0-3.9 1.4-3.9 4v2.2H7.7v3h2.6V21z"/></svg>';
+  var card=function(cls,href,ic,name,sub){return '<a class="soc '+cls+'" href="'+esc(href)+'" target="_blank" rel="noopener"><span class="soc-ic">'+ic+'</span><span class="soc-t"><b>'+name+'</b><span>'+esc(sub)+'</span></span><span class="soc-go">Follow<span aria-hidden="true"> →</span></span></a>'};
+  if(handle)out+=card('soc-ig','https://instagram.com/'+encodeURIComponent(handle),IG,'Instagram','@'+handle);
+  if(safeUrl(cfg.facebook))out+=card('soc-fb',cfg.facebook,FB,'Facebook',cfg.business_name||'Lunell Beauty');
+  $('#social').innerHTML=out;
+}
+function noFeed(handle){
+  $('#ggrid').innerHTML='<p class="empty" style="grid-column:1/-1">'+(handle?'See our latest work on Instagram – <a href="https://instagram.com/'+encodeURIComponent(handle)+'" target="_blank" rel="noopener">@'+esc(handle)+'</a>.':'Photos coming soon.')+'</p>';
+}
+function pic(p){
+  var s=p.sizes||{};
+  var m=(s.medium&&s.medium.mediaUrl)||(s.small&&s.small.mediaUrl)||p.thumbnailUrl||p.mediaUrl;
+  return safeUrl(m);
+}
+async function load(){
+  var r=await BK.sb.from('settings').select('*').eq('id',1).single();
+  var cfg=r.data||{};
+  if(r.data)BK.header(cfg);
+  var handle=igHandle(cfg.instagram);
+  socialButtons(cfg,handle);
+  var feed=safeUrl(cfg.instagram_feed);
+  if(!feed){noFeed(handle);return}
+  try{
+    var res=await fetch(feed);if(!res.ok)throw new Error('feed '+res.status);
+    var data=await res.json();
+    if(!handle&&data.username){handle=data.username;socialButtons(cfg,handle)}
+    var posts=(data.posts||[]).filter(function(p){return pic(p)&&/^https:\/\//.test(p.permalink||'')});
+    if(!posts.length){noFeed(handle);return}
+    $('#ggrid').innerHTML=posts.map(function(p){
+      var alt=String(p.prunedCaption||p.caption||'Instagram post').slice(0,120);
+      return '<a class="gtile" href="'+esc(p.permalink)+'" target="_blank" rel="noopener"><img src="'+esc(pic(p))+'" alt="'+esc(alt)+'" loading="lazy">'+(p.mediaType==='VIDEO'?'<span class="gplay" aria-hidden="true">▶</span>':'')+'</a>';
+    }).join('');
+  }catch(e){noFeed(handle)}
+}
+if(!BK.sb)BK.notConfigured();else load().catch(function(){noFeed('')});
+})();
+</script>
+</body>
+</html>

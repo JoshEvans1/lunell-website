@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<script src="theme.js?v=20261203d"></script>
+<link rel="manifest" href="app-site.webmanifest">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Lunell">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<script src="app.js?v=20261203d" defer></script>
+<meta name="robots" content="noindex">
+<title>Cancel your appointment</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Jost:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link rel="icon" href="favicon.png" type="image/png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#ead9cc" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#6a5249" media="(prefers-color-scheme: dark)">
+<meta name="color-scheme" content="light dark">
+<link rel="stylesheet" href="style.css?v=20261203d">
+<script>
+/* Shows any loading problem on the page (helps with older browsers) */
+(function(){
+  function show(m){var n=document.getElementById('note');var v=(navigator.userAgent.match(/Version\/([\d.]+)/)||[])[1]||'';
+    var t='Problem loading: '+m+(v?' [Safari '+v+']':'');if(n){n.textContent=t;n.hidden=false}else{window.__lbErr=t}}
+  window.__lbShow=show;
+  window.addEventListener('error',function(e){if(e&&e.message)show(e.message+' ('+String(e.filename||'').split('/').pop()+':'+(e.lineno||'?')+')')});
+  window.addEventListener('unhandledrejection',function(e){var r=e&&e.reason;show((r&&r.message)||String(r))});
+  document.addEventListener('DOMContentLoaded',function(){if(window.__lbErr)show(window.__lbErr.replace(/^Problem loading: /,'').replace(/ \[Safari.*$/,''));
+    setTimeout(function(){var s=document.getElementById('svcList');if(s&&/Loading services/.test(s.textContent)){var n=document.getElementById('note');if(n&&n.hidden)show('still waiting for the database after 10 seconds')}},10000)});
+})();
+</script>
+
+</head>
+<body>
+<header class="top band">
+  <div class="wrap">
+    <div class="bar"><h1 class="adminbrand homebrand"><img class="lg-l" src="logo.png" alt="Lunell Beauty" width="900" height="795"><img class="lg-d" src="logo-light.png" alt="" width="900" height="795"><span class="lbl tagl" id="bizTag">Hair&nbsp;extensions&nbsp;· Brows&nbsp;· Lashes&nbsp;· Spray&nbsp;tans</span><span class="sr" id="bizName">Lunell Beauty</span></h1></div>
+    <p id="bizContact" class="contact hc"></p>
+    <nav class="tabs" aria-label="Views"><a href="index.html">Home</a><a href="services.html">Services</a><a href="gallery.html">Gallery</a><a href="about.html">About me</a><a href="#" aria-current="page">Your booking</a><a class="tab-book" href="book.html">Book online</a></nav>
+  </div>
+</header>
+<p id="note" class="note" role="status" hidden></p>
+<main class="band wrap">
+  <div class="card login" id="box"><p class="empty">Loading your booking…</p></div>
+</main>
+
+<script src="config.js?v=20261203d"></script>
+<script src="common.js?v=20261203d"></script>
+<script>
+(function(){
+"use strict";
+const {sb,$,esc,hm,longDate,call,header}=BK;
+const box=$('#box');
+const token=new URLSearchParams(location.search).get('t')||'';
+let cfg={};
+const show=html=>{box.innerHTML=html};
+
+async function load(){
+  const c=await sb.from('settings').select('*').eq('id',1).single();
+  if(c.data){cfg=c.data;header(cfg)}
+  if(!/^[0-9a-f-]{36}$/i.test(token)){show('<p class="ok">Link not recognised</p><p>Please use the link from your text message, or get in touch with us.</p>');return}
+  const {data,error}=await sb.rpc('booking_by_token',{t:token});
+  const b=data&&data[0];
+  if(error||!b){show('<p class="ok">Booking not found</p><p>Please get in touch with us directly.</p>');return}
+  const when=`${esc(longDate(b.date))}, ${hm(b.start_min)}–${hm(b.end_min)}`;
+  if(b.status!=='booked'){show(`<p class="ok">Nothing to cancel</p><p>Your ${esc(b.service_name)} on ${when} is ${b.status==='cancelled'?'already cancelled':'no longer active'}.</p><p><a href="book.html">Book a new appointment</a></p>`);return}
+  const cal=BK.calButtons({title:b.service_name+' – '+(cfg.business_name||''),date:b.date,start_min:b.start_min,end_min:b.end_min,tz:cfg.timezone,location:cfg.address||'',token,manage:location.href});
+  const hoursLeft=(Date.parse(b.starts_at)-Date.now())/3600e3;
+  const cut=+cfg.cancel_cutoff_hours||0;
+  if(hoursLeft<cut){show(`<p class="ok">Hi ${esc(b.first_name)}</p><p>Your ${esc(b.service_name)} is on <b>${when}</b>.</p><p>It's too close to your appointment to cancel online${cfg.phone?` – please call <b>${esc(cfg.phone)}</b>`:''}.</p>`+cal);return}
+  show(`<p class="ok">Hi ${esc(b.first_name)}</p><p>Your ${esc(b.service_name)} is on <b>${when}</b>.</p>`+cal+`<p>Need to cancel? This frees the slot for someone else.</p><button class="primary" id="go" type="button">Cancel my appointment</button> <a class="small" href="index.html" style="display:inline-block;margin-top:12px">Keep it</a><p class="msg" id="msg" role="status"></p>`);
+  $('#go').addEventListener('click',async e=>{
+    e.target.disabled=true;$('#msg').textContent='Cancelling…';
+    try{await call('cancel',{token});show(`<p class="ok">Cancelled</p><p>Your ${esc(b.service_name)} on ${when} has been cancelled.</p><p><a href="book.html">Book a different time</a></p>`)}
+    catch(err){$('#msg').textContent=err.message;e.target.disabled=false}
+  });
+}
+if(!sb)BK.notConfigured();else load();
+})();
+</script>
+</body>
+</html>

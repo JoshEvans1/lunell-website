@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<script src="theme.js?v=20261203d"></script>
+<link rel="manifest" href="app-site.webmanifest">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Lunell">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<script src="app.js?v=20261203d" defer></script>
+<title>Book online – Lunell Beauty</title>
+<meta name="description" content="Book your appointment online.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Jost:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link rel="icon" href="favicon.png" type="image/png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#ead9cc" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#6a5249" media="(prefers-color-scheme: dark)">
+<meta name="color-scheme" content="light dark">
+<link rel="stylesheet" href="style.css?v=20261203d">
+<script>
+/* Shows any loading problem on the page (helps with older browsers) */
+(function(){
+  function show(m){var n=document.getElementById('note');var v=(navigator.userAgent.match(/Version\/([\d.]+)/)||[])[1]||'';
+    var t='Problem loading: '+m+(v?' [Safari '+v+']':'');if(n){n.textContent=t;n.hidden=false}else{window.__lbErr=t}}
+  window.__lbShow=show;
+  window.addEventListener('error',function(e){if(e&&e.message)show(e.message+' ('+String(e.filename||'').split('/').pop()+':'+(e.lineno||'?')+')')});
+  window.addEventListener('unhandledrejection',function(e){var r=e&&e.reason;show((r&&r.message)||String(r))});
+  document.addEventListener('DOMContentLoaded',function(){if(window.__lbErr)show(window.__lbErr.replace(/^Problem loading: /,'').replace(/ \[Safari.*$/,''));
+    setTimeout(function(){var s=document.getElementById('svcList');if(s&&/Loading services/.test(s.textContent)){var n=document.getElementById('note');if(n&&n.hidden)show('still waiting for the database after 10 seconds')}},10000)});
+})();
+</script>
+
+</head>
+<body>
+<header class="top band">
+  <div class="wrap">
+    <div class="bar"><h1 class="adminbrand homebrand"><img class="lg-l" src="logo.png" alt="Lunell Beauty" width="900" height="795"><img class="lg-d" src="logo-light.png" alt="" width="900" height="795"><span class="lbl tagl" id="bizTag">Hair&nbsp;extensions&nbsp;· Brows&nbsp;· Lashes&nbsp;· Spray&nbsp;tans</span><span class="sr" id="bizName">Lunell Beauty</span></h1></div>
+    <p id="bizContact" class="contact hc"></p>
+    <nav class="tabs" aria-label="Views"><a href="index.html">Home</a><a href="services.html">Services</a><a href="gallery.html">Gallery</a><a href="about.html">About me</a><a class="tab-book" href="book.html" aria-current="page">Book online</a></nav>
+  </div>
+</header>
+<p id="note" class="note" role="status" hidden></p>
+<main>
+  <section id="vBook" class="band wrap">
+    <div>
+      <p class="note movenote" id="moveNote" hidden></p>
+      <div class="step"><h2><span class="n">1</span>Choose a service</h2><div id="svcList"><div class="skel" role="status" aria-label="Loading"><span class="sk-row"><i></i><i></i></span><span class="sk-row"><i></i><i></i></span><span class="sk-row"><i></i><i></i></span></div></div></div>
+      <div class="step" id="whoStep" hidden><h2><span class="n">2</span>Who with?</h2><div id="whoList"></div></div>
+      <div class="step"><h2><span class="n" id="nDay">2</span>Pick a day</h2>
+        <div class="strip-wrap"><button class="arrow" type="button" data-scroll="-1" aria-label="Earlier days">‹</button><div id="dateStrip" class="strip"></div><button class="arrow" type="button" data-scroll="1" aria-label="Later days">›</button></div>
+      </div>
+      <div class="step"><h2><span class="n" id="nTime">3</span>Pick a time</h2><div id="times"></div></div>
+    </div>
+    <aside class="card" id="card" aria-label="Your appointment">
+      <div class="card-h">Your appointment</div>
+      <dl id="sum"></dl>
+      <form id="bookForm" novalidate>
+        <label>Name<input name="cname" autocomplete="name" required maxlength="80"></label>
+        <label>Mobile number<input name="cphone" type="tel" autocomplete="tel" inputmode="tel" required placeholder="07700 900123"></label>
+        <label><span>Email <span class="opt">for your confirmation</span></span><input name="cemail" type="email" autocomplete="email" maxlength="120" required placeholder="you@example.com"></label>
+        <label><span>Notes <span class="opt">optional</span></span><textarea name="cnotes" rows="2" maxlength="500"></textarea></label>
+        <label class="hp" aria-hidden="true">Website<input name="website" tabindex="-1" autocomplete="off"></label>
+        <p class="note ptnote" id="ptNote" hidden></p>
+        <label class="chkline" id="offersOpt" hidden><input type="checkbox" name="coffers"> Send me offers and news now and then <span class="opt">you can stop any time</span></label>
+        <p class="small cardnote" id="cardNote" hidden></p>
+        <button class="primary" id="bookBtn" disabled>Confirm booking</button>
+        <p class="small" style="margin:0" id="txtNote">We'll text you a confirmation and a reminder before your appointment. <a href="privacy.html">Privacy</a></p>
+        <p id="bookMsg" class="msg" role="status"></p>
+      </form>
+      <div id="done" hidden></div>
+    </aside>
+  </section>
+</main>
+<footer class="foot"><a href="vouchers.html">Gift vouchers</a> · <a href="privacy.html">Privacy</a> · <a href="admin.html">Owner login</a></footer>
+
+<script src="config.js?v=20261203d"></script>
+<script src="common.js?v=20261203d"></script>
+<script>
+(function(){
+"use strict";
+const {sb,$,esc,hm,money,price,dur,DAYS,MON,dow,addDays,daysBetween,longDate,localNow,hoursFor,call,header}=BK;
+const S={cfg:null,services:[],busy:[],team:[]};
+const sel={cat:null,svc:null,date:null,time:null,who:'any'};
+{const h=decodeURIComponent((location.hash||'').slice(1));if(h)sel.cat=h;}
+const curSvc=()=>S.services.find(s=>s.id===sel.svc)||null;
+// Staff: who does this service, and who we're checking availability for
+const staffMode=()=>S.team.length>0;
+const ableFor=svc=>S.team.filter(p=>!svc||!p.service_ids||!p.service_ids.length||p.service_ids.indexOf(svc.id)>=0);
+const whoIds=()=>{const a=ableFor(curSvc());if(sel.who&&sel.who!=='any'&&a.some(p=>p.id===sel.who))return [sel.who];return a.map(p=>p.id)};
+const whoName=()=>{const p=S.team.find(x=>x.id===sel.who);return p?p.name:'Anyone available'};
+const stars=p=>p.reviews?`<span class="stars" aria-label="Rated ${p.rating} out of 5 from ${p.reviews} review${p.reviews===1?'':'s'}">★ ${(+p.rating).toFixed(1)} <span>(${p.reviews})</span></span>`:'<span class="stars new">New</span>';
+const face=p=>p.photo_url?`<img class="who-ph" src="${esc(p.photo_url)}" alt="" loading="lazy">`:`<span class="who-ph who-in" aria-hidden="true">${esc((p.name||'?').charAt(0))}</span>`;
+const note=t=>{const n=$('#note');n.textContent=t||'';n.hidden=!t};
+
+function days(){const now=localNow(S.cfg.timezone);const n=Math.min(Math.max(+S.cfg.booking_window_days||28,1),365);return Array.from({length:n+1},(_,i)=>addDays(now.date,i))}
+// Each person's working window that day: their own hours (inside shop hours unless allowed outside), else the shop's
+function offDay(id,ds){return S.busy.some(b=>b.date===ds&&b.staff_id===id&&+b.start_min===0&&+b.end_min===1440)}
+function winFor(p,ds){
+  const shop=hoursFor(S.cfg,ds);if(!p)return shop;if(offDay(p.id,ds))return null;
+  let w=shop;
+  if(p.work_hours&&typeof p.work_hours==='object'){const own=p.work_hours[String(dow(ds))];w=Array.isArray(own)?[+own[0],+own[1]]:null;
+    if(w&&!p.outside_hours)w=shop?[Math.max(w[0],shop[0]),Math.min(w[1],shop[1])]:null}
+  return w&&w[0]<w[1]?w:null;
+}
+const onBreak=(p,ds,t,mins)=>(p&&Array.isArray(p.breaks)?p.breaks:[]).some(b=>(b.day===null||b.day===undefined||+b.day===dow(ds))&&+b.start<t+mins&&t<+b.end);
+function slots(ds,mins){
+  if(!(mins>0))return[];
+  const step=Math.max(+S.cfg.slot_step||15,5),now=localNow(S.cfg.timezone),ahead=daysBetween(now.date,ds),notice=+S.cfg.min_notice_mins||0;
+  const busy=S.busy.filter(b=>b.date===ds),seen={};
+  const people=staffMode()?whoIds().map(id=>S.team.find(p=>p.id===id)).filter(Boolean):[null];
+  const clear=(id,t)=>!busy.some(b=>(staffMode()?b.staff_id===id:true)&&+b.start_min<t+mins&&t<+b.end_min);
+  people.forEach(p=>{const w=winFor(p,ds);if(!w)return;
+    for(let t=w[0];t+mins<=w[1];t+=step){const ok=ahead*1440+t-now.min>=notice&&clear(p?p.id:null,t)&&!onBreak(p,ds,t,mins);if(!(t in seen))seen[t]=false;if(ok)seen[t]=true}});
+  return Object.keys(seen).map(Number).sort((a,b)=>a-b).map(t=>({t,free:seen[t]}));
+}
+const CATS=()=>BK.cats(S.cfg).map(c=>[c.id,c.name]);
+const catOf=s=>CATS().some(c=>c[0]===s.category)?s.category:'other';
+function renderServices(){
+  if(!S.services.length){$('#svcList').innerHTML='<p class="empty">No services are available to book right now.</p>';return}
+  const cats=CATS().filter(c=>S.services.some(s=>catOf(s)===c[0]));
+  if(S.services.some(s=>catOf(s)==='other'))cats.push(['other','Other']);
+  if(sel.cat&&!cats.some(c=>c[0]===sel.cat))sel.cat=null;
+  if(!sel.cat&&curSvc())sel.cat=catOf(curSvc());
+  if(cats.length===1)sel.cat=cats[0][0];
+  const buttons=cats.length>1?`<div class="cats" role="group" aria-label="Type of treatment">${cats.map(c=>`<button type="button" class="cat${sel.cat===c[0]?' on':''}" data-cat="${c[0]}" aria-pressed="${sel.cat===c[0]}">${esc(c[1])}</button>`).join('')}</div>`:'';
+  const list=sel.cat?S.services.filter(s=>catOf(s)===sel.cat).map(s=>`<button type="button" class="svc${sel.svc===s.id?' on':''}" data-svc="${esc(s.id)}" aria-pressed="${sel.svc===s.id}"><span class="sn">${esc(s.name)}</span><span class="sd">${esc(s.description||'')}</span><span class="sm">${esc(dur(s.mins))}</span><span class="sp">${esc(price(s.price,s.price_from))}</span></button>`).join('')
+    :'<p class="empty">Pick a type of treatment above.</p>';
+  $('#svcList').innerHTML=buttons+`<div class="svcs">${list}</div>`;
+}
+function renderDates(){
+  const svc=curSvc(),el=$('#dateStrip'),sl=el.scrollLeft;
+  el.innerHTML=days().map(ds=>{const all=slots(ds,svc?+svc.mins:15),h=all.length>0,free=all.some(s=>s.free);const d=new Date(ds+'T12:00:00Z');
+    return `<button type="button" class="day${sel.date===ds?' on':''}" data-date="${ds}"${free||(h&&S.x&&S.x.waitlist)?'':' disabled'} aria-label="${esc(longDate(ds))}"><span>${DAYS[dow(ds)]}</span><b>${d.getUTCDate()}</b><span>${!h?'Closed':!free?'Full':MON[d.getUTCMonth()]}</span></button>`}).join('');
+  el.scrollLeft=sl;
+}
+function renderTimes(){
+  const svc=curSvc(),el=$('#times');
+  if(!svc){el.innerHTML='<p class="empty">Choose a service first.</p>';return}
+  if(!sel.date){el.innerHTML='<p class="empty">Now pick a day.</p>';return}
+  const fr=slots(sel.date,+svc.mins).filter(s=>s.free);
+  if(sel.time!=null&&!fr.some(s=>s.t===sel.time))sel.time=null;
+  const g=[['Morning',0,720],['Afternoon',720,1020],['Evening',1020,1440]];
+  el.innerHTML=fr.length?g.map(([n,a,b])=>{const x=fr.filter(s=>s.t>=a&&s.t<b);return x.length?`<div class="tg"><h3>${n}</h3><div class="slots">${x.map(s=>`<button type="button" class="slot${sel.time===s.t?' on':''}" data-t="${s.t}">${hm(s.t)}</button>`).join('')}</div></div>`:''}).join('')
+  :(S.x&&S.x.waitlist&&slots(sel.date,+svc.mins).length?`<div class="wl"><p><b>Fully booked that day.</b> Join the waiting list and we'll text you if a space opens up. First to book gets it.</p>
+      <form id="wlForm" class="wlf" novalidate><input name="wname" placeholder="Your name" autocomplete="name" maxlength="80" aria-label="Your name"><input name="wphone" type="tel" placeholder="Mobile number" autocomplete="tel" aria-label="Mobile number"><button class="primary">Join the waiting list</button></form><p class="msg" id="wlMsg" role="status"></p></div>`
+    :'<p class="empty">Fully booked that day – try another.</p>');
+}
+function renderNotes(){
+  const svc=curSvc(),pt=svc&&S.x&&(S.x.patch_services||[]).find(p=>p.id===svc.id),n=$('#ptNote');
+  if(n){n.hidden=!pt;if(pt)n.innerHTML=`This treatment needs a patch test at least 48 hours before.${S.x.patch_test_service&&S.x.patch_test_service!==svc.id?` New client, or not had one recently? <button type="button" class="linkbtn" data-svc="${esc(S.x.patch_test_service)}">Book a patch test first</button>.`:''}`}
+  const o=$('#offersOpt');if(o)o.hidden=!(BK.feat&&BK.feat('offers'));
+  const tn=$('#txtNote');if(tn&&BK.feat&&!BK.feat('texts')&&tn.firstChild&&tn.firstChild.nodeType===3)tn.firstChild.nodeValue='You’ll see your booking confirmed straight away'+(BK.feat('texts')?'':', and get an email if you add your address')+'. ';
+}
+function renderSum(){
+  const s=curSvc(),t=sel.time;
+  const rows=[['Service',s?s.name:'–']].concat(staffMode()&&s&&ableFor(s).length>1?[['With',whoName()]]:[]).concat([['Length',s?dur(s.mins):'–'],['Day',sel.date?longDate(sel.date):'–'],['Time',s&&t!=null?hm(t)+' – '+hm(t+(+s.mins)):'–'],['Price',s?price(s.price,s.price_from):'–']]);
+  $('#sum').innerHTML=rows.map(([k,v])=>`<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join('');
+  $('#bookBtn').disabled=!(s&&sel.date&&t!=null);
+  // No-show protection: say up front that a card is needed, and what it could cost
+  const c=S.cfg||{},m=c.noshow_mode,cn=$('#cardNote'),need=s&&m&&m!=='off'&&BK.feat('noshow')&&BK.feat('payments')&&(m==='all'||m==='new'||(m==='services'&&(c.noshow_services||[]).indexOf(s.id)>=0));
+  if(cn){cn.hidden=!need;if(need){const fee=Math.round((+s.price||0)*(+c.noshow_pct||50))/100;cn.innerHTML=BK.icon('shield',16)+'<span>'+(m==='new'?'First visit? ':'')+'You’ll save a card to hold this booking. It’s <b>not charged</b> unless you miss it or cancel less than '+esc(c.cancel_cutoff_hours)+' hours before'+(fee?' (then '+esc(BK.money(fee))+')':'')+'.</span>'}
+    $('#bookBtn').textContent=need&&m!=='new'?'Continue – save card':'Confirm booking'}
+}
+function renderWho(){
+  const svc=curSvc(),able=staffMode()&&svc?ableFor(svc):[];
+  if(sel.who!=='any'&&!able.some(p=>p.id===sel.who))sel.who=able.length===1?able[0].id:'any';
+  if(able.length===1)sel.who=able[0].id;
+  const show=able.length>1;
+  $('#whoStep').hidden=!show;$('#nDay').textContent=show?3:2;$('#nTime').textContent=show?4:3;
+  if(!show)return;
+  const card=(id,ph,nm,extra,sub)=>`<button type="button" class="who${sel.who===id?' on':''}" data-who="${esc(id)}" aria-pressed="${sel.who===id}">${ph}<span class="who-t"><span class="who-n">${esc(nm)}</span>${extra}${sub?`<span class="who-b">${esc(sub)}</span>`:''}</span></button>`;
+  $('#whoList').innerHTML=`<div class="whos">`+card('any','<span class="who-ph who-any" aria-hidden="true">✦</span>','Anyone available','','Shares bookings between the team')
+    +able.map(p=>card(p.id,face(p),p.name,stars(p),p.bio)).join('')+`</div>`;
+}
+function render(){if(!S.cfg)return;header(S.cfg);document.title=(S.cfg.business_name||'Book')+' – book online';renderServices();renderWho();renderDates();renderTimes();renderSum();renderNotes()}
+
+async function loadBusy(){
+  if(!S.cfg)return;const now=localNow(S.cfg.timezone);
+  const {data,error}=await sb.rpc('busy_slots',{from_date:now.date,to_date:addDays(now.date,+S.cfg.booking_window_days||28)});
+  if(!error){S.busy=data||[];render()}
+}
+async function load(){
+  const [c,s]=await Promise.all([sb.from('settings').select('*').eq('id',1).single(),sb.from('services').select('*').eq('active',true).order('sort').order('name')]);
+  if(c.error||s.error){const e=c.error||s.error;note('Online booking is unavailable right now. Please try again later. ('+(e.message||e.code||e.hint||'unknown error')+')');return}
+  S.cfg=c.data;S.services=s.data||[];
+  const tm=await sb.rpc('staff_public');S.team=tm.error||!Array.isArray(tm.data)?[]:tm.data;
+  if(staffMode())S.services=S.services.filter(x=>ableFor(x).length>0); // hide treatments nobody is taking bookings for
+  const xr=await sb.rpc('extras_public');S.x=xr.error?null:xr.data;
+  const Q=new URLSearchParams(location.search),qs=Q.get('s'),qd=Q.get('d'),qp=Q.get('p');
+  if(qs&&S.services.some(x=>x.id===qs)){sel.svc=qs;sel.cat=catOf(S.services.find(x=>x.id===qs))}
+  if(qd&&/^\d{4}-\d{2}-\d{2}$/.test(qd))sel.date=qd;
+  if(qp)sel.who=qp;
+  S.move=Q.get('m')||'';if(S.move){const mv=$('#moveNote');if(mv){mv.hidden=false;mv.innerHTML='<b>Moving your appointment.</b> Pick a new time – your old one is cancelled once the new one is booked.'}}
+  note('');render();await loadBusy();
+  // Back from saving a card (no-show protection)
+  const cs=Q.get('card'),ct=Q.get('t');
+  if(cs&&ct){history.replaceState(null,'',location.pathname);
+    if(cs==='ok'){const r=await sb.rpc('booking_by_token',{t:ct}),b=r.data&&r.data[0];
+      if(b){$('#bookForm').hidden=true;$('#sum').hidden=true;$('#done').hidden=false;
+        $('#done').innerHTML=`<p class="ok">You're booked in.</p><p>${esc(b.service_name)}<br><b>${esc(longDate(b.date))}, ${hm(b.start_min)}–${hm(b.end_min)}</b></p><p class="small">${BK.icon('shield',16)} Card saved to hold your booking. We'll send your confirmation in a moment.</p><div id="appPromo" hidden></div><div class="done-acts"><a class="btn" href="my.html">See my bookings</a><a class="btn ghost" href="cancel.html?t=${esc(ct)}">Add to calendar</a></div>`;
+        if(window.LBApp&&LBApp.promo)LBApp.promo($('#appPromo'))}}
+    else{try{await call('cancel',{token:ct})}catch(e){}loadBusy();note('Your card wasn’t saved, so that time hasn’t been booked. Pick a time to try again.')}}
+}
+
+async function book(f){
+  const svc=curSvc(),msg=$('#bookMsg'),btn=$('#bookBtn');if(!svc||!sel.date||sel.time==null)return;
+  const name=f.cname.value.trim(),phone=f.cphone.value.trim();
+  const em=f.cemail.value.trim();
+  if(!name||!phone||!em){msg.textContent='Please add your name, mobile number and email.';return}
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)){msg.textContent='That email doesn’t look right – e.g. you@example.com.';return}
+  if(!BK.ukPhone(phone)){msg.textContent='That mobile number doesn’t look right – e.g. 07700 900123.';return}
+  btn.disabled=true;msg.textContent='Booking…';
+  try{
+    const r=await call('book',{service_id:svc.id,staff_id:staffMode()?(sel.who||'any'):'',date:sel.date,start_min:sel.time,name,phone,email:f.cemail.value.trim(),notes:f.cnotes.value.trim(),website:f.website.value,offers:!!(f.coffers&&f.coffers.checked&&!$('#offersOpt').hidden),move:S.move||undefined});
+    if(r.my_token){try{localStorage.setItem('bk-my',r.my_token)}catch(e){}}
+    if(r.card_url){try{localStorage.setItem('bk-me',JSON.stringify({name,phone,email:f.cemail.value.trim()}))}catch(e){}msg.textContent='Taking you to save your card securely…';location.href=r.card_url;return}
+    const b=r.booking||{};
+    const moved=!!(b.moved);S.move='';const mv=$('#moveNote');if(mv)mv.hidden=true;
+    try{localStorage.setItem('bk-me',JSON.stringify({name,phone,email:f.cemail.value.trim()}))}catch(e){}
+    f.cnotes.value='';msg.textContent='';
+    $('#done').innerHTML=`<p class="ok">${moved?'Appointment moved.':'You\'re booked in.'}</p><p>${esc(b.service||svc.name)}${b.staff?' with '+esc(b.staff):''}<br><b>${esc(longDate(sel.date))}, ${hm(sel.time)}–${hm(sel.time+(+svc.mins))}</b><br>${esc(price(svc.price,svc.price_from))}</p><p class="small">${r.texted?'We’ve texted you a confirmation with a link to cancel if you need to.':'Your booking is saved. If you need to change it, please get in touch.'}</p>`+BK.calButtons({title:(b.service||svc.name)+' – '+(S.cfg.business_name||''),date:sel.date,start_min:sel.time,end_min:sel.time+(+svc.mins),tz:S.cfg.timezone,location:S.cfg.address||'',details:b.staff?'With '+b.staff:'',token:b.token,manage:b.token?location.origin+'/cancel.html?t='+b.token:''})+(r.booking&&r.booking.forms?`<div class="note formnote"><span><b>One more thing:</b> please fill in your consultation form before your visit.</span><a class="btn primary" href="form.html?t=${esc(b.token)}">Fill in my form</a></div>`:'')+`<div id="appPromo" hidden></div><div class="done-acts">${r.my_token?'<a class="btn" href="my.html">See my bookings</a>':''}<button type="button" class="ghost" id="again">Book another</button></div>`;
+    if(window.LBApp&&LBApp.promo)LBApp.promo($('#appPromo'));
+    f.hidden=true;$('#sum').hidden=true;$('#done').hidden=false;sel.time=null;loadBusy();
+  }catch(err){msg.textContent=err.message;if(err.status===409){sel.time=null;loadBusy()}}
+  finally{renderSum()}
+}
+
+document.addEventListener('click',e=>{
+  const t=e.target.closest('button');if(!t)return;
+  if(t.dataset.cat){sel.cat=t.dataset.cat;const c=curSvc();if(c&&catOf(c)!==sel.cat){sel.svc=null;sel.time=null}render();return}
+  if(t.dataset.svc){sel.svc=t.dataset.svc;sel.time=null;render();return}
+  if(t.dataset.who){sel.who=t.dataset.who;sel.time=null;render();return}
+  if(t.dataset.date){sel.date=t.dataset.date;sel.time=null;render();return}
+  if(t.dataset.t){sel.time=+t.dataset.t;render();if(innerWidth<860)$('#card').scrollIntoView({block:'start'});return}
+  if(t.dataset.scroll){$('#dateStrip').scrollBy({left:+t.dataset.scroll*340,behavior:'smooth'});return}
+  if(t.id==='again'){$('#done').hidden=true;$('#sum').hidden=false;$('#bookForm').hidden=false}
+});
+$('#bookForm').addEventListener('submit',e=>{e.preventDefault();book(e.target)});
+document.addEventListener('submit',async e=>{if(e.target.id!=='wlForm')return;e.preventDefault();const f=e.target,m=$('#wlMsg'),svc=curSvc();
+  const nm=f.wname.value.trim(),ph=f.wphone.value.trim();if(nm.length<2||!BK.ukPhone(ph)){m.textContent='Please add your name and a mobile number.';return}
+  m.textContent='Adding you…';const r=await sb.rpc('join_waitlist',{p_date:sel.date,p_service:svc.id,p_staff:staffMode()&&sel.who&&sel.who!=='any'?sel.who:null,p_name:nm,p_phone:ph,p_email:''});
+  if(r.error){m.textContent=(r.error.message||'Sorry, that didn’t work.').replace(/^.*?: /,'');return}
+  f.hidden=true;m.textContent='You’re on the waiting list for '+longDate(sel.date)+'. We’ll text you if a space opens up.';
+  try{localStorage.setItem('bk-me',JSON.stringify(Object.assign(JSON.parse(localStorage.getItem('bk-me')||'{}'),{name:nm,phone:ph})))}catch(x){}});
+try{const me=JSON.parse(localStorage.getItem('bk-me')||'null');if(me){const f=$('#bookForm');f.cname.value=me.name||'';f.cphone.value=me.phone||'';f.cemail.value=me.email||''}}catch(e){}
+
+if(!sb)BK.notConfigured();
+else{load().catch(e=>note('Online booking is unavailable right now ('+(e&&e.message||e)+')'));setInterval(loadBusy,60000);addEventListener('focus',loadBusy)}
+})();
+</script>
+</body>
+</html>

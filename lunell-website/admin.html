@@ -1,0 +1,1213 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<script src="theme.js?v=20261203d"></script>
+<link rel="manifest" href="app-diary.webmanifest">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Lunell">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<script src="app.js?v=20261203d" defer></script>
+<meta name="robots" content="noindex">
+<title>Diary – owner</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Jost:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link rel="icon" href="favicon.png" type="image/png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#ead9cc" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#6a5249" media="(prefers-color-scheme: dark)">
+<meta name="color-scheme" content="light dark">
+<link rel="stylesheet" href="style.css?v=20261203d">
+<script>
+/* Shows any loading problem on the page (helps with older browsers) */
+(function(){
+  function show(m){var n=document.getElementById('note');var v=(navigator.userAgent.match(/Version\/([\d.]+)/)||[])[1]||'';
+    var t='Problem loading: '+m+(v?' [Safari '+v+']':'');if(n){n.textContent=t;n.hidden=false}else{window.__lbErr=t}}
+  window.__lbShow=show;
+  window.addEventListener('error',function(e){if(e&&e.message)show(e.message+' ('+String(e.filename||'').split('/').pop()+':'+(e.lineno||'?')+')')});
+  window.addEventListener('unhandledrejection',function(e){var r=e&&e.reason;show((r&&r.message)||String(r))});
+  document.addEventListener('DOMContentLoaded',function(){if(window.__lbErr)show(window.__lbErr.replace(/^Problem loading: /,'').replace(/ \[Safari.*$/,''));
+    setTimeout(function(){var s=document.getElementById('svcList');if(s&&/Loading services/.test(s.textContent)){var n=document.getElementById('note');if(n&&n.hidden)show('still waiting for the database after 10 seconds')}},10000)});
+})();
+</script>
+
+</head>
+<body>
+<header class="top band">
+  <div class="wrap">
+    <div class="bar"><h1 class="adminbrand"><img class="lg-l" src="logo.png" alt="Lunell Beauty" width="900" height="795"><img class="lg-d" src="logo-light.png" alt="" width="900" height="795"><span class="lbl">Diary</span><span class="sr" id="bizName">Diary</span></h1><a class="mebtn" id="meBtn" href="#account" hidden></a><button class="signout" id="signOut" type="button" hidden>Sign out</button></div>
+    <nav class="tabs" aria-label="Sections" id="tabs" hidden>
+      <a href="#diary" data-v="diary">Diary</a><a href="#clients" data-v="clients" data-need="f:tab_clients">Clients</a><a href="#reviews" data-v="reviews" data-need="team f:tab_reviews">Reviews</a><a href="#services" data-v="services" data-need="admin f:tab_services">Services</a><a href="#staff" data-v="staff" data-need="admin f:staff_accounts">Staff</a><a href="#extras" data-v="extras" data-need="admin">Extras</a><a href="#reports" data-v="reports" data-need="admin">Reports</a><a href="#settings" data-v="settings" data-need="owner">Settings</a><a href="#dev" data-v="dev" data-need="developer">Developer</a><a href="#account" data-v="account" class="tab-me" id="meTab">My account</a><a class="tab-book" href="index.html" target="_blank" rel="noopener">View website</a>
+    </nav>
+  </div>
+</header>
+<p id="note" class="note" role="status" hidden></p>
+<main>
+  <section id="vLogin" class="band wrap" hidden>
+    <form id="loginForm" class="card login">
+      <div class="card-h">Owner sign in</div>
+      <label>Email<input name="email" type="email" autocomplete="username" required></label>
+      <label>Password<input name="password" type="password" autocomplete="current-password" required></label>
+      <button class="primary">Sign in</button>
+      <p class="msg" id="loginMsg" role="status"></p>
+    </form>
+  </section>
+
+  <section id="vDiary" class="band wrap view" hidden>
+    <div class="dhead">
+      <div class="dh-top">
+        <div class="dh-nav">
+          <button type="button" class="dh-arrow" id="dPrev" aria-label="Previous day" title="Previous day">‹</button>
+          <div class="dh-date">
+            <h2 id="dTitle">Diary</h2>
+            <div class="dh-sub"><span id="dOpen"></span><button type="button" class="dh-today" id="dToday">Today</button><label class="dh-pick" title="Pick a date"><span class="sr">Pick a date</span><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="3" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M3.5 10h17M8 3v4M16 3v4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><input type="date" id="dDate" aria-label="Diary date"></label></div>
+          </div>
+          <button type="button" class="dh-arrow" id="dNext" aria-label="Next day" title="Next day">›</button>
+        </div>
+        <div class="dh-acts"><button type="button" class="ab ab-pay" id="dAddBtn"><span class="ai" aria-hidden="true">+</span>Add booking</button><button type="button" class="ab ab-ns" id="dPrint">Print day</button></div>
+      </div>
+      <div id="dStats" class="dh-stats"></div>
+    </div>
+    <form id="addForm" class="addf" hidden>
+      <label class="w">Service<select name="service" required></select></label>
+      <label>Start time<input name="time" type="time" required step="300"></label>
+      <label id="addWhoL" hidden>With<select name="who"></select></label>
+      <label>Client name<input name="name" required maxlength="80"></label>
+      <label>Mobile<input name="phone" type="tel" required></label>
+      <label class="w"><span>Notes <span class="opt">optional</span></span><input name="notes" maxlength="500"></label>
+      <label class="chkline w" id="addOvL" hidden><input type="checkbox" name="overlap"> Allow double booking <span class="opt">owner only – lets this overlap another appointment</span></label>
+      <div class="acts"><button class="primary">Save booking</button><button type="button" class="ghost" id="addCancel">Close</button><span class="msg" id="addMsg"></span></div>
+      <p class="small w" style="margin:0">Bookings you add here get the reminder text, but no confirmation text.</p>
+    </form>
+    <div id="takeBox" class="takebox" hidden></div>
+    <form id="payForm" class="addf payf" hidden>
+      <div class="w payhead" id="payHead"></div>
+      <label>Amount (£)<input name="amount" type="number" min="0.30" step="0.01" required inputmode="decimal"></label>
+      <label class="w2"><span>Note for the client <span class="opt">optional, e.g. Deposit</span></span><input name="note" maxlength="120"></label>
+      <label class="chkline w"><input type="checkbox" name="sms" checked> Text the payment link to the client</label>
+      <div class="acts"><button class="primary">Create payment link</button><button type="button" class="ghost" id="payClose">Close</button><span class="msg" id="payMsg"></span></div>
+      <div class="w" id="payResult" hidden></div>
+    </form>
+    <div id="dStats" class="dstats"></div>
+    <div id="dWho" class="dwho" hidden></div>
+    <div id="dFil" class="subtabs dfil" role="group" aria-label="Show"></div>
+    <div id="dList"><div class="skel" role="status" aria-label="Loading"><span class="sk-row"><i></i><i></i></span><span class="sk-row"><i></i><i></i></span><span class="sk-row"><i></i><i></i></span></div></div>
+  </section>
+
+  <section id="vClients" class="band wrap view" hidden>
+    <form id="cForm" class="csearch" autocomplete="off">
+      <label>First name<input name="first" type="search" placeholder="e.g. Sarah"></label>
+      <label>Surname<input name="last" type="search" placeholder="e.g. Jones"></label>
+      <div class="cbtns"><button class="primary">Search</button></div>
+    </form>
+    <div class="subtabs cfil" role="group" aria-label="Show"><button type="button" data-cf="all" aria-pressed="true">All clients</button><button type="button" data-cf="upcoming" aria-pressed="false">Upcoming</button><button type="button" data-cf="cancelled" aria-pressed="false">Cancelled</button></div>
+    <p class="small">Search by first name, surname or both, or just tap a filter to see everyone. Upcoming shows soonest first. Tap <b>▸</b> on any booking to see the full details.</p>
+    <div id="cList"></div>
+  </section>
+
+  <section id="vServices" class="band wrap view" hidden>
+    <p class="small">Changes show on the booking page straight away. Only services ticked <b>Bookable</b> appear for clients – new ones start hidden until you tick it and Save.</p>
+    <div id="svcEd"></div>
+  </section>
+
+  <section id="vStaff" class="band wrap view" hidden>
+    <p class="small">Add your team, choose what each person can see, and whether clients can book them online. Give someone a login so they can see their own diary.</p>
+    <div id="stfList"></div>
+  </section>
+
+  <section id="vReviews" class="band wrap view" hidden>
+    <div id="rvPeople" class="rvp"></div>
+    <div id="rvStars" class="subtabs dfil" role="group" aria-label="Filter by stars"></div>
+    <div id="rvList"></div>
+  </section>
+
+  <section id="vExtras" class="band wrap view" hidden>
+    <div id="xBox"><p class="empty">Loading…</p></div>
+  </section>
+
+  <section id="vReports" class="band wrap view" hidden>
+    <div id="rpBox"><p class="empty">Loading…</p></div>
+  </section>
+
+  <section id="vDev" class="band wrap view" hidden>
+    <div id="devBox"></div>
+  </section>
+
+  <section id="vAccount" class="band wrap view" hidden>
+    <div id="acct"></div>
+  </section>
+
+  <section id="vSettings" class="band wrap view" hidden>
+    <form id="setForm"></form>
+    <details class="sset" data-sec="imp" id="setImpSec"><summary><span class="ss-ic" aria-hidden="true">⇪</span><span class="ss-t">Import clients<span class="ss-h">Moving from another booking app? Bring your client list over</span></span><span class="ss-ar" aria-hidden="true"></span></summary><div class="ss-b" id="setImp"><p class="empty">Loading…</p></div></details>
+  </section>
+</main>
+
+<script src="config.js?v=20261203d"></script>
+<script src="common.js?v=20261203d"></script>
+<script src="extras.js?v=20261203d" defer></script>
+<script src="qr.js?v=20261203d" defer></script>
+<script src="pay.js?v=20261203d" defer></script>
+<script>
+(function(){
+"use strict";
+const {sb,$,$$,esc,hm,toMin,money,price,dur,FULL,addDays,longDate,localNow,ukPhone,hoursFor,call}=BK;
+const S={cfg:null,services:[],day:[],pay:[],admin:false};
+let diaryDate=null,dFilter='all';
+// ---- access levels ----
+const isTop=r=>r==='owner'||r==='developer';
+const can=need=>String(need||'').split(' ').filter(Boolean).every(n=>n.slice(0,2)==='f:'?BK.feat(n.slice(2)):can1(n));
+const can1=need=>!S.me?false:need==='owner'?isTop(S.me.role):need==='admin'?(isTop(S.me.role)||S.me.role==='manager'):need==='developer'?S.me.role==='developer':need==='team'?!!S.staffOn:true;
+const ROLE={developer:'Developer',owner:'Owner',manager:'Manager',staff:'Staff'};
+// ---- team (names + photos for the diary) ----
+async function loadTeam(){
+  S.team=[];if(!S.staffOn)return;
+  const r=await sb.rpc('staff_names');S.team=r.error||!Array.isArray(r.data)?[]:r.data;
+}
+const workers=()=>S.team.filter(p=>p.active&&p.takes_bookings!==false);
+const teamOn=()=>workers().length>1;
+const person=id=>S.team.find(p=>p.id===id)||null;
+const chip=id=>{const p=person(id);if(!p)return '';return `<span class="schip">${p.photo_url?`<img src="${esc(p.photo_url)}" alt="">`:`<span>${esc(p.name.charAt(0))}</span>`}${esc(p.name)}</span>`};
+const note=t=>{const n=$('#note');n.textContent=t||'';n.hidden=!t};
+
+/* ---------- auth ---------- */
+async function boot(){
+  const {data:{session}}=await sb.auth.getSession();
+  if(!session){showLogin();return}
+  // Who is this, and what are they allowed to see? (Falls back to the old owner check if 10_staff.sql hasn't been run.)
+  const acc=await sb.rpc('my_access');
+  if(!acc.error){
+    const me=Array.isArray(acc.data)?acc.data[0]:acc.data;
+    if(!me||!me.role){showLogin('This login isn’t linked to a team member – ask the owner to check the Staff tab.');return}
+    S.me={role:me.role,id:me.staff_id||null,name:me.name||'Owner',seeAll:!!me.see_all,photo:me.photo_url||''};S.staffOn=true;
+  }else{
+    const {data:isAdmin}=await sb.rpc('is_admin');
+    if(!isAdmin){showLogin('This account isn’t set up as an owner yet – see README step 4.');return}
+    S.me={role:'owner',id:null,name:'Owner',seeAll:true,photo:''};S.staffOn=false;
+  }
+  await BK.siteReady;
+  S.admin=true;$('#vLogin').hidden=true;$('#signOut').hidden=false;$('#tabs').hidden=false;
+  $$('#tabs [data-need]').forEach(a=>{a.hidden=!can(a.dataset.need)});
+  const mt=$('#meTab');if(mt)mt.innerHTML=`${S.me.photo?`<img src="${esc(S.me.photo)}" alt="">`:`<span class="me-i">${esc(S.me.name.charAt(0))}</span>`}My account`;
+  const mb=$('#meBtn');mb.hidden=true;mb.innerHTML=`${S.me.photo?`<img src="${esc(S.me.photo)}" alt="">`:`<span>${esc(S.me.name.charAt(0))}</span>`}<b>${esc(S.me.name)}</b>`;mb.title='My account';
+  await loadBase();await loadTeam();diaryDate=diaryDate||localNow(S.cfg.timezone).date;
+  S.dStaff=S.dStaff||(S.me.role==='staff'&&S.me.id?S.me.id:'all');route();
+}
+function showLogin(msg){$$('.view').forEach(v=>v.hidden=true);$('#tabs').hidden=true;$('#signOut').hidden=true;$('#vLogin').hidden=false;$('#loginMsg').textContent=msg||''}
+$('#loginForm').addEventListener('submit',async e=>{
+  e.preventDefault();const f=e.target;$('#loginMsg').textContent='Signing in…';
+  const {error}=await sb.auth.signInWithPassword({email:f.email.value.trim(),password:f.password.value});
+  if(error){$('#loginMsg').textContent='Wrong email or password.';return}
+  f.password.value='';boot();
+});
+$('#signOut').addEventListener('click',async()=>{await sb.auth.signOut();showLogin()});
+
+/* ---------- data ---------- */
+async function loadBase(){
+  const [c,s]=await Promise.all([sb.from('settings').select('*').eq('id',1).single(),sb.from('services').select('*').order('sort').order('name')]);
+  if(c.data){S.cfg=c.data;BK.bizName=S.cfg.business_name||'';$('#bizName').textContent=(S.cfg.business_name||'Diary')+' – diary'}
+  S.services=s.data||[];
+}
+async function loadDay(){
+  const [r,p]=await Promise.all([sb.from('bookings').select('*').eq('date',diaryDate).order('start_min'),sb.from('payments').select('*').eq('booking_date',diaryDate).order('created_at')]);
+  if(r.error){note('Couldn’t load bookings: '+(r.error.message||r.error.code));return}
+  note('');S.day=r.data||[];S.pay=p.error?[]:(p.data||[]);await loadRatings(S.day.map(b=>b.id));if(window.LBX)await LBX.loadFor(S.day);if(window.LBP)await LBP.loadFor(S.day);renderDiary();
+}
+// Which bookings have a rating (needs 10_staff.sql; skipped quietly before then)
+async function loadRatings(ids){S.revBk=S.revBk||{};if(!S.staffOn||!ids.length)return;for(let i=0;i<ids.length;i+=80){const r=await sb.from('reviews').select('booking_id,rating,comment').in('booking_id',ids.slice(i,i+80));if(r.error)return;(r.data||[]).forEach(x=>{S.revBk[x.booking_id]=x})}}
+
+/* ---------- diary ---------- */
+const svcFrom=id=>{const s=S.services.find(x=>x.id===id);return !!(s&&s.price_from)};
+const paysFor=id=>S.pay.filter(p=>p.booking_id===id&&p.status!=='cancelled');
+function payCell(b){
+  const ps=paysFor(b.id);if(!ps.length)return'';
+  return ps.map(p=>p.status==='paid'
+    ?`<div class="pay paid">Paid ${esc(money(p.amount))}${+p.tip?` + ${esc(money(p.tip))} tip`:''} ✓${p.method&&p.method!=='link'?` <span class="pm">${esc({qr:'QR',reader:'card machine',cash:'cash',card:'card'}[p.method]||'')}</span>`:''}</div>`
+    :`<div class="pay due">${esc(money(p.amount))} requested · unpaid${p.url?` <button type="button" class="linkbtn" data-copy="${esc(p.code?location.origin+'/pay.html?c='+p.code:p.url)}">Copy link</button> <button type="button" class="linkbtn warn" data-paycancel="${esc(p.id)}">Cancel</button>`:''}</div>`).join('');
+}
+function renderDiary(){
+  $('#dDate').value=diaryDate;
+  // Whose diary? (owner/manager/see-all staff can switch between people)
+  const multi=teamOn(), allView=multi&&S.dStaff==='all';
+  const wb=$('#dWho');wb.hidden=!(multi&&S.me&&(S.me.role!=='staff'||S.me.seeAll));
+  if(!wb.hidden)wb.innerHTML=[{id:'all',name:'Everyone'}].concat(S.team.filter(p=>p.active&&(p.takes_bookings!==false||S.day.some(b=>b.staff_id===p.id)))).map(p=>`<button type="button" class="dw${S.dStaff===p.id?' on':''}" data-dstaff="${esc(p.id)}" aria-pressed="${S.dStaff===p.id}">${p.id==='all'?'<span class="dw-i">✦</span>':p.photo_url?`<img src="${esc(p.photo_url)}" alt="">`:`<span class="dw-i">${esc(p.name.charAt(0))}</span>`}${esc(p.name)}</button>`).join('');
+  const day=S.day.filter(b=>!multi||S.dStaff==='all'||b.staff_id===S.dStaff);
+  const h=hoursFor(S.cfg,diaryDate), step=Math.max(+S.cfg.slot_step||15,5);
+  const live=day.filter(b=>b.status!=='cancelled').sort((a,b)=>a.start_min-b.start_min);
+  const cancelled=day.filter(b=>b.status==='cancelled');
+  const takings=live.filter(b=>b.status!=='no_show').reduce((t,b)=>t+(+b.price||0),0);
+  const bookedMins=live.reduce((t,b)=>t+(b.end_min-b.start_min),0);
+  // Hours each person is actually working that day (their own hours, minus breaks and time off)
+  const wd=new Date(diaryDate+'T12:00:00Z').getUTCDay();
+  const availFor=p=>{if(!p||p.active===false)return 0;if((S.timeOff||[]).some(t=>t.staff_id===p.id&&t.from_date<=diaryDate&&t.to_date>=diaryDate))return 0;
+    const own=p.work_hours&&typeof p.work_hours==='object',w=own?p.work_hours[wd]:(S.cfg.hours||{})[wd];if(!Array.isArray(w)||w.length<2)return 0;
+    let m=Math.max(0,+w[1]-+w[0]);(Array.isArray(p.breaks)?p.breaks:[]).forEach(b=>{if(b.day!==null&&b.day!==undefined&&b.day!==''&&+b.day!==wd)return;m-=Math.max(0,Math.min(+b.end,+w[1])-Math.max(+b.start,+w[0]))});return Math.max(0,m)};
+  const crew=multi?S.team.filter(p=>p.active&&p.takes_bookings!==false&&p.role!=='developer'):[];
+  const perStaff=crew.map(p=>({p,a:availFor(p),b:S.day.filter(x=>x.staff_id===p.id&&x.status!=='cancelled').reduce((t,x)=>t+(x.end_min-x.start_min),0)})).filter(x=>x.a||x.b);
+  const openMins=multi?(allView?perStaff.reduce((t,x)=>t+x.a,0):((perStaff.filter(x=>x.p.id===S.dStaff)[0]||{}).a||0)):(h?h[1]-h[0]:0);
+  const today=localNow(S.cfg.timezone).date,isToday=diaryDate===today;
+  $('#dTitle').textContent=longDate(diaryDate)+(diaryDate.slice(0,4)!==today.slice(0,4)?' '+diaryDate.slice(0,4):'');
+  $('#dOpen').innerHTML=h?`Open <b>${hm(h[0])}–${hm(h[1])}</b>`:'<b>Closed</b>';
+  const tb=$('#dToday');tb.textContent=isToday?'Today':'Back to today';tb.classList.toggle('on',isToday);tb.disabled=isToday;
+  const pct=openMins?Math.min(100,Math.round(bookedMins/openMins*100)):0;
+  const paidOn=S.pay.filter(p=>p.status==='paid').reduce((t,p)=>t+(+p.amount||0),0),owed=S.pay.filter(p=>p.status==='pending').reduce((t,p)=>t+(+p.amount||0),0);
+  $('#dStats').innerHTML=`<div class="dh-st"><b>${live.length}</b><span>appointment${live.length===1?'':'s'}</span></div>
+    <div class="dh-st dh-fill"><b>${esc(dur(bookedMins)||'0 min')}${openMins?` <i>of ${esc(dur(openMins))}</i>`:''}</b><span class="dh-bar" aria-hidden="true"><span style="width:${pct}%"></span></span><span>${openMins?pct+'% booked':'booked'}${multi?(allView?' · team hours':' · their hours'):''}</span></div>
+    <div class="dh-st"><b>${esc(money(takings))}</b><span>takings</span></div>
+    ${allView&&perStaff.length>1?`<div class="dh-team">${perStaff.map(x=>{const q=x.a?Math.min(100,Math.round(x.b/x.a*100)):0,c=!x.a?'':q>=75?' hi':q>=40?' md':' lo';return `<button type="button" class="dh-p${c}" data-dstaff="${esc(x.p.id)}" title="Show ${esc(x.p.name)}’s diary"><span class="dh-pn">${esc(x.p.name)}</span><span class="dh-pv">${esc(dur(x.b)||'0 min')} <i>of ${x.a?esc(dur(x.a)):'not working'}</i></span><span class="dh-bar" aria-hidden="true"><span style="width:${q}%"></span></span></button>`}).join('')}</div>`:''}
+    ${S.pay.some(p=>p.status!=='cancelled')?`<div class="dh-st"><b class="pd">${esc(money(paidOn))}</b><span>paid online</span></div><div class="dh-st"><b${owed?' class="du"':''}>${esc(money(owed))}</b><span>awaiting payment</span></div>`:''}`;
+  const dlab={all:'All',booked:'Booked',done:'Done',no_show:'No-show',cancelled:'Cancelled'};
+  const cnt=k=>k==='all'?day.length:day.filter(b=>b.status===k).length;
+  $('#dFil').innerHTML=Object.keys(dlab).map(k=>`<button type="button" data-df="${k}" aria-pressed="${dFilter===k}">${dlab[k]} <span class="cn">${cnt(k)}</span></button>`).join('');
+  const payAll=id=>S.pay.filter(p=>p.booking_id===id);
+  // Build the day: appointments plus the free gaps between them
+  const rows=[];let cur=h?h[0]:(live[0]?live[0].start_min:0);
+  if(allView)cur=1e9; // several diaries at once: list appointments only, no free gaps
+  for(const b of live){
+    if(b.start_min>cur)rows.push({from:cur,to:b.start_min});
+    rows.push({b});cur=Math.max(cur,b.end_min);
+  }
+  if(h&&cur<h[1]&&!allView)rows.push({from:cur,to:h[1]});
+  const shownRows=dFilter==='all'?rows:dFilter==='cancelled'?[]:rows.filter(r=>r.b&&r.b.status===dFilter);
+  const label={booked:'Booked',done:'Done',no_show:'No-show'};
+  const body=shownRows.map(r=>{
+    if(!r.b){const free=r.to-r.from;if(free<5)return'';
+      return `<tr class="free"><td class="t" data-l="Time">${hm(r.from)}–${hm(r.to)}</td><td colspan="5" class="fr">Free · ${esc(dur(free))}</td><td class="act">${free>=step?`<button type="button" class="ghost sm" data-addat="${r.from}">+ Add</button>${window.LBP&&BK.feat('offers')&&'gap_discount' in S.cfg&&can('admin')&&diaryDate>=localNow(S.cfg.timezone).date?` <button type="button" class="ghost sm gapbtn" data-gapoffer="${r.from}-${r.to}">Offer</button>`:''}`:''}</td></tr>`}
+    const b=r.b;
+    const id=esc(b.id);
+    const reqBtn=window.LBP&&'tips_on' in S.cfg?`<button type="button" class="ab ab-pay" data-take="${id}"><span class="ai" aria-hidden="true">£</span>Take payment</button>`:BK.feat('payments')?`<button type="button" class="ab ab-pay" data-pay="${id}"><span class="ai" aria-hidden="true">£</span>Request</button>`:'';
+    const acts=`<div class="abar">`+(b.status==='booked'
+      ?`${reqBtn}<button type="button" class="ab ab-done" data-st="done" data-id="${id}"><span class="ai" aria-hidden="true">✓</span>Done</button><button type="button" class="ab ab-ns ab-2" data-st="no_show" data-id="${id}">No-show</button><button type="button" class="ab ab-cx ab-2" data-cancel="${id}"><span class="ai" aria-hidden="true">✕</span>Cancel</button><button type="button" class="ab ab-more" data-abmore aria-label="More actions" aria-expanded="false">⋯</button>`
+      :`${b.status==='done'?reqBtn:''}<button type="button" class="ab ab-ns" data-st="booked" data-id="${id}"><span class="ai" aria-hidden="true">↺</span>Undo</button>`)+`</div>`;
+    const rid='dx-'+b.id;
+    return `<tr class="bk ${esc(b.status)}">
+      <td class="t" data-l="Time">${tgBtn(rid)}${hm(b.start_min)}–${hm(b.end_min)}</td>
+      <td data-l="Client"><button type="button" class="cl-name" data-cprof="${esc(b.id)}" title="Open ${esc(b.name)}’s client profile">${esc(b.name)}</button>${window.LBX?LBX.badge(b):''}${window.LBP?LBP.badge(b):''}${allView&&b.staff_id?`<div class="sub">${chip(b.staff_id)}</div>`:''}${b.overlap_ok?'<div class="sub ovl">Double booking</div>':''}${b.notes?`<div class="nt">“${esc(b.notes)}”</div>`:''}</td>
+      <td data-l="Service">${esc(b.service_name)}<div class="sub">${esc(dur(b.end_min-b.start_min))}${b.source==='admin'?' · added by you':''}${b.confirmed_at?' · <span class="cfm" title="They replied Y to their reminder">✓ Confirmed by text</span>':''}</div></td>
+      <td data-l="Phone"><a href="tel:${esc(b.phone)}">${esc(b.phone)}</a>${b.email?`<div class="sub">${esc(b.email)}</div>`:''}</td>
+      <td data-l="Price" class="num">${esc(price(b.price,svcFrom(b.service_id)))}</td>
+      <td data-l="Status"><span class="st st-${esc(b.status)}">${label[b.status]||esc(b.status)}</span><div class="sub">${b.confirmation_sent_at?'Texted':'Not texted'}${b.reminder_sent_at?' · reminded':''}</div></td>
+      <td class="act">${acts}</td></tr>`+detailRow(b,payAll(b.id),label[b.status]||b.status,7,rid)}).join('');
+  const main=dFilter==='cancelled'?''
+    :shownRows.length?`<table class="dtable"><thead><tr><th>Time</th><th>Client</th><th>Service</th><th>Phone</th><th class="num">Price</th><th>Status</th><th></th></tr></thead><tbody>${body}</tbody></table>`
+    :dFilter==='all'?`<p class="empty">Closed this day, nothing booked.</p>`:`<p class="empty">No ${esc(dlab[dFilter].toLowerCase())} appointments this day.</p>`;
+  const showCx=dFilter==='all'||dFilter==='cancelled';
+  const cxHtml=showCx&&cancelled.length?`<h3 class="ch">Cancelled (${cancelled.length})</h3><table class="dtable cx"><tbody>${cancelled.map(b=>{const rid='dx-'+b.id;return `<tr class="cxr"><td class="t" data-l="Time">${tgBtn(rid)}<s>${hm(b.start_min)}–${hm(b.end_min)}</s></td><td data-l="Client"><s>${esc(b.name)}</s>${window.LBP?LBP.badge(b):''}</td><td data-l="Service"><s>${esc(b.service_name)}</s></td><td data-l="Phone"><s>${esc(b.phone)}</s></td></tr>`+detailRow(b,payAll(b.id),'Cancelled',4,rid)}).join('')}</tbody></table>`
+    :dFilter==='cancelled'?`<p class="empty">No cancellations this day.</p>`:'';
+  const keep=[].slice.call(document.querySelectorAll('#dList .cx-tg[aria-expanded="true"]')).map(x=>x.getAttribute('aria-controls'));
+  $('#dList').innerHTML=main+cxHtml;
+  keep.forEach(id=>{const r=document.getElementById(id),t=document.querySelector('#dList [aria-controls="'+id+'"]');if(r&&t){r.hidden=false;t.setAttribute('aria-expanded','true')}});
+}
+function arm(btn,label,fn){
+  if(btn.dataset.arm==='1'){btn.dataset.arm='';fn();return}
+  const t=btn.innerHTML;btn.dataset.arm='1';btn.classList.add('armed');btn.textContent=label;
+  setTimeout(()=>{if(btn.isConnected&&btn.dataset.arm==='1'){btn.dataset.arm='';btn.classList.remove('armed');btn.innerHTML=t}},4000);
+}
+async function setStatus(id,status){
+  const {error}=await sb.from('bookings').update({status}).eq('id',id);
+  if(error)note(error.code==='23P01'?'Can’t restore – that time is now taken by another booking.':'Couldn’t update: '+error.message);
+  loadDay();
+}
+async function cancelBooking(id){
+  try{const r=await call('cancel',{id,notify:true});note(r.texted?'Cancelled – the client has been texted.':'Cancelled. (No text was sent – check your SMS settings.)')}
+  catch(err){note(err.message)}
+  loadDay();
+}
+function openAdd(at){
+  const f=$('#addForm');f.hidden=false;
+  f.service.innerHTML=S.services.filter(s=>s.active).map(s=>`<option value="${esc(s.id)}">${esc(s.name)} (${esc(dur(s.mins))}, ${esc(price(s.price,s.price_from))})</option>`).join('');
+  const people=workers().filter(p=>S.me.role!=='staff'||S.me.seeAll||p.id===S.me.id);
+  $('#addWhoL').hidden=!S.staffOn||!people.length;
+  f.who.innerHTML=people.map(p=>`<option value="${esc(p.id)}">${esc(p.name)}</option>`).join('');
+  const pref=S.dStaff&&S.dStaff!=='all'?S.dStaff:S.me.id;if(pref&&people.some(p=>p.id===pref))f.who.value=pref;
+  $('#addOvL').hidden=!(S.staffOn&&isTop(S.me.role));f.overlap.checked=false;
+  const h=hoursFor(S.cfg,diaryDate);if(at!=null)f.time.value=hm(at);else if(!f.time.value)f.time.value=hm(h?h[0]:540);f.scrollIntoView({block:'nearest'});$('#addMsg').textContent='';f.name.focus();
+}
+$('#addForm').addEventListener('submit',async e=>{
+  e.preventDefault();const f=e.target,m=$('#addMsg');
+  const svc=S.services.find(s=>s.id===f.service.value);const phone=ukPhone(f.phone.value);
+  if(!svc){m.textContent='Pick a service.';return}
+  if(!phone){m.textContent='That mobile number doesn’t look right.';return}
+  const start=toMin(f.time.value);
+  m.textContent='Saving…';
+  const row={service_id:svc.id,service_name:svc.name,mins:svc.mins,price:svc.price,date:diaryDate,start_min:start,end_min:start+svc.mins,name:f.name.value.trim(),phone,notes:f.notes.value.trim()||null,source:'admin'};
+  if(S.staffOn&&f.who.value)row.staff_id=f.who.value;
+  if(S.staffOn&&isTop(S.me.role)&&f.overlap.checked)row.overlap_ok=true;
+  const {error}=await sb.from('bookings').insert(row);
+  if(error){m.textContent=error.code==='23P01'?(isTop(S.me.role)&&S.staffOn?'They’re already booked then. Tick “Allow double booking” to add it anyway.':'They’re already booked then – pick another time.'):error.code==='23514'?'That runs past midnight.':'Couldn’t save: '+error.message;return}
+  f.reset();f.hidden=true;loadDay();
+});
+
+/* ---------- payment requests ---------- */
+let payFor=null;
+function openPay(id){
+  const b=S.day.find(x=>x.id===id);if(!b)return;payFor=b;
+  const f=$('#payForm');f.hidden=false;$('#addForm').hidden=true;
+  const paid=paysFor(b.id).reduce((t,p)=>t+(+p.amount||0),0);
+  const left=Math.max((+b.price||0)-paid,0);
+  $('#payHead').textContent='Request a payment from '+b.name+' – '+b.service_name+', '+hm(b.start_min);
+  f.amount.value=left?left.toFixed(2):'';f.note.value='';f.sms.checked=true;
+  $('#payMsg').textContent='';$('#payResult').hidden=true;
+  f.scrollIntoView({block:'nearest'});f.amount.focus();
+}
+function copyText(t,btn){
+  const done=()=>{if(btn){const o=btn.textContent;btn.textContent='Copied';setTimeout(()=>{btn.textContent=o},1500)}};
+  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(done,()=>{window.prompt('Copy this link:',t)})}
+  else window.prompt('Copy this link:',t);
+}
+$('#payForm').addEventListener('submit',async e=>{
+  e.preventDefault();const f=e.target,m=$('#payMsg');if(!payFor)return;
+  const amount=parseFloat(f.amount.value);
+  if(!(amount>=0.3)){m.textContent='Enter an amount of at least £0.30.';return}
+  m.textContent='Creating link…';
+  try{
+    const r=await call('payment-request',{booking_id:payFor.id,amount:amount,note:f.note.value.trim(),send_sms:f.sms.checked});
+    m.textContent='';
+    const res=$('#payResult');res.hidden=false;
+    res.innerHTML=`<p class="ok" style="font-size:22px;margin:0 0 6px">Payment link created</p><p class="small" style="margin:0 0 8px">${f.sms.checked?(r.texted?'Texted to the client.':'Not texted – SMS isn’t set up yet. Copy the link and send it yourself.'):'Copy the link and send it to the client.'}</p><div class="linkrow"><input readonly value="${esc(r.url)}"><button type="button" class="ghost sm" data-copy="${esc(r.url)}">Copy link</button></div>`;
+    loadDay();
+  }catch(err){m.textContent=err.message}
+});
+
+/* ---------- services ---------- */
+const svcCats=()=>BK.cats(S.cfg).map(c=>[c.id,c.name]).concat([['','Other']]);
+function svcForm(s){return `<form class="sed" data-id="${esc(s.id)}">
+    <label class="w">Service<input name="name" value="${esc(s.name)}" required maxlength="80"></label>
+    <label>Section<select name="category">${svcCats().map(c=>`<option value="${esc(c[0])}"${(s.category||"")===c[0]?" selected":""}>${esc(c[1])}</option>`).join("")}</select></label><label>Minutes<input name="mins" type="number" min="5" max="600" step="5" value="${esc(s.mins)}"></label>
+    <label>Price (£)<input name="price" type="number" min="0" step="0.5" value="${esc(s.price)}"></label>
+    <label class="w">Short description<input name="description" value="${esc(s.description||'')}" maxlength="160"></label>
+    ${'rebook_weeks' in s?`<label>Rebook reminder <span class="opt">weeks after, blank = off</span><input name="rebook_weeks" type="number" min="1" max="52" value="${esc(s.rebook_weeks||'')}"></label>
+    <label>Needs a patch test <span class="opt">within how many days, blank = no</span><input name="patch_test_days" type="number" min="1" max="730" value="${esc(s.patch_test_days||'')}" placeholder="e.g. 180"></label>
+    <label class="chkline w"><input type="checkbox" name="is_patch_test"${s.is_patch_test?' checked':''}> This is a patch test <span class="opt">marking it Done updates the client's patch test date</span></label>`:''}
+    <div class="acts"><label class="chkline"><input type="checkbox" name="active"${s.active?' checked':''}> Bookable</label><label class="chkline"><input type="checkbox" name="price_from"${s.price_from?' checked':''}> Starting price (shows £${esc(+s.price||0)}+)</label><button class="primary">Save</button><button type="button" class="ghost warn" data-del="${esc(s.id)}">Delete</button><span class="msg"></span></div>
+  </form>`}
+function renderSvcs(){
+  S.openSec=S.openSec||{};S.openSvc=S.openSvc||{};
+  const all=svcCats(),ids=all.map(c=>c[0]),real=all.length-1;
+  const catOf=s=>ids.indexOf(s.category||'')>=0?(s.category||''):'';
+  $('#svcEd').innerHTML=all.filter(c=>c[0]!==''||S.services.some(s=>catOf(s)==='')).map((c,i)=>{
+    const list=S.services.filter(s=>catOf(s)===c[0]);
+    const live=list.filter(s=>s.active).length;
+    const hint=list.length?`${list.length} service${list.length===1?'':'s'} · ${live} bookable`+(live<list.length?` · ${list.length-live} hidden`:''):'No services yet';
+    const rows=list.map(s=>`<details class="svrow${s.active?'':' off'}" data-svc="${esc(s.id)}"${S.openSvc[s.id]?' open':''}><summary>
+        <span class="sv-n">${esc(s.name)}</span>
+        <span class="sv-m">${esc(dur(+s.mins))}</span>
+        <span class="sv-p">${esc(price(s.price,s.price_from))}</span>
+        ${s.active?'<span class="sv-b on">Bookable</span>':'<span class="sv-b">Hidden</span>'}
+        <span class="ss-ar" aria-hidden="true"></span></summary>${svcForm(s)}</details>`).join('');
+    const key='svc-'+(c[0]||'other');
+    const tools=c[0]?`<div class="cat-tools"><label class="ct-name"><span>Section name <span class="opt">shown on the booking page</span></span><input value="${esc(c[1])}" maxlength="40" data-catname="${esc(c[0])}"></label>
+        <div class="ct-acts"><button type="button" class="ab ab-ns" data-catsave="${esc(c[0])}">Save name</button><button type="button" class="ab ab-ns ct-mv" data-catmove="-1" data-cat="${esc(c[0])}"${i===0?' disabled':''} title="Move up" aria-label="Move section up">↑</button><button type="button" class="ab ab-ns ct-mv" data-catmove="1" data-cat="${esc(c[0])}"${i>=real-1?' disabled':''} title="Move down" aria-label="Move section down">↓</button><button type="button" class="ab ab-cx" data-catdel="${esc(c[0])}" data-n="${list.length}">Delete section</button></div>${catPageEd(c)}<span class="msg ct-msg"></span></div>`
+      :`<p class="small" style="margin:0 0 4px">Services not in any section. Open one and pick a section to move it.</p>`;
+    return `<details class="sset" data-sec="${esc(key)}"${S.openSec[key]?' open':''}><summary><span class="ss-ic" aria-hidden="true">${esc((c[1]||'?').charAt(0).toUpperCase())}</span><span class="ss-t">${esc(c[1])}<span class="ss-h">${esc(hint)}</span></span><span class="ss-ar" aria-hidden="true"></span></summary>
+      <div class="ss-b svlist">${tools}${rows||'<p class="small" style="margin:0 0 4px">No services in this section yet.</p>'}<button type="button" class="ab ab-pay svadd" data-addcat="${esc(c[0])}"><span class="ai" aria-hidden="true">+</span>Add service</button></div></details>`;
+  }).join('')+`<button type="button" class="ab ab-ns catadd" id="catAdd"><span class="ai" aria-hidden="true">+</span>Add a new section</button>`;
+  $$('#svcEd details.sset').forEach(d=>d.addEventListener('toggle',()=>{S.openSec[d.dataset.sec]=d.open}));
+  $$('#svcEd details.svrow').forEach(d=>d.addEventListener('toggle',()=>{S.openSvc[d.dataset.svc]=d.open}));
+}
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.dataset&&e.target.dataset.catname){e.preventDefault();const b=document.querySelector('[data-catsave="'+e.target.dataset.catname+'"]');if(b)b.click()}});
+// ---- Category pages (Services → each section has its own page: photo, intro, lists, starting price) ----
+const catGroups=co=>Array.isArray(co.groups)?co.groups:[].concat(co.items&&co.items.length?[{title:'Treatments',items:co.items.map(n=>({n,d:''}))}]:[],co.extras&&co.extras.length?[{title:'Details',items:co.extras.map(n=>({n,d:''}))}]:[]);
+const cgBlock=g=>`<div class="cg"><div class="cg-h"><input data-cgt value="${esc(g.title||'')}" maxlength="60" placeholder="List heading, e.g. Lengths available" aria-label="List heading"><button type="button" class="ab ab-cx" data-cgrm aria-label="Remove this list">Remove</button></div>
+  <textarea data-cgi rows="5" placeholder="One per line. Add a short description after a dash if you like:&#10;Tapes – flat, lightweight and reusable&#10;Nanos – tiny beads, great for fine hair">${esc((g.items||[]).map(x=>x.n+(x.d?' – '+x.d:'')).join('\n'))}</textarea></div>`;
+function catPageEd(c){
+  const co=BK.cats(S.cfg).find(x=>x.id===c[0])||{},hk='hb-'+c[0],gs=catGroups(co),n=gs.reduce((t,g)=>t+(g.items||[]).length,0);
+  const phU=co.photo?(/^https?:/.test(co.photo)?co.photo:'https://images.unsplash.com/photo-'+co.photo+'?w=300&q=60&auto=format&fit=crop'):'';
+  return `<details class="stsec ct-home" data-st="${esc(hk)}"${S.openSt&&S.openSt[hk]?' open':''}><summary><b>${esc(c[1])} page</b><span class="small">${n?gs.length+' list'+(gs.length===1?'':'s')+' · '+n+' items'+(co.photo?' · photo':''):'The page clients see when they tap '+esc(c[1])+' on your Services page'}</span></summary><div class="stsec-b ct-pg" data-cpg="${esc(c[0])}">
+    <div class="stf-ph">${phU?`<img class="ab-ph" src="${esc(phU)}" alt="">`:'<span class="ab-ph stf-in">✦</span>'}<div><label class="ab ab-ns upl">${co.photo?'Change photo':'Upload photo'}<input type="file" accept="image/*" data-catphoto="${esc(c[0])}" hidden></label>${co.photo?`<button type="button" class="ab ab-cx" data-catphotorm="${esc(c[0])}">Remove photo</button>`:''}<p class="small" style="margin:6px 0 0">Shown big at the top of the page and on its box. A photo of your own work looks best.</p></div></div>
+    <div class="grid2">
+    <label class="full"><span>Short line <span class="opt">on the box on your Services page</span></span><input data-chf="blurb" value="${esc(co.blurb||'')}" maxlength="120" placeholder="e.g. Natural-looking length and volume"></label>
+    <label class="full"><span>About this treatment <span class="opt">optional, a few sentences at the top of the page</span></span><textarea data-chf="intro" rows="4" maxlength="1500" placeholder="e.g. All extensions are 100% Remy human hair, fitted by hand and matched to your colour.">${esc(co.intro||'')}</textarea></label>
+    <label><span>Starting from (£) <span class="opt">blank = your cheapest price</span></span><input data-chf="from" type="number" min="0" step="1" value="${esc(co.from||'')}" placeholder="e.g. 130"></label></div>
+    <h4 class="stf-h">Lists on the page</h4><p class="small" style="margin:0 0 8px">e.g. “Extension methods offered”, “Weights available”, “Lengths available”. Add as many as you like.</p>
+    <div class="cgs">${gs.map(cgBlock).join('')}</div>
+    <button type="button" class="ab ab-ns" data-cgadd>+ Add a list</button>
+    <div class="savebar" style="margin-top:12px"><button type="button" class="ab ab-pay" data-cathome="${esc(c[0])}">Save ${esc(c[1])} page</button> <a class="small" href="service.html?c=${encodeURIComponent(c[0])}" target="_blank" rel="noopener">View page ↗</a> <span class="msg ct-hmsg"></span></div></div></details>`;
+}
+document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-cgadd],[data-cgrm]');if(!t)return;
+  if(t.hasAttribute('data-cgadd')){t.previousElementSibling.insertAdjacentHTML('beforeend',cgBlock({title:'',items:[]}));const ins=t.previousElementSibling.querySelectorAll('[data-cgt]');ins[ins.length-1].focus();return}
+  const g=t.closest('.cg');if(g)g.remove()});
+document.addEventListener('change',async e=>{const t=e.target;
+  if(!t.dataset||(!t.dataset.catphoto)||!t.files||!t.files[0])return;
+  const id=t.dataset.catphoto,box=t.closest('.ct-pg'),m=box.querySelector('.ct-hmsg');m.textContent='Uploading photo…';
+  try{const blob=await shrinkKeep(t.files[0],1600),path='services/'+id+'-'+Date.now()+'.jpg';
+    const up=await sb.storage.upload('brand',path,blob,'image/jpeg');if(up.error)throw new Error(up.error.message||up.error.error||'Upload failed');
+    const url=sb.storage.publicUrl('brand',path),list=BK.cats(S.cfg).map(c=>c.id===id?Object.assign({},c,{photo:url}):c);
+    if(await saveCats(list,m)){S.openSt=S.openSt||{};S.openSt['hb-'+id]=true;renderSvcs()}}
+  catch(err){m.textContent='Photo: '+err.message}});
+async function saveCats(list,msgEl){
+  const {data,error}=await sb.from('settings').update({categories:list}).eq('id',1).select().single();
+  if(error){const m=/categories/.test(error.message||'')?'Run 9_editable_categories.sql in Supabase first (one-off).':'Couldn’t save: '+(error.message||error.code);if(msgEl)msgEl.textContent=m;else note(m);return false}
+  S.cfg=data;return true;
+}
+async function reloadSvcs(){const {data}=await sb.from('services').select('*').order('sort').order('name');S.services=data||[];renderSvcs()}
+
+/* ---------- settings ---------- */
+function renderSettings(){
+  const c=S.cfg,opt=(vals,cur,fmt)=>vals.map(v=>`<option value="${v}"${+cur===v?' selected':''}>${fmt(v)}</option>`).join('');
+  const openDays=[1,2,3,4,5,6,0].filter(d=>Array.isArray(c.hours&&c.hours[d]));
+  const socials=[c.instagram?'Instagram':'',c.facebook?'Facebook':'',c.instagram_feed?'Gallery feed':''].filter(Boolean);
+  const sec=(id,icon,title,hint,body)=>`<details class="sset" data-sec="${id}"${S.openSec&&S.openSec[id]?' open':''}><summary><span class="ss-ic" aria-hidden="true">${icon}</span><span class="ss-t">${title}<span class="ss-h">${esc(hint)}</span></span><span class="ss-ar" aria-hidden="true"></span></summary><div class="ss-b">${body}</div></details>`;
+  const site=BK.site||{},locked=!!site.lock_name&&!can('developer');
+  const planLine=site.plan_name?`<p class="planline"><span>Your plan: <b>${esc(site.plan_name)}</b></span><span>${/^https?:\/\//.test(site.credit_url||'')?`To change your plan, <a href="${esc(site.credit_url)}" target="_blank" rel="noopener">get in touch</a>.`:'To change your plan, get in touch with your website provider.'}</span></p>`:'';
+  const quals=Array.isArray(c.qualifications)?c.qualifications:[];
+  $('#setForm').innerHTML=planLine+
+  sec('biz','✦','Business details',[c.business_name,c.phone].filter(Boolean).join(' · ')||'Name, contact details, address',`<div class="grid2">
+    <label>Business name<input name="business_name" value="${esc(c.business_name)}" maxlength="60"${locked?' readonly':''}></label>
+    <label>Tagline<input name="tagline" value="${esc(c.tagline)}" maxlength="120"${locked?' readonly':''}></label>
+    ${locked?'<p class="small full" style="margin:-4px 0 0">The business name and tagline are locked – ask your website provider to change them.</p>':''}
+    <label><span>Phone <span class="opt">shown to clients</span></span><input name="phone" value="${esc(c.phone)}"></label>
+    <label><span>Email <span class="opt">shown on home page</span></span><input name="email" type="email" value="${esc(c.email||'')}"></label>
+    ${'addr_street' in c?`<label class="full">Street address<input name="addr_street" value="${esc(c.addr_street||c.address||'')}" autocomplete="address-line1" placeholder="e.g. 12 High Street"></label>
+    <label><span>Area <span class="opt">optional</span></span><input name="addr_area" value="${esc(c.addr_area||'')}" autocomplete="address-line2"></label>
+    <label>Town or city<input name="addr_town" value="${esc(c.addr_town||'')}" autocomplete="address-level2"></label>
+    <label><span>County <span class="opt">optional</span></span><input name="addr_county" value="${esc(c.addr_county||'')}" autocomplete="address-level1"></label>
+    <label>Postcode<input name="addr_postcode" value="${esc(c.addr_postcode||'')}" autocomplete="postal-code" style="text-transform:uppercase" maxlength="10"></label>`:`<label class="full">Address<input name="address" value="${esc(c.address)}"></label>`}</div>`)
+  +sec('home','❝','About '+(c.business_name||'the business')+' (home page)',c.about?(c.about.length>60?c.about.slice(0,60)+'…':c.about):'Not written yet',`
+    ${'home_photo' in c?`<div class="stf-ph">${c.home_photo?`<img class="ab-ph" src="${esc(c.home_photo)}" alt="">`:'<span class="ab-ph stf-in">✦</span>'}<div><label class="ab ab-ns upl">Upload photo<input type="file" accept="image/*" data-sphoto="home_photo" hidden></label>${c.home_photo?'<button type="button" class="ab ab-cx" data-sphotorm="home_photo">Remove photo</button>':''}<p class="small" style="margin:6px 0 0">Shown next to “About ${esc(c.business_name||'us')}” on the home page – your salon, your work, or your logo.</p></div></div>`:''}
+    <label><span>About the business <span class="opt">what you do and where – leave a blank line between paragraphs</span></span><textarea name="about" rows="7" maxlength="3000">${esc(c.about||'')}</textarea></label>
+    <p class="msg" id="hpMsg"></p>`)
+  +('about_me' in c?sec('me','☺',(BK.site&&BK.site.about_label==='About us')?'About us page':'About me page',c.about_me?(c.about_me.length>60?c.about_me.slice(0,60)+'…':c.about_me):'Not written yet',`
+    <div class="stf-ph">${c.about_photo?`<img class="ab-ph" src="${esc(c.about_photo)}" alt="">`:'<span class="ab-ph stf-in">✦</span>'}<div><label class="ab ab-ns upl">Upload photo<input type="file" accept="image/*" data-sphoto="about_photo" hidden></label>${c.about_photo?'<button type="button" class="ab ab-cx" data-sphotorm="about_photo">Remove photo</button>':''}<p class="small" style="margin:6px 0 0">A photo of you. A portrait photo works best.</p></div></div>
+    <label><span>Who you are <span class="opt">your story, experience, what you love about the job – leave a blank line between paragraphs</span></span><textarea name="about_me" rows="8" maxlength="4000">${esc(c.about_me||'')}</textarea></label>
+    ${'qualifications' in c?`<label style="margin-top:12px"><span>Qualifications <span class="opt">one per line, e.g. Level 3 Lash Technician</span></span><textarea name="quals" rows="5" maxlength="2000">${esc(quals.join('\n'))}</textarea></label>`:''}
+    <p class="msg" id="abMsg"></p>`):'')
+  +('services_intro' in c?sec('svcp','✂','Services page',c.services_intro?(c.services_intro.length>60?c.services_intro.slice(0,60)+'…':c.services_intro):'Your treatment menu shows automatically',`
+    <label><span>Intro text <span class="opt">optional – shown above your treatment menu. Prices and times come from the Services tab.</span></span><textarea name="services_intro" rows="5" maxlength="3000">${esc(c.services_intro||'')}</textarea></label>
+    ${'services_style' in c?`<div class="svst"><span class="opt">How your Services page looks</span><label class="chkline"><input type="radio" name="services_style" value="categories"${c.services_style!=='list'?' checked':''}> <span><b>Category pages</b> – a box for each section, each with its own page (photo, what you offer, starting price). Edit them on the Services tab.</span></label><label class="chkline"><input type="radio" name="services_style" value="list"${c.services_style==='list'?' checked':''}> <span><b>Full price list</b> – every treatment with its price on one page</span></label></div>`:''}
+    ${'show_prices' in c?`<label class="dv-tg"><input type="checkbox" name="show_prices"${c.show_prices!==false?' checked':''}><span class="dv-sw" aria-hidden="true"></span> Show prices on the services page <span class="opt">turn off to show treatments and times only</span></label>`:''}`):'')
+  +(BK.site&&BK.site.plan==='starter'&&!(BK.site.features||{}).no_badge&&!window.BOOKING_CONFIG.DEMO?sec('badge','✦','Website badge','“Powered by JE Design” shows in the corner of your website',`<p class="small" style="margin:0 0 12px">On the Starter plan a small “Powered by JE Design” badge sits in the bottom corner of your website. You can remove it for £3 a month, added to your monthly bill. It goes straight away.</p><a class="ab ab-pay" href="https://je-design.co.uk/account.html?add=nobadge#plan" target="_blank" rel="noopener">Remove the badge</a>`):'')
+  +sec('links','🔗','Booking buttons','Instagram, Facebook and Google: let clients book in one tap',(()=>{const o=location.origin,L=(S.services||S.svcs||[]).filter(x=>x.active!==false);
+    const cp=(u,l)=>`<div class="lnk"><code>${esc(u)}</code><button type="button" class="ab ab-ns" data-copy="${esc(u)}">${l||'Copy'}</button></div>`;
+    return `<p class="small" style="margin:0 0 10px">Your booking link: put it anywhere clients find you.</p>${cp(o+'/book.html','Copy link')}
+    <div class="lnk-how"><div><b>Instagram</b><ol><li>Profile → <b>Edit profile</b> → <b>Links</b> → <b>Add external link</b>.</li><li>Paste your booking link and call it “Book now”.</li><li>In Stories, add a <b>Link</b> sticker with the same link.</li></ol></div>
+    <div><b>Facebook</b><ol><li>On your Page, tap <b>Edit</b> next to the blue action button (or <b>Add action button</b>).</li><li>Choose <b>Book now</b> → <b>Link to website</b>.</li><li>Paste your booking link and save.</li></ol></div>
+    <div><b>Google</b><ol><li>Search your business name on Google while signed in, then <b>Edit profile</b>.</li><li>Find <b>Bookings</b> (or “Appointment links”) and add your booking link.</li><li>Clients get a <b>Book</b> button on Google Search and Maps.</li></ol></div></div>
+    ${L.length?`<details class="lnk-svc"><summary>Links straight to one treatment</summary>${L.map(x=>`<div class="lnk"><span>${esc(x.name)}</span><button type="button" class="ab ab-ns" data-copy="${esc(o+'/book.html?s='+x.id)}">Copy link</button></div>`).join('')}</details>`:''}`})())
+  +('seo_title' in c?sec('seo','⌕','Google',(BK.site&&BK.site.search_visible)?'Showing on Google':'Not on Google yet',`
+    <p class="small" style="margin:0 0 12px">${(BK.site&&BK.site.search_visible)?'Your website can be found on Google.':'Your website is hidden from Google for now – your website provider will switch it on when you’re ready.'} Everything below is filled in automatically from your business details – only change it if you want to.</p>
+    <div class="grid2">
+    <label><span>Town or area <span class="opt">e.g. Pontypridd</span></span><input name="seo_area" value="${esc(c.seo_area||'')}" maxlength="80"></label>
+    <label><span>Title on Google <span class="opt">leave blank for automatic</span></span><input name="seo_title" value="${esc(c.seo_title||'')}" maxlength="70" placeholder="${esc((c.business_name||'')+(c.seo_area?' – '+c.seo_area:''))}"></label>
+    <label class="full"><span>Description on Google <span class="opt">about 150 characters, leave blank for automatic</span></span><textarea name="seo_description" rows="3" maxlength="300">${esc(c.seo_description||'')}</textarea></label>
+    <label class="full"><span>What people search for <span class="opt">comma separated, e.g. hair extensions, lash lift</span></span><input name="seo_keywords" value="${esc(c.seo_keywords||'')}" maxlength="300"></label></div>`):'')
+  +sec('soc','◎','Socials & gallery',socials.length?socials.join(' · ')+' linked':'Nothing linked yet',`<div class="grid2">
+    <label><span>Instagram <span class="opt">e.g. @yourbusiness</span></span><input name="instagram" value="${esc(c.instagram||'')}"></label>
+    <label>Facebook page link<input name="facebook" type="url" placeholder="https://facebook.com/…" value="${esc(c.facebook||'')}"></label>
+    <label class="full"><span>Instagram feed link <span class="opt">from Behold, fills the Gallery page</span></span><input name="instagram_feed" type="url" placeholder="https://feeds.behold.so/…" value="${esc(c.instagram_feed||'')}"></label></div>`)
+  +sec('hrs','◷','Opening hours',openDays.length?openDays.length+' day'+(openDays.length===1?'':'s')+' a week · '+openDays.map(d=>FULL[d].slice(0,3)).join(', '):'Closed every day',`<div class="hours">${[1,2,3,4,5,6,0].map(d=>{const h=c.hours&&c.hours[d];const o=Array.isArray(h);return `<div class="hrow"><label class="chk"><input type="checkbox" name="open${d}"${o?' checked':''}> ${FULL[d]}</label><input type="time" name="from${d}" value="${hm(o?h[0]:540)}" aria-label="${FULL[d]} opens"><span>to</span><input type="time" name="to${d}" value="${hm(o?h[1]:1020)}" aria-label="${FULL[d]} closes"></div>`}).join('')}</div>`)
+  +sec('rules','☰','Booking rules','Slots every '+c.slot_step+' min · up to '+c.booking_window_days+' days ahead',`<div class="grid2">
+    <label>Time slots every<select name="slot_step">${opt([10,15,20,30,60],c.slot_step,v=>v+' minutes')}</select></label>
+    <label>Take bookings up to<select name="booking_window_days">${opt([7,14,28,42,60,90,180],c.booking_window_days,v=>v+' days ahead')}</select></label>
+    <label>Minimum notice<select name="min_notice_mins">${opt([0,30,60,120,240,720,1440],c.min_notice_mins,v=>v===0?'None':v<60?v+' minutes':v===60?'1 hour':v/60+' hours')}</select></label>
+    <label>Clients can cancel online until<select name="cancel_cutoff_hours">${opt([0,2,6,12,24,48],c.cancel_cutoff_hours,v=>v===0?'The start time':v+' hours before')}</select></label></div>`)
+  +(!(BK.feat('colours')&&window.LBTheme&&can('admin'))?'':sec('col','◐','Colours',(((BK.site&&BK.site.theme)||{}).preset&&LBTheme.PRESETS[BK.site.theme.preset]?LBTheme.PRESETS[BK.site.theme.preset].name:'Your colours')+' · tap one to try it',`<div class="swgrid">${(LBTheme.allowed?LBTheme.allowed(BK.site&&BK.site.plan):Object.keys(LBTheme.PRESETS)).map(k=>{const P=LBTheme.PRESETS[k],on=((BK.site&&BK.site.theme)||{}).preset===k;return `<button type="button" class="swb${on?' on':''}" data-theme="${esc(k)}" aria-pressed="${on}"><span class="sws">${P.sw.map(c=>`<i style="background:${esc(c)}"></i>`).join('')}</span>${esc(P.name)}</button>`}).join('')}</div>
+    <p class="small" style="margin:10px 0 0">Your website and diary change straight away. Want a colour that isn't here, or your exact brand colours? Ask JE Design.</p>`))
+  +(!BK.feat('texts')?'':sec('sms','✉','Text messages','Reminder '+c.reminder_hours+' hours before'+('staff_texts' in c?(c.staff_texts?' · staff alerts on':' · staff alerts off'):''),`<div class="grid2">
+    <label>Send reminder text<select name="reminder_hours">${opt([2,4,12,24,48],c.reminder_hours,v=>v+' hours before')}</select></label></div>
+    <p class="small" style="margin:10px 0 0">Clients get a confirmation text when they book, and a reminder at this time before their appointment.</p>
+    ${'review_texts' in c?`<label class="chkline" style="margin-top:12px"><input type="checkbox" name="review_texts"${c.review_texts!==false?' checked':''}> Ask clients to rate their visit (text sent about 2 hours after)</label>`:''}
+    ${'staff_texts' in c?`<h4 class="stf-h">Text alerts to you and your team</h4><p class="small" style="margin:0 0 6px">Every text counts towards your monthly allowance, so only switch on what you need.</p>
+    <label class="chkline"><input type="checkbox" name="owner_texts"${c.owner_texts===true?' checked':''}> Text me about new bookings, cancellations and payments</label>
+    ${S.staffOn?`<label class="chkline"><input type="checkbox" name="staff_texts"${c.staff_texts?' checked':''}> Text each team member about their own new bookings and cancellations <span class="opt">off by default, can use a lot of texts</span></label>`:''}`:''}`))
+  +(window.LBP?LBP.settings(sec):'')
+  +`<div class="savebar"><button class="primary">Save settings</button><p class="msg" id="setMsg" role="status"></p></div>`;
+  $$('#setForm details').forEach(d=>d.addEventListener('toggle',()=>{S.openSec=S.openSec||{};S.openSec[d.dataset.sec]=d.open}));
+  if(window.LBX&&LBX.importBox)LBX.importBox();else setTimeout(()=>{if(window.LBX)LBX.importBox()},800);
+}
+$('#setForm').addEventListener('submit',async e=>{
+  e.preventDefault();const f=e.target,m=$('#setMsg'),hours={};
+  for(let d=0;d<7;d++){const a=toMin(f['from'+d].value),b=toMin(f['to'+d].value);
+    if(f['open'+d].checked){if(b<=a){m.textContent=FULL[d]+': closing time must be after opening.';return}hours[d]=[a,b]}else hours[d]=null}
+  const row=Object.assign({business_name:f.business_name.value.trim()||'My Business',tagline:f.tagline.value.trim(),phone:f.phone.value.trim(),address:f.addr_street?[f.addr_street.value,f.addr_area.value,f.addr_town.value,f.addr_county.value,f.addr_postcode.value.toUpperCase()].map(x=>x.trim()).filter(Boolean).join(', '):f.address.value.trim(),email:f.email.value.trim(),instagram:f.instagram.value.trim(),facebook:f.facebook.value.trim(),instagram_feed:f.instagram_feed.value.trim(),about:f.about.value.trim(),
+    slot_step:+f.slot_step.value,booking_window_days:+f.booking_window_days.value,min_notice_mins:+f.min_notice_mins.value,cancel_cutoff_hours:+f.cancel_cutoff_hours.value,reminder_hours:f.reminder_hours?+f.reminder_hours.value:S.cfg.reminder_hours,hours},f.about_me?{about_me:f.about_me.value.trim()}:{},f.services_intro?{services_intro:f.services_intro.value.trim()}:{},f.seo_title?{seo_title:f.seo_title.value.trim(),seo_description:f.seo_description.value.trim(),seo_area:f.seo_area.value.trim(),seo_keywords:f.seo_keywords.value.trim()}:{},f.quals?{qualifications:f.quals.value.split('\n').map(x=>x.trim()).filter(Boolean).slice(0,30)}:{},f.review_texts?{review_texts:f.review_texts.checked}:{},f.owner_texts?{owner_texts:f.owner_texts.checked}:{},f.staff_texts?{staff_texts:f.staff_texts.checked}:{},f.show_prices?{show_prices:f.show_prices.checked}:{},f.services_style?{services_style:(f.querySelector('[name=services_style]:checked')||{}).value||'categories'}:{},f.addr_street?{addr_street:f.addr_street.value.trim(),addr_area:f.addr_area.value.trim(),addr_town:f.addr_town.value.trim(),addr_county:f.addr_county.value.trim(),addr_postcode:f.addr_postcode.value.trim().toUpperCase()}:{},f.reminder_hours?{}:{});
+  if(window.LBP)Object.assign(row,LBP.settingsRow(f));
+  m.textContent='Saving…';
+  const {data,error}=await sb.from('settings').update(row).eq('id',1).select().single();
+  if(error){m.textContent='Couldn’t save: '+error.message;return}
+  S.cfg=data;renderSettings();$('#setMsg').textContent='Saved ✓';$('#bizName').textContent=(S.cfg.business_name||'Diary')+' – diary';
+});
+
+// About photo: keep its shape, max 1400px
+function shrinkKeep(file,max){return new Promise((res,rej)=>{const img=new Image(),u=window.URL.createObjectURL(file);
+  img.onload=()=>{const sc=Math.min(1,max/Math.max(img.naturalWidth,img.naturalHeight)),w=Math.round(img.naturalWidth*sc),h=Math.round(img.naturalHeight*sc);
+    const c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(img,0,0,w,h);window.URL.revokeObjectURL(u);
+    c.toBlob(b=>b?res(b):rej(new Error('couldn’t read that photo')),'image/jpeg',0.86)};
+  img.onerror=()=>{window.URL.revokeObjectURL(u);rej(new Error('that file isn’t a photo this browser can read – try a JPG or PNG'))};img.src=u})}
+document.addEventListener('change',async e=>{
+  const t=e.target;if(!t.hasAttribute||!t.hasAttribute('data-sphoto')||!t.files||!t.files[0])return;
+  const col=t.getAttribute('data-sphoto')==='home_photo'?'home_photo':'about_photo',sec=col==='home_photo'?'home':'me',m=$(col==='home_photo'?'#hpMsg':'#abMsg');
+  if(m)m.textContent='Uploading photo…';
+  try{const blob=await shrinkKeep(t.files[0],1400),path=(col==='home_photo'?'home/':'about/')+Date.now()+'.jpg';
+    const up=await sb.storage.upload('brand',path,blob,'image/jpeg');if(up.error)throw new Error(up.error.message||up.error.error||'Upload failed');
+    const url=sb.storage.publicUrl('brand',path);const {data,error}=await sb.from('settings').update({[col]:url}).eq('id',1).select().single();if(error)throw new Error(error.message);
+    S.cfg=data;S.openSec=S.openSec||{};S.openSec[sec]=true;renderSettings();const m2=$(col==='home_photo'?'#hpMsg':'#abMsg');if(m2)m2.textContent='Photo updated ✓'}
+  catch(err){if(m)m.textContent='Photo: '+err.message}
+});
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-theme]');if(!b||!b.closest('#setForm'))return;
+  const k=b.dataset.theme,r=await sb.rpc('set_theme',{p_preset:k});if(r.error){alert((r.error.message||'Couldn’t change colours').replace(/^.*?: /,''));return}
+  BK.site=Object.assign({},BK.site,{theme:{preset:k}});if(window.LBTheme){LBTheme.apply({theme:{preset:k},font:BK.site.font});if(LBTheme.save)LBTheme.save(BK.site)}
+  $$('[data-theme]').forEach(x=>{x.classList.toggle('on',x===b);x.setAttribute('aria-pressed',x===b)});});
+document.addEventListener('click',async e=>{const t=e.target.closest('[data-sphotorm]');if(!t)return;
+  const col=t.getAttribute('data-sphotorm')==='home_photo'?'home_photo':'about_photo';
+  const {data,error}=await sb.from('settings').update({[col]:''}).eq('id',1).select().single();if(!error){S.cfg=data;renderSettings()}});
+
+/* ---------- events ---------- */
+document.addEventListener('submit',async e=>{
+  const f=e.target;if(!f.classList.contains('sed'))return;e.preventDefault();
+  const m=$('.msg',f);m.textContent='Saving…';
+  const row={name:f.name.value.trim()||'Untitled',mins:Math.min(600,Math.max(5,Math.round(+f.mins.value||30))),price:Math.max(0,+f.price.value||0),description:f.description.value.trim(),active:f.active.checked,price_from:f.price_from.checked,category:f.category.value};
+  if(f.rebook_weeks){row.rebook_weeks=Math.round(+f.rebook_weeks.value)||null;row.patch_test_days=Math.round(+f.patch_test_days.value)||null;row.is_patch_test=f.is_patch_test.checked}
+  const {error}=await sb.from('services').update(row).eq('id',f.dataset.id);
+  if(error){m.textContent='Couldn’t save';return}const sv=S.services.find(x=>x.id===f.dataset.id);Object.assign(sv,row);S.openSec=S.openSec||{};S.openSec['svc-'+(svcCats().some(c=>c[0]===row.category)?(row.category||'other'):'other')]=true;renderSvcs();const nf=document.querySelector('.sed[data-id="'+f.dataset.id+'"] .msg');if(nf)nf.textContent='Saved ✓';
+});
+document.addEventListener('click',async e=>{
+  const t=e.target.closest('button');if(!t)return;
+  if(t.dataset.pay){openPay(t.dataset.pay);return}
+  if(t.dataset.copy){copyText(t.dataset.copy,t);return}
+  if(t.dataset.paycancel){arm(t,'Tap again',async()=>{try{await call('payment-request',{action:'cancel',id:t.dataset.paycancel});note('Payment request cancelled – the link no longer works.')}catch(err){note(err.message)}if(!$('#vClients').hidden)searchClients(true);else loadDay()});return}
+  if(t.id==='payClose'){$('#payForm').hidden=true;return}
+  if(t.dataset.st){setStatus(t.dataset.id,t.dataset.st);return}
+  if(t.dataset.cancel){arm(t,'Tap again – client gets a text',()=>cancelBooking(t.dataset.cancel));return}
+  if(t.dataset.del){const id=t.dataset.del;arm(t,'Tap again to delete',async()=>{const {error}=await sb.from('services').delete().eq('id',id);if(error)note('Couldn’t delete: '+error.message);reloadSvcs()});return}
+  if(t.dataset.catphotorm){const id=t.dataset.catphotorm,list=BK.cats(S.cfg).map(c=>c.id===id?Object.assign({},c,{photo:''}):c);if(await saveCats(list)){S.openSt=S.openSt||{};S.openSt['hb-'+id]=true;renderSvcs()}return}
+  if(t.dataset.cathome){const id=t.dataset.cathome,box=t.closest('.ct-pg'),g=k=>box.querySelector('[data-chf="'+k+'"]'),msg=box.querySelector('.ct-hmsg');
+    const groups=$$('.cg',box).map(el=>({title:el.querySelector('[data-cgt]').value.trim(),items:el.querySelector('[data-cgi]').value.split('\n').map(x=>x.trim()).filter(Boolean).slice(0,40).map(x=>{const p=x.split(/\s+[–—-]\s+/);return {n:p[0].trim().slice(0,80),d:p.slice(1).join(' – ').trim().slice(0,200)}})})).filter(x=>x.title||x.items.length).slice(0,12);
+    const list=BK.cats(S.cfg).map(c=>{if(c.id!==id)return c;const o=Object.assign({},c,{blurb:g('blurb').value.trim(),intro:g('intro').value.trim(),from:g('from').value?Math.max(0,+g('from').value):'',groups});delete o.items;delete o.extras;return o});msg.textContent='Saving…';
+    if(await saveCats(list,msg)){S.openSt=S.openSt||{};S.openSt['hb-'+id]=true;renderSvcs();const m2=document.querySelector('[data-cathome="'+id+'"]');if(m2)m2.closest('.ct-pg').querySelector('.ct-hmsg').textContent='Saved ✓ – your page is updated'}return}
+  if(t.dataset.catsave){const id=t.dataset.catsave,inp=document.querySelector('input[data-catname="'+id+'"]'),msg=t.closest('.cat-tools').querySelector('.ct-msg');
+    const name=(inp.value||'').trim();if(!name){msg.textContent='Give it a name first';return}
+    const list=BK.cats(S.cfg).map(c=>c.id===id?Object.assign({},c,{name:name}):c);msg.textContent='Saving…';
+    if(await saveCats(list,msg)){renderSvcs();const m2=document.querySelector('[data-catsave="'+id+'"]');if(m2)m2.closest('.cat-tools').querySelector('.ct-msg').textContent='Saved ✓'}return}
+  if(t.dataset.catmove){const id=t.dataset.cat,d=+t.dataset.catmove,list=BK.cats(S.cfg).slice(),i=list.findIndex(c=>c.id===id),j=i+d;
+    if(i<0||j<0||j>=list.length)return;const tmp=list[i];list[i]=list[j];list[j]=tmp;
+    if(await saveCats(list))renderSvcs();return}
+  if(t.dataset.catdel){const id=t.dataset.catdel,n=+t.dataset.n;
+    arm(t,n?'Tap again – '+n+' service'+(n===1?'':'s')+' move to Other':'Tap again to delete',async()=>{
+      const list=BK.cats(S.cfg).filter(c=>c.id!==id);
+      if(n){const {error}=await sb.from('services').update({category:''}).eq('category',id);if(error){note('Couldn’t move services: '+error.message);return}}
+      if(await saveCats(list)){if(n)S.openSec['svc-other']=true;await reloadSvcs()}});return}
+  if(t.id==='catAdd'){const id='s'+Date.now().toString(36),list=BK.cats(S.cfg).concat([{id:id,name:'New section'}]);
+    t.disabled=true;
+    if(await saveCats(list)){S.openSec=S.openSec||{};S.openSec['svc-'+id]=true;renderSvcs();const inp=document.querySelector('input[data-catname="'+id+'"]');if(inp){inp.focus();inp.select()}}else t.disabled=false;
+    return}
+  if(t.dataset.addcat!=null&&t.classList.contains('svadd')){const cat=t.dataset.addcat,sort=S.services.reduce((m,x)=>Math.max(m,+x.sort||0),0)+1;
+    t.disabled=true;
+    const {data,error}=await sb.from('services').insert({name:'New service',mins:30,price:0,sort,active:false,category:cat}).select().single();
+    if(error){note('Couldn’t add: '+(error.message||error.code));t.disabled=false;return}
+    S.openSec=S.openSec||{};S.openSvc=S.openSvc||{};S.openSec['svc-'+(cat||'other')]=true;if(data&&data.id)S.openSvc[data.id]=true;
+    await reloadSvcs();
+    const f=data&&data.id?document.querySelector('.sed[data-id="'+data.id+'"] input[name=name]'):null;if(f){f.focus();f.select()}return}
+  const step=d=>{diaryDate=addDays(diaryDate,d);$('#addForm').hidden=true;$('#payForm').hidden=true;loadDay()};
+  if(t.id==='dPrev')step(-1);else if(t.id==='dNext')step(1);
+  else if(t.id==='dToday'){diaryDate=localNow(S.cfg.timezone).date;loadDay()}
+  else if(t.id==='dAddBtn')openAdd();else if(t.dataset.addat!=null&&t.dataset.addat!=='')openAdd(+t.dataset.addat);else if(t.id==='dPrint')window.print();else if(t.id==='addCancel')$('#addForm').hidden=true;
+});
+$('#dDate').addEventListener('change',e=>{if(e.target.value){diaryDate=e.target.value;loadDay()}});
+
+/* ---------- booking details drop-down (diary + clients) ---------- */
+function detailRow(b,ps,st,cols,rid){
+  const isCx=b.status==='cancelled';
+  const kv=(k,v)=>`<div><dt>${k}</dt><dd>${v}</dd></div>`;
+  const tel=String(b.phone||'').replace(/[^\d+]/g,'');
+  const paid=ps.filter(p=>p.status==='paid').reduce((t,p)=>t+(+p.amount||0),0);
+  const owed=ps.filter(p=>p.status==='pending').reduce((t,p)=>t+(+p.amount||0),0);
+  const payRows=ps.length?ps.map(p=>kv(esc(p.note||'Payment'),`${esc(money(p.amount))}${+p.tip?` + ${esc(money(p.tip))} tip`:''}${+p.reward?` <span class="bd-mu">(${esc(money(p.reward))} stamp-card reward)</span>`:''} <span class="bd-pill ${p.status==='paid'?'ok':p.status==='pending'?'due':'off'}">${p.status==='paid'?'Paid':p.status==='pending'?'Unpaid':'Cancelled'}</span>${p.status==='paid'&&p.paid_at?`<div class="bd-sm">${esc(stamp(p.paid_at))}</div>`:''}${p.status==='pending'&&p.url?`<div class="bd-pa"><button type="button" class="bd-btn sm" data-copy="${esc(p.code?location.origin+'/pay.html?c='+p.code:p.url)}">Copy pay link</button><button type="button" class="bd-btn sm warn" data-paycancel="${esc(p.id)}">Cancel request</button></div>`:''}`)).join(''):kv('Payments','<span class="bd-mu">None taken</span>');
+  const texts=[`<span class="${b.confirmation_sent_at?'t-ok':'t-no'}">${b.confirmation_sent_at?'✓':'–'} Confirmation${b.confirmation_sent_at?' · '+esc(stamp(b.confirmation_sent_at)):''}</span>`,`<span class="${b.reminder_sent_at?'t-ok':'t-no'}">${b.reminder_sent_at?'✓':'–'} Reminder${b.reminder_sent_at?' · '+esc(stamp(b.reminder_sent_at)):''}</span>`].join('');
+  return `<tr class="cx-more" id="${esc(rid)}" hidden><td colspan="${cols}"><div class="bd${isCx?' bd-cx':''}">
+    ${window.LBX?LBX.detail(b):''}
+    <div class="bd-cols">
+      <section class="bd-g"><h4>Client</h4><dl>
+        ${kv('Name',esc(b.name))}
+        ${kv('Mobile',`<a href="tel:${esc(tel)}">${esc(b.phone)}</a>`)}
+        ${kv('Email',b.email?`<a href="mailto:${esc(b.email)}">${esc(b.email)}</a>`:'<span class="bd-mu">Not given</span>')}
+      </dl><div class="bd-acts"><a class="bd-btn" href="tel:${esc(tel)}">Call</a><a class="bd-btn" href="sms:${esc(tel)}">Text</a>${b.email?`<a class="bd-btn" href="mailto:${esc(b.email)}">Email</a>`:''}</div></section>
+      <section class="bd-g"><h4>Appointment</h4><dl>
+        ${kv('Service',esc(b.service_name))}
+        ${b.confirmed_at?kv('Confirmed','<span class="cfm">✓ Replied Y by text</span> '+esc(stamp(b.confirmed_at))):''}${b.confirmed_via==='text-cancel'?kv('Cancelled','Replied N by text'):''}
+        ${b.staff_id&&person(b.staff_id)?kv('With',chip(b.staff_id)):''}
+        ${S.staffOn&&can('admin')&&b.status==='booked'&&workers().length>1?kv('Move to',`<span class="mv"><select data-mvsel="${esc(b.id)}">${workers().filter(p=>p.id!==b.staff_id).map(p=>`<option value="${esc(p.id)}">${esc(p.name)}</option>`).join('')}</select><button type="button" class="bd-btn sm" data-mv="${esc(b.id)}">Move</button></span><span class="bd-sm mvmsg"></span>`):''}
+        ${kv('When',`${esc(shortDate(b.date))}<div class="bd-sm">${hm(b.start_min)}–${hm(b.end_min)} · ${esc(dur(b.end_min-b.start_min))}</div>`)}
+        ${kv('Booked',`${esc(stamp(b.created_at))}<div class="bd-sm">${b.source==='admin'?'Added by you':'Online'}</div>`)}
+        ${isCx?kv('Cancelled',`<span class="bd-red">${esc(stamp(b.cancelled_at))||'Yes'}</span>`):kv('Status',esc(st))}
+      </dl></section>
+      <section class="bd-g"><h4>Payment</h4><dl>
+        ${kv('Price',`<b>${esc(price(b.price,svcFrom(b.service_id)))}</b>`)}
+        ${payRows}
+        ${paid&&ps.length>1?kv('Total paid',`<b class="bd-ok">${esc(money(paid))}</b>`):''}
+        ${owed?kv('Owed',`<b class="bd-due">${esc(money(owed))}</b>`):''}
+      </dl>${S.staffOn&&b.review_token&&(b.status==='done'||b.status==='booked')?(()=>{const rv=S.revBk&&S.revBk[b.id];const past=b.status==='done'||new Date(b.date+'T00:00:00')<=new Date();
+        return `<h4 class="bd-h2">Rating</h4>${rv?`<p class="bd-rv"><span class="rv-st">${'★★★★★'.slice(0,rv.rating)}<span class="rv-off">${'★★★★★'.slice(0,5-rv.rating)}</span></span>${rv.comment?`<br><i>“${esc(rv.comment)}”</i>`:''}</p>`:past?`<div class="bd-pa"><button type="button" class="bd-btn sm" data-copyrev="${esc(b.review_token)}">Copy rating link</button>${b.review_sent_at?'<span class="bd-sm">Link texted '+esc(stamp(b.review_sent_at))+'</span>':''}</div>`:'<p class="bd-sm">The client can rate this after the appointment.</p>'}`})():''}</section>
+    </div>
+    ${b.notes?`<div class="bd-note"><span>Client’s note</span>“${esc(b.notes)}”</div>`:''}
+    ${BK.feat('texts')?`<div class="bd-foot"><span class="bd-fl">Texts</span>${texts}</div>`:''}
+  </div></td></tr>`;
+}
+const tgBtn=rid=>`<button type="button" class="cx-tg" aria-expanded="false" aria-controls="${esc(rid)}" title="Show details"><span class="ar" aria-hidden="true">▸</span><span class="sr">Show details</span></button>`;
+document.addEventListener('click',e=>{const ds=e.target.closest('[data-dstaff]');if(ds){S.dStaff=ds.dataset.dstaff;renderDiary();return}const f=e.target.closest('[data-df]');if(f){dFilter=f.dataset.df;renderDiary();return}const t=e.target.closest('.cx-tg');if(!t)return;const row=document.getElementById(t.getAttribute('aria-controls'));const open=t.getAttribute('aria-expanded')!=='true';t.setAttribute('aria-expanded',open?'true':'false');if(row)row.hidden=!open});
+
+/* ---------- clients ---------- */
+const clean=v=>v.replace(/[%*,()"\\]/g,'').trim();
+const shortDate=ds=>new Date(ds+'T00:00:00Z').toLocaleDateString('en-GB',{timeZone:'UTC',weekday:'short',day:'numeric',month:'short',year:'numeric'});
+const stamp=ts=>ts?new Date(ts).toLocaleString('en-GB',{timeZone:S.cfg.timezone||'Europe/London',day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'}):'';
+const cKey=b=>{const d=String(b.phone||'').replace(/\D/g,'').replace(/^44/,'0');return d||String(b.name||'').toLowerCase().trim()};
+let cSeq=0,cTimer=null,cFilter='all';
+async function searchClients(force){
+  const f=$('#cForm'),first=clean(f.first.value),last=clean(f.last.value),all=!first&&!last;
+  if(all&&!force){$('#cList').innerHTML='<p class="empty">Type a first name, a surname or both, then tap Search. Or tap <b>All clients</b>, <b>Upcoming</b> or <b>Cancelled</b> to see everyone.</p>';return}
+  const seq=++cSeq;$('#cList').innerHTML='<p class="empty">Searching…</p>';
+  let q=sb.from('bookings').select('*');
+  if(!all){if(first)q=q.ilike('name',first+'%');if(last)q=q.ilike('name','% '+last+'%')}
+  const r=await q.order('date.desc').order('start_min.desc').limit(2000);
+  if(seq!==cSeq)return;
+  if(r.error){$('#cList').innerHTML=`<p class="empty">Couldn’t search: ${esc(r.error.message||r.error.code)}</p>`;return}
+  const rows=r.data||[];let pays=[];
+  for(let i=0;i<rows.length;i+=80){
+    const p=await sb.from('payments').select('*').in('booking_id',rows.slice(i,i+80).map(b=>b.id)).order('created_at');
+    if(!p.error&&p.data)pays=pays.concat(p.data);
+  }
+  await loadRatings(rows.map(b=>b.id));
+  const lk=await sb.from('client_links').select('*');S.clientLinks=lk.error?[]:(lk.data||[]);
+  if(window.LBX)await LBX.loadClients(rows,all?null:{first,last});
+  if(seq!==cSeq)return;
+  S.lastClients=[rows,pays,all];renderClients(rows,pays,all);
+}
+// Diary → tap a client's name → their client card on the Clients tab
+async function openClient(b){
+  const parts=String(b.name||'').trim().split(/\s+/),f=$('#cForm');f.first.value=parts[0]||'';f.last.value=parts.length>1?parts[parts.length-1]:'';
+  cFilter='all';$$('[data-cf]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.cf==='all'));
+  if(location.hash!=='#clients'){location.hash='#clients';await new Promise(r=>setTimeout(r,60))}
+  await searchClients(true);
+  const ph=String(b.phone||'').replace(/\D/g,'').slice(-9);
+  const card=$$('#cList article.client').find(a=>$$('a[href^="tel:"]',a).some(x=>x.getAttribute('href').replace(/\D/g,'').slice(-9)===ph))||$('#cList article.client');
+  if(card){card.classList.add('cl-hi');card.scrollIntoView({block:'start',behavior:'smooth'});const d=card.querySelector('details');if(d)d.open=true;setTimeout(()=>card.classList.remove('cl-hi'),2400)}
+}
+document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-cprof]');if(!t)return;const b=(S.day||[]).find(x=>x.id===t.dataset.cprof);if(b)openClient(b)});
+function renderClients(rows,pays,all){
+  if(!rows.length&&!(S.profOnly||[]).length){$('#cList').innerHTML=`<p class="empty">${all?'No bookings yet.':'No bookings found under that name.'}</p>`;return}
+  const today=localNow(S.cfg.timezone).date, map={}, order=[];
+  const want=b=>cFilter==='upcoming'?(b.status==='booked'&&b.date>=today):cFilter==='cancelled'?b.status==='cancelled':true;
+  // Group bookings into clients: same phone or same email (with the same first name), plus any manual merges
+  const par={},find=k=>{while(par[k]!==k){par[k]=par[par[k]];k=par[k]}return k},join=(a,b)=>{if(!(a in par))par[a]=a;if(!(b in par))par[b]=b;const x=find(a),y=find(b);if(x!==y)par[y]=x};
+  const idKeys=b=>{const first=String(b.name||'').trim().split(/\s+/)[0].toLowerCase(),ph=String(b.phone||'').replace(/\D/g,'').replace(/^44/,'0'),em=String(b.email||'').trim().toLowerCase(),ks=[];
+    if(ph)ks.push('p:'+ph+'|'+first);if(em)ks.push('e:'+em+'|'+first);if(!ks.length)ks.push('n:'+String(b.name||'').trim().toLowerCase());return ks};
+  const bk={};rows.forEach(b=>{const ks=idKeys(b);bk[b.id]=ks;ks.forEach(k=>{if(!(k in par))par[k]=k});for(let i=1;i<ks.length;i++)join(ks[0],ks[i])});
+  (S.clientLinks||[]).forEach(l=>{if(l.a in par&&l.b in par)join(l.a,l.b)});
+  // Clients with a profile but no bookings (imported from another app)
+  if(cFilter==='all')(S.profOnly||[]).forEach(p=>{if(p.key in par)return;par[p.key]=p.key;map[p.key]={name:p.name||'(no name)',phones:p.phone?[p.phone]:[],emails:p.email?[p.email]:[],list:[],keys:[p.key],show:[]};order.push(p.key)});
+  rows.forEach(b=>{const k=find(bk[b.id][0]);if(!map[k]){map[k]={name:b.name,phones:[],emails:[],list:[],keys:[]};order.push(k)}
+    const c=map[k];c.list.push(b);bk[b.id].forEach(x=>{if(c.keys.indexOf(x)<0)c.keys.push(x)});
+    if(String(b.name||'').trim().split(/\s+/).length>String(c.name||'').trim().split(/\s+/).length)c.name=b.name; // full name if we have it
+    if(b.phone&&!c.phones.some(x=>x.replace(/\D/g,'')===String(b.phone).replace(/\D/g,'')))c.phones.push(b.phone);if(b.email&&c.emails.indexOf(b.email)<0)c.emails.push(b.email)});
+  let keys=order.filter(k=>map[k].list.some(want)||(cFilter==='all'&&!map[k].list.length));
+  if(cFilter==='upcoming'){keys.forEach(k=>map[k].show=map[k].list.filter(want).sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:a.start_min-b.start_min));keys.sort((a,b)=>{const x=map[a].show[0],y=map[b].show[0];return x.date<y.date?-1:x.date>y.date?1:x.start_min-y.start_min})}
+  else{keys.forEach(k=>map[k].show=map[k].list.filter(want));keys.sort((a,b)=>map[a].name.localeCompare(map[b].name,'en-GB',{sensitivity:'base'}))}
+  const fname={all:'',upcoming:'upcoming ',cancelled:'cancelled '}[cFilter];
+  if(!keys.length){$('#cList').innerHTML=`<p class="empty">No ${fname}bookings${all?'':' under that name'}.</p>`;return}
+  const paysOf=id=>pays.filter(p=>p.booking_id===id);
+  const label={done:'Done',no_show:'No-show',cancelled:'Cancelled'};
+  const html=keys.map(k=>{
+    const c=map[k];
+    const visits=c.list.filter(b=>b.status==='done'||(b.status==='booked'&&b.date<today));
+    const upcoming=c.list.filter(b=>b.status==='booked'&&b.date>=today).length;
+    const cx=c.list.filter(b=>b.status==='cancelled').length, ns=c.list.filter(b=>b.status==='no_show').length;
+    const spent=visits.reduce((t,b)=>t+(+b.price||0),0);
+    const paidOnline=c.list.reduce((t,b)=>t+paysOf(b.id).filter(p=>p.status==='paid').reduce((u,p)=>u+(+p.amount||0),0),0);
+    const body=c.show.map(b=>{
+      const ps=paysOf(b.id), paid=ps.filter(p=>p.status==='paid').reduce((t,p)=>t+(+p.amount||0),0), due=ps.filter(p=>p.status==='pending').reduce((t,p)=>t+(+p.amount||0),0);
+      const st=b.status==='booked'?(b.date>=today?'Upcoming':'Booked'):(label[b.status]||b.status);
+      const isCx=b.status==='cancelled', rid='cx-'+b.id;
+      const paidCell=(paid?`<span class="pd">${esc(money(paid))} ✓</span>`:'')+(due?`<span class="du">${esc(money(due))} unpaid</span>`:'')||'<span class="mu">–</span>';
+      let tr=`<tr class="cr ${esc(b.status)}">
+        <td data-l="Date" class="cd">${tgBtn(rid)}<button type="button" class="linkbtn dt" data-cgo="${esc(b.date)}" title="Open this day in the diary">${esc(shortDate(b.date))}</button><div class="sub">${hm(b.start_min)}–${hm(b.end_min)}</div></td>
+        <td data-l="Service">${esc(b.service_name)}${b.notes&&!isCx?`<div class="nt">“${esc(b.notes)}”</div>`:''}</td>
+        <td data-l="Price" class="num">${esc(price(b.price,svcFrom(b.service_id)))}</td>
+        <td data-l="Paid" class="num">${paidCell}</td>
+        <td data-l="Status"><span class="st st-${esc(b.status)}">${esc(st)}</span></td></tr>`;
+      tr+=detailRow(b,ps,st,5,rid);
+      return tr}).join('');
+    const linked=(S.clientLinks||[]).filter(l=>c.keys.indexOf(l.a)>=0&&c.keys.indexOf(l.b)>=0);
+    const mergeBtns=!can('admin')?'':S.mergeFrom?(S.mergeFrom===c.keys[0]?`<button type="button" class="ab ab-cx" data-mcancel>Cancel merge</button>`:`<button type="button" class="ab ab-ns" data-minto="${esc(c.keys[0])}">Merge into this client</button>`)
+      :`<button type="button" class="ab ab-ns" data-mfrom="${esc(c.keys[0])}" title="Same person booked with a different number or email">Merge…</button>${linked.length?`<button type="button" class="ab ab-cx" data-munlink="${esc(linked.map(l=>l.id).join(','))}">Undo merge</button>`:''}`;
+    return `<article class="client${S.mergeFrom===c.keys[0]?' merging':''}">
+      ${mergeBtns?`<div class="cl-mg">${mergeBtns}</div>`:''}
+      <div class="cl-h"><div><h3>${esc(c.name)}</h3><div class="cl-ct">${c.phones.map(p=>`<a href="tel:${esc(p)}">${esc(p)}</a>`).join(' · ')}${c.emails.length?' · '+c.emails.map(e=>`<a href="mailto:${esc(e)}">${esc(e)}</a>`).join(' · '):''}</div></div>
+        <div class="cl-st"><span><b>${visits.length}</b> visit${visits.length===1?'':'s'}</span><span><b>${esc(money(spent))}</b> spent</span>${paidOnline?`<span><b>${esc(money(paidOnline))}</b> paid online</span>`:''}${upcoming?`<span><b>${upcoming}</b> upcoming</span>`:''}<span><b>${cx}</b> cancelled</span>${ns?`<span><b>${ns}</b> no-show${ns===1?'':'s'}</span>`:''}</div></div>
+      ${window.LBX?LBX.clientPanel(c):''}
+      ${c.list.length?(()=>{const nx=c.list.filter(b=>b.status==='booked'&&b.date>=today).sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:a.start_min-b.start_min)[0];
+        return `<details class="cbk"${keys.length===1||S.openBk===k?' open':''} data-ck="${esc(k)}"><summary><b>Bookings</b> <span class="small">${c.show.length} shown${nx?` · next: ${esc(shortDate(nx.date))} ${hm(nx.start_min)}, ${esc(nx.service_name)}`:''}</span></summary><table class="ctable"><thead><tr><th>Date</th><th>Service</th><th class="num">Price</th><th class="num">Paid</th><th>Status</th></tr></thead><tbody>${body}</tbody></table></details>`})():'<p class="small">No bookings yet.</p>'}
+    </article>`}).join('');
+  const shown=keys.reduce((t,k)=>t+map[k].show.length,0);
+  $('#cList').innerHTML=`<p class="small">${keys.length} client${keys.length===1?'':'s'} · ${shown} ${fname}booking${shown===1?'':'s'}</p>`+html;
+}
+$('#cForm').addEventListener('submit',e=>{e.preventDefault();searchClients(true)});
+$('#cForm').addEventListener('input',()=>{clearTimeout(cTimer);cTimer=setTimeout(()=>{const f=$('#cForm');if(clean(f.first.value)||clean(f.last.value))searchClients(false)},450)});
+$$('.cfil button').forEach(btn=>btn.addEventListener('click',()=>{cFilter=btn.dataset.cf;$$('.cfil button').forEach(x=>x.setAttribute('aria-pressed',x===btn?'true':'false'));searchClients(true)}));
+document.addEventListener('toggle',e=>{const d=e.target;if(d.classList&&d.classList.contains('stsec')){S.openSt=S.openSt||{};S.openSt[d.dataset.st]=d.open}},true);
+$('#cList').addEventListener('toggle',e=>{const d=e.target;if(d.classList&&d.classList.contains('cbk')){if(d.open)S.openBk=d.dataset.ck;else if(S.openBk===d.dataset.ck)S.openBk=null}},true);
+$('#cList').addEventListener('click',async e=>{
+  const t=e.target.closest('button');if(!t)return;
+  if(t.dataset.cgo){diaryDate=t.dataset.cgo;location.hash='#diary';return}
+  const again=()=>{if(S.lastClients)renderClients.apply(null,S.lastClients)};
+  if(t.dataset.mfrom){S.mergeFrom=t.dataset.mfrom;again();const n=$('#cList');n.insertAdjacentHTML('afterbegin','<p class="note mgnote">Now tap <b>Merge into this client</b> on the other record for the same person.</p>');return}
+  if(t.hasAttribute('data-mcancel')){S.mergeFrom=null;again();return}
+  if(t.dataset.minto){const a=S.mergeFrom,b=t.dataset.minto;S.mergeFrom=null;
+    const r=await sb.from('client_links').insert({a,b});if(r.error){alert('Couldn’t merge: '+(r.error.message||r.error.code));again();return}
+    searchClients(true);return}
+  if(t.dataset.munlink){if(!confirm('Split these back into separate clients?'))return;
+    const ids=t.dataset.munlink.split(',');const r=await sb.from('client_links').delete().in('id',ids);if(r.error){alert('Couldn’t undo: '+(r.error.message||r.error.code));return}
+    searchClients(true);return}
+});
+
+/* ---------- Staff tab (owner only) ---------- */
+const starTxt=n=>'★★★★★'.slice(0,n)+'☆☆☆☆☆'.slice(0,5-n);
+async function loadStaffTab(){
+  if(!S.staffOn){$('#stfList').innerHTML='<p class="empty">One-off setup needed: run <b>10_staff.sql</b> in Supabase, then reload this page.</p>';return}
+  if(!S.staffAll)$('#stfList').innerHTML='<p class="empty">Loading team…</p>';
+  const [a,r]=await Promise.all([sb.from('staff').select('*').order('sort').order('created_at'),sb.from('reviews').select('*').order('created_at.desc').limit(500)]);
+  if(a.error){$('#stfList').innerHTML=`<p class="empty">Couldn’t load the team: ${esc(a.error.message||a.error.code)}</p>`;return}
+  S.staffAll=a.data||[];S.reviews=r.error?[]:(r.data||[]);
+  const [to,rq]=await Promise.all([sb.from('staff_time_off').select('*').order('from_date'),sb.from('staff_requests').select('*').eq('status','pending').order('created_at')]);
+  S.timeOff=to.error?null:(to.data||[]);S.requests=rq.error?[]:(rq.data||[]);
+  try{const mo=localNow(S.cfg.timezone).date.slice(0,7)+'-01';const sb2=await sb.from('bookings').select('staff_id,price,status,date').gte('date',mo).limit(5000);S.stfSales={};(sb2.data||[]).forEach(b=>{if(b.status==='cancelled')return;const k=b.staff_id||'-';S.stfSales[k]=S.stfSales[k]||{n:0,v:0};S.stfSales[k].n++;S.stfSales[k].v+=+b.price||0})}catch(x){S.stfSales=null}
+  renderStaff();
+}
+/* ---------- Working hours, breaks and time off (owners + managers) ---------- */
+const DAY_ORDER=[1,2,3,4,5,6,0];
+function hoursBlock(p){
+  if(!('work_hours' in p))return '<p class="small">Run <b>15_pages_hours_clients.sql</b> in Supabase to switch on working hours.</p>';
+  const own=p.work_hours&&typeof p.work_hours==='object',shop=S.cfg.hours||{};
+  const row=d=>{const w=own?p.work_hours[d]:shop[d],on=Array.isArray(w),dv=on?w:(Array.isArray(shop[d])?shop[d]:[540,1020]);
+    return `<div class="hrow"><label class="chk"><input type="checkbox" name="won${d}"${on?' checked':''}> ${FULL[d]}</label><input type="time" name="wfrom${d}" value="${hm(dv[0])}" step="900" aria-label="${FULL[d]} start"><span>to</span><input type="time" name="wto${d}" value="${hm(dv[1])}" step="900" aria-label="${FULL[d]} finish"></div>`};
+  const brk=(b,i)=>`<div class="hrow brow"><select name="bday${i}" aria-label="Break day"><option value="">Every day</option>${DAY_ORDER.map(d=>`<option value="${d}"${b.day!==null&&b.day!==undefined&&+b.day===d?' selected':''}>${FULL[d]}</option>`).join('')}</select><input type="time" name="bfrom${i}" value="${hm(+b.start)}" step="300" aria-label="Break start"><span>to</span><input type="time" name="bto${i}" value="${hm(+b.end)}" step="300" aria-label="Break end"><button type="button" class="ab ab-cx" data-brm="${i}" aria-label="Remove break">✕</button></div>`;
+  const breaks=Array.isArray(p.breaks)?p.breaks:[];
+  const today=localNow(S.cfg.timezone).date,offs=(S.timeOff||[]).filter(t=>t.staff_id===p.id&&t.to_date>=today);
+  return `<form class="hrsf" data-id="${esc(p.id)}">
+    <label class="chkline"><input type="checkbox" name="own"${own?' checked':''}> ${esc(p.name)} works different hours from the shop</label>
+    <div class="hours whours"${own?'':' hidden'}>${DAY_ORDER.map(row).join('')}</div>
+    <label class="chkline"><input type="checkbox" name="outside"${p.outside_hours?' checked':''}> Can be booked outside the shop’s opening hours <span class="opt">e.g. late evenings or Sundays</span></label>
+    <h5 class="stf-h5">Breaks <span class="opt">times nobody can book ${esc(p.name)}</span></h5>
+    <div class="breaks" data-n="${breaks.length}">${breaks.map(brk).join('')}</div>
+    <button type="button" class="ab ab-ns" data-badd><span class="ai" aria-hidden="true">+</span>Add a break</button>
+    <div class="savebar"><button class="primary">Save hours</button><span class="msg"></span></div>
+  </form>
+  ${S.timeOff?`<h5 class="stf-h5">Time off <span class="opt">holidays and days off – ${esc(p.name)} can’t be booked on these days</span></h5>
+  <ul class="toff">${offs.length?offs.map(t=>`<li><span>${esc(shortDate(t.from_date))}${t.to_date!==t.from_date?' – '+esc(shortDate(t.to_date)):''}${t.reason?' · '+esc(t.reason):''}</span><button type="button" class="ab ab-cx" data-torm="${esc(t.id)}">Remove</button></li>`).join(''):'<li class="small">None booked.</li>'}</ul>
+  <form class="toadd" data-id="${esc(p.id)}"><label>From<input type="date" name="a" required min="${today}"></label><label>To<input type="date" name="b" required min="${today}"></label><label>Reason <span class="opt">optional</span><input name="r" maxlength="80" placeholder="e.g. Holiday"></label><button class="ab ab-ns">Add time off</button><span class="msg"></span></form>`:''}`;
+}
+function requestsBlock(){
+  const rq=S.requests||[];if(!rq.length)return '';
+  const nm=id=>{const p=(S.staffAll||[]).find(x=>x.id===id);return p?p.name:'Someone'};
+  return `<section class="reqs"><h3 class="stf-h first">Requests waiting</h3>${rq.map(r=>`<div class="req"><div><b>${esc(nm(r.staff_id))}</b> · ${r.kind==='time_off'?'Time off '+esc(shortDate(r.from_date))+(r.to_date&&r.to_date!==r.from_date?' – '+esc(shortDate(r.to_date)):''):'Change of hours'}${r.details?`<div class="small">“${esc(r.details)}”</div>`:''}</div><div class="req-b"><button type="button" class="ab ab-pay" data-rqok="${esc(r.id)}">${r.kind==='time_off'?'Approve':'Done'}</button><button type="button" class="ab ab-cx" data-rqno="${esc(r.id)}">Decline</button></div></div>`).join('')}</section>`;
+}
+function readHours(f){
+  const own=f.own.checked,wh={};
+  if(own)for(const d of DAY_ORDER){if(f['won'+d].checked){const a=toMin(f['wfrom'+d].value),b=toMin(f['wto'+d].value);if(!(b>a))throw new Error(FULL[d]+': finish time must be after start.');wh[d]=[a,b]}else wh[d]=null}
+  const br=[];$$('.brow',f).forEach((r,i)=>{const sel=$('select',r),ins=$$('input',r),a=toMin(ins[0].value),b=toMin(ins[1].value);if(!(b>a))throw new Error('A break finishes before it starts.');br.push({day:sel.value===''?null:+sel.value,start:a,end:b})});
+  return {own:own?wh:null,breaks:br,outside:f.outside.checked};
+}
+document.addEventListener('change',e=>{const t=e.target;if(t.name==='own'&&t.closest('.hrsf')){$('.whours',t.closest('.hrsf')).hidden=!t.checked}});
+document.addEventListener('click',async e=>{
+  const t=e.target.closest('button');if(!t)return;
+  if(t.hasAttribute('data-badd')){const f=t.closest('.hrsf'),box=$('.breaks',f),i=Date.now()%100000;
+    box.insertAdjacentHTML('beforeend',`<div class="hrow brow"><select aria-label="Break day"><option value="">Every day</option>${DAY_ORDER.map(d=>`<option value="${d}">${FULL[d]}</option>`).join('')}</select><input type="time" value="13:00" step="300" aria-label="Break start"><span>to</span><input type="time" value="13:30" step="300" aria-label="Break end"><button type="button" class="ab ab-cx" data-brm="${i}" aria-label="Remove break">✕</button></div>`);return}
+  if(t.hasAttribute('data-brm')){t.closest('.brow').remove();return}
+  if(t.dataset.torm){if(!confirm('Remove this time off?'))return;const r=await sb.from('staff_time_off').delete().eq('id',t.dataset.torm);if(r.error){alert(r.error.message);return}await loadStaffTab();return}
+  if(t.dataset.rqok||t.dataset.rqno){const id=t.dataset.rqok||t.dataset.rqno,ok=!!t.dataset.rqok,r=(S.requests||[]).find(x=>x.id===id);if(!r)return;
+    if(ok&&r.kind==='time_off'&&r.from_date){const a=await sb.from('staff_time_off').insert({staff_id:r.staff_id,from_date:r.from_date,to_date:r.to_date||r.from_date,reason:r.details||''});if(a.error){alert('Couldn’t add the time off: '+a.error.message);return}}
+    await sb.from('staff_requests').update({status:ok?'approved':'declined',decided_at:new Date().toISOString()}).eq('id',id);
+    if(ok&&r.kind==='hours'){S.openSec['stf-'+r.staff_id]=true}
+    await loadStaffTab();return}
+});
+document.addEventListener('submit',async e=>{
+  const f=e.target;
+  if(f.classList.contains('hrsf')){e.preventDefault();const m=$('.savebar .msg',f);let h;try{h=readHours(f)}catch(err){m.textContent=err.message;return}
+    m.textContent='Saving…';const r=await sb.rpc('set_staff_hours',{p_staff:f.dataset.id,p_hours:h.own,p_breaks:h.breaks,p_outside:h.outside});
+    if(r.error){m.textContent='Couldn’t save: '+(r.error.message||r.error.code);return}
+    const p=S.staffAll.find(x=>x.id===f.dataset.id);if(p){p.work_hours=h.own;p.breaks=h.breaks;p.outside_hours=h.outside}
+    S.openSec['stf-'+f.dataset.id]=true;renderStaff();const nm=document.querySelector('.hrsf[data-id="'+f.dataset.id+'"] .savebar .msg');if(nm)nm.textContent='Saved ✓';return}
+  if(f.classList.contains('toadd')){e.preventDefault();const m=$('.msg',f);if(f.b.value<f.a.value){m.textContent='“To” is before “From”.';return}
+    const r=await sb.from('staff_time_off').insert({staff_id:f.dataset.id,from_date:f.a.value,to_date:f.b.value,reason:f.r.value.trim()});
+    if(r.error){m.textContent='Couldn’t add: '+(r.error.message||r.error.code);return}
+    S.openSec['stf-'+f.dataset.id]=true;await loadStaffTab();return}
+});
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-stfonly]');if(!b)return;S.stfOnly=b.dataset.stfonly;if(S.stfOnly)S.openSec['stf-'+S.stfOnly]=true;renderStaff()});
+document.addEventListener('submit',async e=>{if(e.target.id!=='stfNewForm')return;e.preventDefault();const f=e.target,m=$('.msg',f),btn=$('button',f);
+  const name=f.name.value.trim();if(!name){m.textContent='Add their name.';return}
+  btn.disabled=true;m.textContent='Adding…';const sort=(S.staffAll||[]).reduce((x,p)=>Math.max(x,+p.sort||0),0)+1;
+  const {data,error}=await sb.from('staff').insert({name,role:f.role.value,phone:f.phone.value.trim(),bio:f.bio.value.trim(),takes_bookings:f.takes_bookings.checked,sort}).select().single();
+  if(error){m.textContent='Couldn’t add: '+(error.message||error.code);btn.disabled=false;return}
+  S.openSec.stfnew=false;S.openSec['stf-'+data.id]=true;S.stfOnly='';await loadStaffTab();await afterStaffChange();
+  const c=document.querySelector('details[data-sec="stf-'+data.id+'"]');if(c)c.scrollIntoView({behavior:'smooth',block:'start'})});
+function renderStaff(){
+  S.openSec=S.openSec||{};
+  const cats=BK.cats(S.cfg).map(c=>[c.id,c.name]).concat([['','Other']]);
+  const face=(p,cls)=>p.photo_url?`<img class="${cls}" src="${esc(p.photo_url)}" alt="">`:`<span class="${cls} stf-in" aria-hidden="true">${esc((p.name||'?').charAt(0))}</span>`;
+  if(!can('owner')){
+    $('#stfList').innerHTML=requestsBlock()+'<p class="small">As a manager you can set everyone’s working hours, breaks and time off.</p>'+S.staffAll.filter(p=>p.active&&p.takes_bookings&&p.role!=='developer').map(p=>{const key='stf-'+p.id;
+      return `<details class="sset stf" data-sec="${esc(key)}"${S.openSec[key]?' open':''}><summary>${face(p,'ss-ic stf-ic')}<span class="ss-t">${esc(p.name)}<span class="ss-h">${esc(ROLE[p.role]||p.role)}</span></span><span class="ss-ar" aria-hidden="true"></span></summary><div class="ss-b">${hoursBlock(p)}</div></details>`}).join('');
+    $$('#stfList details.sset').forEach(d=>d.addEventListener('toggle',()=>{S.openSec[d.dataset.sec]=d.open}));return;
+  }
+  const capN=BK.site&&BK.site.max_staff,usedN=(S.staffAll||[]).filter(x=>x.active).length,full=capN&&usedN>=capN;
+  const people=S.staffAll.filter(p=>p.role!=='developer'||can('developer'));
+  if(S.stfOnly&&!people.some(p=>p.id===S.stfOnly))S.stfOnly='';
+  const chips=people.length>1?`<div class="subtabs stfchips" role="group" aria-label="Show"><button type="button" data-stfonly="" aria-pressed="${!S.stfOnly}">Everyone</button>${people.map(p=>`<button type="button" data-stfonly="${esc(p.id)}" aria-pressed="${S.stfOnly===p.id}">${esc(p.name)}</button>`).join('')}</div>`:'';
+  const addBox=full?'':`<details class="sset stfnew" data-sec="stfnew"${S.openSec.stfnew?' open':''}><summary><span class="ss-ic" aria-hidden="true">+</span><span class="ss-t">Add a team member<span class="ss-h">${capN?usedN+' of '+capN+' on your plan':'Name, level and whether clients can book them'}</span></span><span class="ss-ar" aria-hidden="true"></span></summary><div class="ss-b"><form id="stfNewForm" class="grid2">
+      <label>Name<input name="name" maxlength="60" required placeholder="e.g. Jess"></label>
+      <label>Level<select name="role"><option value="staff">Staff</option><option value="manager">Manager</option>${can('owner')?'<option value="owner">Owner</option>':''}</select></label>
+      <label><span>Mobile <span class="opt">optional</span></span><input name="phone" type="tel"></label>
+      <label><span>Short bio <span class="opt">optional</span></span><input name="bio" maxlength="140" placeholder="e.g. Lash & brow specialist"></label>
+      <label class="chkline full"><input type="checkbox" name="takes_bookings" checked> Clients can book them online</label>
+      <div class="full savebar"><button class="primary">Add to the team</button><span class="msg"></span></div></form></div></details>`;
+  $('#stfList').innerHTML=addBox+(window.LBP?LBP.teamPayBox():'')+chips+requestsBlock()+S.staffAll.filter(p=>!S.stfOnly||p.id===S.stfOnly).map(p=>{
+    const mine=!!S.me.id&&p.id===S.me.id;
+    if(p.role==='developer'&&!can('developer'))return `<details class="sset stf locked"><summary>${face(p,'ss-ic stf-ic')}<span class="ss-t">${esc(p.name)} <span class="lockb">Developer</span><span class="ss-h">Builds and looks after this website · can’t be changed or removed here</span></span></summary></details>`;
+    const list=S.reviews.filter(x=>x.staff_id===p.id),shown=list.filter(x=>!x.hidden);
+    const avg=shown.length?shown.reduce((t,x)=>t+x.rating,0)/shown.length:0;
+    const sl=S.stfSales&&S.stfSales[p.id];
+    const hint=[ROLE[p.role]||p.role,!p.active?'Inactive':p.takes_bookings?'Takes bookings online':'Not bookable online',p.user_id?'Has a login':'No login yet'].concat(S.stfSales&&p.takes_bookings?[(sl?sl.n:0)+' booked this month · '+money(sl?sl.v:0)]:[]).join(' · ');
+    const key='stf-'+p.id,all=!p.service_ids||!p.service_ids.length;
+    const svcBoxes=cats.map(c=>{const l=S.services.filter(x=>(x.category||'')===c[0]||(c[0]===''&&!cats.some(k=>k[0]&&k[0]===x.category)));return l.length?`<div class="stf-sg"><span>${esc(c[1])}</span>${l.map(x=>`<label class="chkline"><input type="checkbox" name="svc" value="${esc(x.id)}"${all||p.service_ids.indexOf(x.id)>=0?' checked':''}${all?' disabled':''}> ${esc(x.name)}${x.active?'':' <span class="opt">(hidden)</span>'}</label>`).join('')}</div>`:''}).join('');
+    const login=p.user_id
+      ?`<p><span class="opt">Login</span> <b>${esc(p.email||'(email not stored)')}</b></p>
+        <div class="stf-pw"><input type="text" placeholder="New password (8+ characters)" autocomplete="off" data-pwfor="${esc(p.id)}"><button type="button" class="ab ab-ns" data-setpw="${esc(p.id)}">Reset password</button>${mine?'':`<button type="button" class="ab ab-cx" data-rmlogin="${esc(p.id)}">Remove login</button>`}</div>`
+      :`<p class="small" style="margin:0 0 8px">Give ${esc(p.name)} a login so they can sign in here and see ${p.role==='staff'?'their':'the'} diary. Tell them the password; they can change it under their name at the top.</p>
+        <div class="stf-pw"><input type="email" placeholder="Their email" autocomplete="off" data-newemail="${esc(p.id)}" value="${esc(p.email||'')}"><input type="text" placeholder="Starter password (8+ characters)" autocomplete="off" data-newpw="${esc(p.id)}"><button type="button" class="ab ab-pay" data-mklogin="${esc(p.id)}">Create login</button></div>`;
+    return `<details class="sset stf" data-sec="${esc(key)}"${S.openSec[key]?' open':''}><summary>${face(p,'ss-ic stf-ic')}<span class="ss-t">${esc(p.name)}${mine?' <span class="opt">(you)</span>':''}${shown.length?` <span class="stars">★ ${avg.toFixed(1)} <span>(${shown.length})</span></span>`:''}<span class="ss-h">${esc(hint)}</span></span><span class="ss-ar" aria-hidden="true"></span></summary>
+      <div class="ss-b">
+      <form class="stfm" id="stfm-${esc(p.id)}" data-id="${esc(p.id)}">
+        <div class="stf-ph">${face(p,'stf-big')}<div><label class="ab ab-ns upl">Upload photo<input type="file" accept="image/*" data-photo="${esc(p.id)}" hidden></label>${p.photo_url?`<button type="button" class="ab ab-cx" data-photorm="${esc(p.id)}">Remove photo</button>`:''}<p class="small" style="margin:6px 0 0">Shown on the booking page. Square photos look best.</p></div></div>
+        <div class="grid2">
+          <label>Name<input name="name" value="${esc(p.name)}" maxlength="60" required></label>
+          <label><span>Mobile <span class="opt">${BK.feat('texts')&&S.cfg&&S.cfg.staff_texts?'gets a text about their bookings':'optional'}</span></span><input name="phone" type="tel" value="${esc(p.phone||'')}"></label>
+          <label class="full"><span>Short bio <span class="opt">shown on the booking page</span></span><input name="bio" value="${esc(p.bio||'')}" maxlength="140" placeholder="e.g. Lash & brow specialist"></label>
+        </div>
+        <details class="stsec" data-st="acc-${esc(p.id)}"${S.openSt&&S.openSt['acc-'+p.id]?' open':''}><summary><b>What they can see and do</b><span class="small">${esc(ROLE[p.role]||p.role)}${p.active?'':' · not active'}</span></summary><div class="stsec-b"><div class="grid2">
+          <label>Level<select name="role"${mine?' disabled':''}>${(can('developer')?['developer','owner','manager','staff']:['owner','manager','staff']).map(r=>`<option value="${r}"${p.role===r?' selected':''}>${ROLE[r]}</option>`).join('')}</select></label>
+          <div class="stf-lv small">${p.role==='developer'?'<b>Developer:</b> everything an owner can do, and owners can’t change or remove this account.':p.role==='owner'?'<b>Owner:</b> everything, including Staff, Settings and payments.':p.role==='manager'?'<b>Manager:</b> all bookings, clients and services. No Staff or Settings tabs.':'<b>Staff:</b> their own bookings and clients only, unless you tick below.'}</div>
+          <label class="chkline full"${p.role==='staff'?'':' hidden'}><input type="checkbox" name="see_all"${p.see_all?' checked':''}> Can see everyone’s bookings</label>
+          <label class="chkline full"><input type="checkbox" name="active"${p.active?' checked':''}${mine?' disabled':''}> Active team member <span class="opt">untick if they leave – keeps their booking history</span></label>
+        </div></div></details>
+        <details class="stsec" data-st="onl-${esc(p.id)}"${S.openSt&&S.openSt['onl-'+p.id]?' open':''}><summary><b>Online bookings</b><span class="small">${p.takes_bookings?(all?'Bookable online · every treatment':'Bookable online · '+(p.service_ids||[]).length+' treatments'):'Not bookable online'}</span></summary><div class="stsec-b">
+        <label class="chkline"><input type="checkbox" name="takes_bookings"${p.takes_bookings?' checked':''}> Clients can book ${esc(p.name)} online</label>
+        <label class="chkline"><input type="checkbox" name="svc_all"${all?' checked':''}> Does every treatment</label>
+        <div class="stf-svcs">${svcBoxes||'<p class="small">Add services on the Services tab first.</p>'}</div></div></details>
+        ${window.LBP?LBP.staffFields(p):''}
+      </form>
+      <details class="stsec" data-st="hrs-${esc(p.id)}"${S.openSt&&S.openSt['hrs-'+p.id]?' open':''}><summary><b>Working hours, breaks &amp; time off</b><span class="small">${p.work_hours?'Own hours':'Same as the shop'}${(p.breaks||[]).length?' · '+(p.breaks||[]).length+' break'+((p.breaks||[]).length===1?'':'s'):''}</span></summary><div class="stsec-b">${hoursBlock(p)}</div></details>
+      <details class="stsec" data-st="log-${esc(p.id)}"${S.openSt&&S.openSt['log-'+p.id]?' open':''}><summary><b>Login</b><span class="small">${p.user_id?'Has a login':'No login yet'}</span></summary><div class="stsec-b"><div class="stf-login">${login}<p class="msg stf-lmsg"></p></div></div></details>
+      <div class="savebar stf-save"><button class="primary" form="stfm-${esc(p.id)}">Save ${esc(p.name)}</button><span class="msg" data-stfmsg="${esc(p.id)}"></span></div>
+      <p class="small" style="margin:10px 0 0"><b>Reviews:</b> ${shown.length?`★ ${avg.toFixed(1)} from ${shown.length} review${shown.length===1?'':'s'}. `:'No reviews yet. '}<a href="#reviews" data-rvgo="${esc(p.id)}">See ${esc(p.name)}’s reviews →</a></p>
+      ${mine?'':`<div class="stf-del"><button type="button" class="ab ab-cx" data-stfdel="${esc(p.id)}"><span class="ai" aria-hidden="true">✕</span>Delete ${esc(p.name)}</button><span class="small">Removes them and their login. Past appointments and ratings are kept.</span><p class="msg stf-dmsg"></p></div>`}
+      </div></details>`;
+  }).join('')+(()=>{const cap=BK.site&&BK.site.max_staff,used=(S.staffAll||[]).filter(x=>x.active).length;
+    if(cap&&used>=cap){const pl=BK.site&&BK.site.plan,nx=pl==='starter'?'Plus includes up to 3 team members':pl==='plus'?'Pro includes up to 20 team members':'';
+      return `<p class="note">Your plan includes ${cap} team member${cap===1?'':'s'} and you're using ${used}. You can untick <b>Active team member</b> on someone who's left to free up a space.${nx?` Growing the team? ${nx}. <a href="https://je-design.co.uk/${window.BOOKING_CONFIG&&window.BOOKING_CONFIG.DEMO?'pricing.html':'account.html#plan'}" target="_blank" rel="noopener">See plans</a>`:` Growing the team? <a href="https://je-design.co.uk/account.html#messages" target="_blank" rel="noopener">Ask us about a custom plan</a>`}</p>`;}
+    return ''})();
+  $$('#stfList details.sset').forEach(d=>d.addEventListener('toggle',()=>{S.openSec[d.dataset.sec]=d.open}));
+  if(S.openSec.tpay&&window.LBP)LBP.teamPay();
+}
+document.addEventListener('lb-staff-redraw',()=>renderStaff());
+async function afterStaffChange(){await loadTeam();const r=S.me.id&&(S.staffAll||[]).find(p=>p.id===S.me.id);if(r){S.me.name=r.name;S.me.photo=r.photo_url||'';const mb=$('#meBtn');mb.innerHTML=`${S.me.photo?`<img src="${esc(S.me.photo)}" alt="">`:`<span>${esc(S.me.name.charAt(0))}</span>`}<b>${esc(S.me.name)}</b>`}}
+document.addEventListener('submit',async e=>{
+  const f=e.target;if(!f.classList.contains('stfm'))return;e.preventDefault();
+  const m=document.querySelector('[data-stfmsg="'+f.dataset.id+'"]'),id=f.dataset.id,old=S.staffAll.find(p=>p.id===id);
+  const role=f.role.value,owners=S.staffAll.filter(p=>p.active&&isTop(p.role)&&p.id!==id).length;
+  if(isTop(old.role)&&(!isTop(role)||!f.active.checked)&&!owners){m.textContent='There must always be at least one active owner.';return}
+  const picked=$$('input[name=svc]',f).filter(x=>x.checked).map(x=>x.value);
+  const row={name:f.name.value.trim()||'Team member',phone:f.phone.value.trim(),bio:f.bio.value.trim(),role,see_all:role==='staff'&&f.see_all.checked,active:f.active.checked,takes_bookings:f.takes_bookings.checked,service_ids:f.svc_all.checked?null:picked};
+  if(window.LBP)Object.assign(row,LBP.staffRow(f));
+  if(!f.svc_all.checked&&!picked.length&&row.takes_bookings){m.textContent='Tick at least one treatment, or “Does every treatment”.';return}
+  m.textContent='Saving…';
+  const {error}=await sb.from('staff').update(row).eq('id',id);
+  if(error){m.textContent='Couldn’t save: '+(error.message||error.code);return}
+  Object.assign(old,row);S.openSec['stf-'+id]=true;renderStaff();await afterStaffChange();
+  const nm=document.querySelector('[data-stfmsg="'+id+'"]');if(nm)nm.textContent='Saved ✓';
+});
+document.addEventListener('change',async e=>{
+  const t=e.target;
+  if(t.name==='svc_all'&&t.form&&t.form.classList.contains('stfm')){$$('input[name=svc]',t.form).forEach(x=>{x.disabled=t.checked;if(t.checked)x.checked=true});return}
+  if(t.name==='role'&&t.form&&t.form.classList.contains('stfm')){const l=t.form.see_all.closest('label');l.hidden=t.value!=='staff';const d=$('.stf-lv',t.form);d.innerHTML=t.value==='developer'?'<b>Developer:</b> everything an owner can do, and owners can’t change or remove this account.':t.value==='owner'?'<b>Owner:</b> everything, including Staff, Settings and payments.':t.value==='manager'?'<b>Manager:</b> all bookings, clients and services. No Staff or Settings tabs.':'<b>Staff:</b> their own bookings and clients only, unless you tick below.';return}
+  if(t.dataset&&t.dataset.photo&&t.files&&t.files[0]){
+    const id=t.dataset.photo,f=t.closest('.stfm'),m=document.querySelector('[data-stfmsg="'+id+'"]');m.textContent='Uploading photo…';
+    try{
+      const blob=await shrinkPhoto(t.files[0]);const path=id+'/'+Date.now()+'.jpg';
+      const up=await sb.storage.upload('staff-photos',path,blob,'image/jpeg');
+      if(up.error)throw new Error(up.error.message||up.error.error||'Upload failed');
+      const url=sb.storage.publicUrl('staff-photos',path);
+      const {error}=await sb.from('staff').update({photo_url:url}).eq('id',id);if(error)throw new Error(error.message);
+      S.staffAll.find(p=>p.id===id).photo_url=url;S.openSec['stf-'+id]=true;renderStaff();await afterStaffChange();
+    }catch(err){m.textContent='Photo: '+err.message}
+  }
+});
+function shrinkPhoto(file){return new Promise((res,rej)=>{
+  const img=new Image(),u=window.URL.createObjectURL(file);
+  img.onload=()=>{const w=img.naturalWidth,h=img.naturalHeight,sq=Math.min(w,h),size=Math.min(600,sq);const c=document.createElement('canvas');c.width=c.height=size;
+    c.getContext('2d').drawImage(img,(w-sq)/2,(h-sq)/2,sq,sq,0,0,size,size);window.URL.revokeObjectURL(u);
+    c.toBlob(b=>b?res(b):rej(new Error('couldn’t read that photo')),'image/jpeg',0.86)};
+  img.onerror=()=>{window.URL.revokeObjectURL(u);rej(new Error('that file isn’t a photo this browser can read – try a JPG or PNG'))};
+  img.src=u})}
+async function staffAction(btn,body,okMsg){
+  const box=btn.closest('.stf-login'),m=$('.stf-lmsg',box);m.textContent='Working…';btn.disabled=true;
+  try{await call('staff-admin',body);m.textContent=okMsg;await loadStaffTab();const nm=document.querySelector('[data-sec="stf-'+body.staff_id+'"] .stf-lmsg');if(nm)nm.textContent=okMsg}
+  catch(err){m.textContent=err.message;btn.disabled=false}
+}
+document.addEventListener('click',async e=>{
+  const t=e.target.closest('button');if(!t)return;
+  if(t.id==='stfAdd'){t.disabled=true;const sort=(S.staffAll||[]).reduce((m,p)=>Math.max(m,+p.sort||0),0)+1;
+    const {data,error}=await sb.from('staff').insert({name:'New team member',role:'staff',takes_bookings:false,sort}).select().single();
+    if(error){note('Couldn’t add: '+(error.message||error.code));t.disabled=false;return}
+    S.openSec['stf-'+data.id]=true;await loadStaffTab();const i=document.querySelector('.stfm[data-id="'+data.id+'"] input[name=name]');if(i){i.focus();i.select()}return}
+  if(t.dataset.photorm){const id=t.dataset.photorm;const {error}=await sb.from('staff').update({photo_url:''}).eq('id',id);if(!error){S.staffAll.find(p=>p.id===id).photo_url='';renderStaff();await afterStaffChange()}return}
+  if(t.dataset.mklogin){const id=t.dataset.mklogin;staffAction(t,{action:'create_login',staff_id:id,email:(document.querySelector('[data-newemail="'+id+'"]').value||'').trim(),password:document.querySelector('[data-newpw="'+id+'"]').value||''},'Login created ✓ – tell them their email and password.');return}
+  if(t.dataset.setpw){const id=t.dataset.setpw;staffAction(t,{action:'set_password',staff_id:id,password:document.querySelector('[data-pwfor="'+id+'"]').value||''},'Password changed ✓');return}
+  if(t.dataset.rmlogin){const id=t.dataset.rmlogin;arm(t,'Tap again – they won’t be able to sign in',()=>staffAction(t,{action:'remove_login',staff_id:id},'Login removed'));return}
+  if(t.dataset.mv){const id=t.dataset.mv,sel=document.querySelector('[data-mvsel="'+id+'"]'),to=sel&&sel.value,m=t.closest('dd').querySelector('.mvmsg');if(!to)return;
+    m.textContent='Moving…';const {error}=await sb.from('bookings').update({staff_id:to}).eq('id',id);
+    if(error){m.textContent=error.code==='23P01'?(person(to)?person(to).name:'They')+' is already booked then.':'Couldn’t move: '+(error.message||error.code);return}
+    m.textContent='';note('Moved to '+(person(to)?person(to).name:'them')+'.');if(!$('#vClients').hidden)searchClients(true);else loadDay();return}
+  if(t.dataset.copyrev){const url=location.origin+'/review.html?t='+t.dataset.copyrev;
+    const done=()=>{const o=t.textContent;t.textContent='Copied ✓';setTimeout(()=>{t.textContent=o},2000)};
+    if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(url).then(done,()=>prompt('Copy this link:',url));else prompt('Copy this link:',url);return}
+  if(t.dataset.stfdel){const id=t.dataset.stfdel,box=t.closest('.stf-del'),m=$('.stf-dmsg',box);
+    arm(t,'Tap again to delete – can’t be undone',async()=>{m.textContent='Deleting…';t.disabled=true;
+      try{await call('staff-admin',{action:'delete',staff_id:id});if(S.dStaff===id)S.dStaff='all';await loadStaffTab();await loadTeam();note('Team member deleted.')}
+      catch(err){m.textContent=err.message;t.disabled=false}});return}
+  if(t.dataset.rvhide){const id=t.dataset.rvhide,h=t.dataset.h==='1';const {error}=await sb.from('reviews').update({hidden:h}).eq('id',id);if(error){note('Couldn’t change that: '+error.message);return}[S.reviews||[],S.rvAll||[]].forEach(l=>{const r=l.find(x=>x.id===id);if(r)r.hidden=h});if(!$('#vReviews').hidden)renderReviewsTab();else renderStaff();return}
+});
+
+function renderAppBox(){const b=$('#appBox');if(!b)return;if(window.LBApp){LBApp.render(b,true);LBApp.onChange(()=>{const x=$('#appBox');if(x)LBApp.render(x,true)})}else b.innerHTML='<p class="small">On your phone: Safari → Share → Add to Home Screen, or Chrome → ⋮ → Install app.</p>'}
+/* ---------- Reviews tab ---------- */
+async function loadReviewsTab(){
+  if(!S.staffOn){$('#rvList').innerHTML='<p class="empty">Reviews appear once staff accounts are set up.</p>';return}
+  if(!S.rvAll)$('#rvList').innerHTML='<p class="empty">Loading reviews…</p>';
+  const r=await sb.from('reviews').select('*').order('created_at.desc').limit(1000);
+  if(r.error){$('#rvList').innerHTML=`<p class="empty">Couldn’t load reviews: ${esc(r.error.message||r.error.code)}</p>`;return}
+  S.rvAll=r.data||[];S.rvWho=S.rvWho||'all';S.rvStar=S.rvStar||'all';renderReviewsTab();
+}
+function renderReviewsTab(){
+  const all=S.rvAll||[],ids=[];all.forEach(x=>{if(x.staff_id&&ids.indexOf(x.staff_id)<0)ids.push(x.staff_id)});
+  const avg=l=>{const v=l.filter(x=>!x.hidden);return v.length?v.reduce((t,x)=>t+x.rating,0)/v.length:0};
+  const people=S.team.filter(p=>ids.indexOf(p.id)>=0||(p.active&&p.takes_bookings!==false&&(S.me.role!=='staff'||p.id===S.me.id)));
+  if(S.rvWho!=='all'&&!people.some(p=>p.id===S.rvWho))S.rvWho='all';
+  const card=(id,face,name,list)=>{const v=list.filter(x=>!x.hidden);return `<button type="button" class="rvp-c${S.rvWho===id?' on':''}" data-rvwho="${esc(id)}" aria-pressed="${S.rvWho===id}">${face}<span class="rvp-t"><b>${esc(name)}</b><span>${v.length?`<span class="rv-st">★</span> ${avg(list).toFixed(1)} · ${v.length} review${v.length===1?'':'s'}`:'No reviews yet'}</span></span></button>`};
+  const face=p=>p.photo_url?`<img src="${esc(p.photo_url)}" alt="">`:`<span class="rvp-i">${esc(p.name.charAt(0))}</span>`;
+  $('#rvPeople').innerHTML=(people.length>1?card('all','<span class="rvp-i">✦</span>','Everyone',all):'')+people.map(p=>card(p.id,face(p),p.name,all.filter(x=>x.staff_id===p.id))).join('');
+  if(people.length<=1)S.rvWho='all';
+  const byWho=all.filter(x=>S.rvWho==='all'||x.staff_id===S.rvWho);
+  const stars={all:['All',()=>true],'5':['5★',x=>x.rating===5],'4':['4★',x=>x.rating===4],'3':['3★ or less',x=>x.rating<=3]};
+  $('#rvStars').innerHTML=['all','5','4','3'].map(k=>`<button type="button" data-rvstar="${k}" aria-pressed="${S.rvStar===k}">${stars[k][0]} <span class="cn">${byWho.filter(stars[k][1]).length}</span></button>`).join('');
+  const list=byWho.filter(stars[S.rvStar][1]);
+  const owner=can('owner');
+  $('#rvList').innerHTML=list.length?`<div class="rvl">${list.map(x=>{const p=person(x.staff_id);return `<article class="rvi${x.hidden?' off':''}">
+      <div class="rvi-h"><span class="rv-st" aria-label="${x.rating} out of 5">${'★★★★★'.slice(0,x.rating)}<span class="rv-off">${'★★★★★'.slice(0,5-x.rating)}</span></span>${x.hidden?'<span class="rvi-tag">Hidden from website</span>':''}</div>
+      ${x.comment?`<p class="rvi-q">“${esc(x.comment)}”</p>`:'<p class="rvi-q none">No comment left</p>'}
+      <div class="rvi-f"><span><b>${esc(x.client_name||'Client')}</b> · ${esc(x.service_name)}${p?' with '+esc(p.name):''} · ${esc(stamp(x.created_at))}</span>${owner?`<button type="button" class="bd-btn sm" data-rvhide="${esc(x.id)}" data-h="${x.hidden?0:1}">${x.hidden?'Show on website':'Hide from website'}</button>`:''}</div>
+    </article>`}).join('')}</div>`
+    :`<p class="empty">${all.length?'No reviews match that filter.':'No reviews yet. After each appointment, clients get a link to rate their visit – you can also send it yourself from the diary (open a booking → Copy rating link).'}</p>`;
+}
+document.addEventListener('click',async e=>{
+  const w=e.target.closest('[data-rvwho]');if(w){S.rvWho=w.dataset.rvwho;renderReviewsTab();return}
+  const st=e.target.closest('[data-rvstar]');if(st){S.rvStar=st.dataset.rvstar;renderReviewsTab();return}
+  const go=e.target.closest('[data-rvgo]');if(go){S.rvWho=go.dataset.rvgo;S.rvStar='all'}
+});
+
+/* ---------- Developer tab (developer only) ---------- */
+const DEV_FEATS=[['Pages',[['page_gallery','Gallery page'],['page_about','About page'],['page_services','Services page'],['home_reviews','Reviews on the home page']]],
+  ['Admin tabs',[['tab_clients','Clients tab'],['tab_reviews','Reviews tab'],['tab_services','Services tab']]],
+  ['Features',[['payments','Online payments (Stripe links)'],['staff_accounts','Staff accounts (team, roles, Staff tab, “Who with?”)'],['phone_calendar','Phone calendar sync'],['app','Home-screen app']]]];
+DEV_FEATS.push(['Extras',[['colours','Owner can change colours'],['forms','Consultation forms & patch tests'],['rebooking','“Time to rebook” reminders'],['waitlist','Waiting list'],['vouchers','Gift vouchers'],['packages','Packages'],['reports','Accountant reports (£5 add-on)'],['offers','Offers to clients'],['loyalty','Stamp card'],['noshow','No-show protection (saved card)'],['take_payments','Card payments by QR code and text link (all plans)'],['staff_pay','Team pay (commission, wages, tips, chair rent)']]]);
+const DEV_TEXTS=[['text_rebook','“Time to rebook” texts'],['text_waitlist','Waiting list texts'],['text_offer','Offer texts'],['text_confirm','Booking confirmations & cancellations'],['text_reminder','Appointment reminders'],['text_review','Rating requests'],['text_alerts','Alerts to owner & staff'],['text_payment','Payment links']];
+const planKeys=()=>DEV_FEATS.reduce((a,g)=>a.concat(g[1].map(x=>x[0])),[]);
+async function loadDev(){
+  const box=$('#devBox');
+  const [r,u]=await Promise.all([sb.from('site_config').select('*').eq('id',1).single(),sb.rpc('sms_this_month')]);
+  if(r.error||!r.data){box.innerHTML='<p class="empty">One-off setup needed: run <b>14_platform.sql</b> in Supabase, then reload.</p>';return}
+  S.dev=JSON.parse(JSON.stringify(r.data));S.devUsed=u.error?null:u.data;S.devSaved=JSON.stringify(r.data);renderDev();
+}
+function devPlanMatch(d){const p=d.plans&&d.plans[d.plan];if(!p)return false;return planKeys().every(k=>(p.features[k]!==false)===(d.features[k]!==false))}
+function renderDev(){
+  const d=S.dev,f=d.features||{},on=k=>f[k]!==false,sec=(id,icon,title,hint,body)=>`<details class="sset" data-sec="${id}"${S.openSec&&S.openSec[id]?' open':''}><summary><span class="ss-ic" aria-hidden="true">${icon}</span><span class="ss-t">${title}<span class="ss-h">${esc(hint)}</span></span><span class="ss-ar" aria-hidden="true"></span></summary><div class="ss-b">${body}</div></details>`;
+  const plans=d.plans||{},pk=Object.keys(plans),cur=plans[d.plan],matches=devPlanMatch(d);
+  const tg=(k,label,dis)=>`<label class="dv-tg${dis?' dis':''}"><input type="checkbox" data-feat="${k}"${on(k)?' checked':''}${dis?' disabled':''}><span class="dv-sw" aria-hidden="true"></span><span>${label}</span></label>`;
+  const T=LBTheme.PRESETS,th=d.theme||{preset:'nude'},cpal=LBTheme.build(th.accent||'#d9bcaa',th.bg||'#fbf7f3',th.ink||'#4a3a2f');
+  const used=S.devUsed,cap=+d.sms_cap||0;
+  S.openSec=S.openSec||{};
+  $('#devBox').innerHTML=`<p class="planline"><span>This site is on <b>${esc(cur?cur.name:d.plan)}</b>${matches?'':' <span class="dv-cust">customised</span>'}</span><span class="small">Only you can see this tab.</span></p>`
+  +sec('dvplan','★','Plan',cur?cur.name+(matches?'':' (customised)'):'No plan',`
+    <div class="dv-row"><label>Plan for this site<select id="dvPlan">${pk.map(k=>`<option value="${esc(k)}"${k===d.plan?' selected':''}>${esc(plans[k].name)}</option>`).join('')}</select></label>
+    <button type="button" class="ab ab-pay" id="dvApply">Apply plan</button></div>
+    <p class="small">Applying a plan sets the switches below to match it. You can then change any single switch for this customer.</p>
+    <h4 class="stf-h">Edit the plans <span class="opt">(shared starting points – changes here don’t affect this site until you apply a plan)</span></h4>
+    <div class="dv-tbl-w"><table class="dv-tbl"><thead><tr><th></th>${pk.map(k=>`<th><input class="dv-pn" data-pname="${esc(k)}" value="${esc(plans[k].name)}" maxlength="20" aria-label="Plan name"></th>`).join('')}</tr></thead>
+      <tbody>${DEV_FEATS.map(g=>`<tr class="dv-g"><td colspan="${pk.length+1}">${g[0]}</td></tr>`+g[1].map(x=>`<tr><td>${esc(x[1])}</td>${pk.map(k=>`<td class="c"><input type="checkbox" data-pf="${esc(k)}" data-k="${x[0]}"${plans[k].features[x[0]]!==false?' checked':''} aria-label="${esc(plans[k].name)}: ${esc(x[1])}"></td>`).join('')}</tr>`).join('')).join('')}</tbody></table></div>
+    <div class="dv-row"><button type="button" class="ab ab-ns" id="dvAddPlan"><span class="ai" aria-hidden="true">+</span>Add a plan</button>${pk.length>1?`<button type="button" class="ab ab-cx" id="dvDelPlan">Delete “${esc(cur?cur.name:'')}” plan</button>`:''}</div>`)
+  +sec('dvsw','⚙','Switches for this site',planKeys().filter(k=>!on(k)).length?planKeys().filter(k=>!on(k)).length+' switched off':'Everything on',
+    DEV_FEATS.map(g=>`<h4 class="stf-h">${g[0]}</h4><div class="dv-tgs">${g[1].map(x=>tg(x[0],x[1])).join('')}</div>`).join(''))
+  +sec('dvtx','✉','Texts add-on',on('texts')?('On · '+(cap?cap+' a month':'no limit')+(used!=null?' · '+used+' used this month':'')):'Off',`
+    <div class="dv-tgs">${tg('texts','<b>Texts add-on</b> – send any texts at all')}</div>
+    <div class="dv-row"><label>Monthly limit<input type="number" id="dvCap" min="0" step="10" value="${cap}"></label><p class="small" style="margin:0">0 = no limit. ${used!=null?`<b>${used}</b> sent so far this month${cap?` (${Math.round(used/cap*100)}% of the limit)`:''}.`:''} Texts stop for the rest of the month once the limit is reached.</p></div>
+    <h4 class="stf-h">Which texts</h4><div class="dv-tgs">${DEV_TEXTS.map(x=>tg(x[0],x[1],!on('texts'))).join('')}</div>`)
+  +sec('dvth','◐','Colours & fonts',(th.preset==='custom'?'Custom colours':(T[th.preset]||T.nude).name)+' · '+(LBTheme.FONTS[d.font]||LBTheme.FONTS.elegant).name.split(' (')[0],`
+    <p class="small" style="margin:0 0 8px">Starter: the first six. Plus: all standard. <b>Pro</b>: premium too. This site is on <b>${esc((BK.site&&BK.site.plan_name)||(BK.site&&BK.site.plan)||'–')}</b>.</p><div class="dv-pre">${Object.keys(T).map(k=>{const ok=!LBTheme.allowed||LBTheme.allowed(BK.site&&BK.site.plan).indexOf(k)>=0;return `<button type="button" class="dv-p${th.preset===k?' on':''}${ok?'':' dv-lock'}" data-preset="${k}" title="${ok?'':'Not on this plan'}"><span class="dv-sws">${T[k].sw.map(c=>`<i style="background:${c}"></i>`).join('')}</span>${esc(T[k].name)}${T[k].t==='x'?' <span class="opt">Pro</span>':T[k].t==='p'?' <span class="opt">Plus</span>':''}</button>`}).join('')}
+      <button type="button" class="dv-p${th.preset==='custom'?' on':''}" data-preset="custom"><span class="dv-sws"><i style="background:${esc(cpal.light.soft2)}"></i><i style="background:${esc(th.accent||'#d9bcaa')}"></i><i style="background:${esc(th.ink||'#4a3a2f')}"></i></span>Custom</button></div>
+    <div class="dv-cols"${th.preset==='custom'?'':' hidden'}>
+      <label>Main colour<input type="color" data-col="accent" value="${esc(th.accent||'#d9bcaa')}"></label>
+      <label>Background<input type="color" data-col="bg" value="${esc(th.bg||'#fbf7f3')}"></label>
+      <label>Text<input type="color" data-col="ink" value="${esc(th.ink||'#4a3a2f')}"></label>
+      <p class="small">Dark mode colours are worked out automatically.</p></div>
+    <label style="margin-top:14px">Fonts<select id="dvFont">${Object.keys(LBTheme.FONTS).map(k=>`<option value="${k}"${(d.font||'elegant')===k?' selected':''}>${esc(LBTheme.FONTS[k].name)}</option>`).join('')}</select></label>
+    <p class="small">Changes preview straight away on this page. Click <b>Save</b> to put them live.</p>`)
+  +sec('dvbr','✎','Logo & name',d.logo_url?'Custom logo':'Built-in logo',`
+    <div class="dv-logos">
+      <div class="dv-lg"><span class="opt">Logo (light backgrounds)</span><div class="dv-lgb">${d.logo_url?`<img src="${esc(d.logo_url)}" alt="">`:'<img src="logo.png" alt="">'}</div><label class="ab ab-ns upl">Upload<input type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml" data-logo="logo_url" hidden></label>${d.logo_url?'<button type="button" class="linkbtn" data-logorm="logo_url">Use Lunell logo</button>':''}</div>
+      <div class="dv-lg dark"><span class="opt">Logo (dark mode) – optional</span><div class="dv-lgb">${d.logo_dark_url?`<img src="${esc(d.logo_dark_url)}" alt="">`:d.logo_url?`<img src="${esc(d.logo_url)}" alt="">`:'<img src="logo-light.png" alt="">'}</div><label class="ab ab-ns upl">Upload<input type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml" data-logo="logo_dark_url" hidden></label>${d.logo_dark_url?'<button type="button" class="linkbtn" data-logorm="logo_dark_url">Remove</button>':''}</div>
+    </div>
+    <p class="small">PNG with a see-through background works best. The browser-tab icon and app icon are files in the website itself (icon-*.png, favicon.png).</p>
+    <div class="dv-tgs">${`<label class="dv-tg"><input type="checkbox" id="dvLock"${d.lock_name?' checked':''}><span class="dv-sw" aria-hidden="true"></span><span>Lock business name & tagline (owner can’t change them)</span></label>`}</div>`)
+  +sec('dvcr','©','Footer credit',d.credit_text?d.credit_text:'Hidden',`<div class="grid2">
+    <label>Credit text<input id="dvCrT" value="${esc(d.credit_text||'')}" maxlength="60" placeholder="e.g. Website by …"></label>
+    <label>Link <span class="opt">optional, e.g. your website</span><input id="dvCrU" type="url" value="${esc(d.credit_url||'')}" placeholder="https://…"></label></div>
+    <p class="small">Leave the text blank to hide it. The link is also used for “get in touch” on the owner’s plan line.</p>`)
+  +`<div class="savebar dv-save"><button type="button" class="primary" id="dvSave">Save developer settings</button><span class="msg" id="dvMsg"></span></div>`;
+  $$('#devBox details.sset').forEach(x=>x.addEventListener('toggle',()=>{S.openSec[x.dataset.sec]=x.open}));
+}
+function devPreview(){LBTheme.apply({theme:S.dev.theme,font:S.dev.font})}
+function devDirty(){const m=$('#dvMsg');if(m)m.textContent=JSON.stringify(S.dev)!==S.devSaved?'Unsaved changes':''}
+document.addEventListener('change',async e=>{
+  if($('#vDev').hidden||!S.dev)return;const t=e.target,d=S.dev;
+  if(t.dataset.feat){d.features=Object.assign({},d.features,{[t.dataset.feat]:t.checked});renderDev();devDirty();return}
+  if(t.dataset.pf){d.plans[t.dataset.pf].features[t.dataset.k]=t.checked;devDirty();return}
+  if(t.dataset.pname!=null){d.plans[t.dataset.pname].name=t.value.trim()||d.plans[t.dataset.pname].name;devDirty();return}
+  if(t.id==='dvPlan'){d.plan=t.value;renderDev();devDirty();return}
+  if(t.id==='dvCap'){d.sms_cap=Math.max(0,parseInt(t.value,10)||0);devDirty();return}
+  if(t.id==='dvFont'){d.font=t.value;devPreview();devDirty();return}
+  if(t.id==='dvLock'){d.lock_name=t.checked;devDirty();return}
+  if(t.id==='dvCrT'){d.credit_text=t.value.trim();devDirty();return}
+  if(t.id==='dvCrU'){d.credit_url=t.value.trim();devDirty();return}
+  if(t.dataset.logo&&t.files&&t.files[0]){const key=t.dataset.logo,m=$('#dvMsg');m.textContent='Uploading logo…';
+    try{const file=t.files[0];if(file.size>3*1024*1024)throw new Error('please use a file under 3MB');
+      const ext=(file.type.split('/')[1]||'png').replace('svg+xml','svg').replace('jpeg','jpg'),path='logos/'+key+'-'+Date.now()+'.'+ext;
+      const up=await sb.storage.upload('brand',path,file,file.type);if(up.error)throw new Error(up.error.message||up.error.error||'Upload failed');
+      d[key]=sb.storage.publicUrl('brand',path);S.openSec.dvbr=true;renderDev();devDirty()}catch(err){m.textContent='Logo: '+err.message}}
+});
+document.addEventListener('input',e=>{const t=e.target;if(!t.dataset||!t.dataset.col||!S.dev)return;S.dev.theme=Object.assign({},S.dev.theme,{preset:'custom',[t.dataset.col]:t.value});devPreview();devDirty()});
+document.addEventListener('click',async e=>{
+  if($('#vDev').hidden||!S.dev)return;const t=e.target.closest('button');if(!t)return;const d=S.dev;
+  if(t.dataset.preset){const keep=d.theme||{};d.theme=t.dataset.preset==='custom'?{preset:'custom',accent:keep.accent||'#d9bcaa',bg:keep.bg||'#fbf7f3',ink:keep.ink||'#4a3a2f'}:Object.assign({},keep,{preset:t.dataset.preset});S.openSec.dvth=true;renderDev();devPreview();devDirty();return}
+  if(t.id==='dvApply'){const p=d.plans[d.plan];if(!p)return;const nf=Object.assign({},d.features);planKeys().forEach(k=>{nf[k]=p.features[k]!==false});d.features=nf;S.openSec.dvsw=true;renderDev();devDirty();$('#dvMsg').textContent='Plan applied – click Save to put it live.';return}
+  if(t.id==='dvAddPlan'){const n=Object.keys(d.plans).length+1,k='plan'+Date.now().toString(36);const fe={};planKeys().forEach(x=>{fe[x]=d.features[x]!==false});d.plans[k]={name:'Plan '+n,features:fe};S.openSec.dvplan=true;renderDev();devDirty();return}
+  if(t.id==='dvDelPlan'){arm(t,'Tap again to delete this plan',()=>{const ks=Object.keys(d.plans);if(ks.length<2)return;delete d.plans[d.plan];d.plan=Object.keys(d.plans)[0];renderDev();devDirty()});return}
+  if(t.dataset.logorm){d[t.dataset.logorm]='';renderDev();devDirty();return}
+  if(t.id==='dvSave'){const m=$('#dvMsg');m.textContent='Saving…';t.disabled=true;
+    const row={plan:d.plan,features:d.features,plans:d.plans,sms_cap:+d.sms_cap||0,theme:d.theme,font:d.font||'elegant',logo_url:d.logo_url||'',logo_dark_url:d.logo_dark_url||'',lock_name:!!d.lock_name,credit_text:d.credit_text||'',credit_url:/^https?:\/\//.test(d.credit_url||'')?d.credit_url:'',updated_at:new Date().toISOString()};
+    const {data,error}=await sb.from('site_config').update(row).eq('id',1).select().single();t.disabled=false;
+    if(error){m.textContent='Couldn’t save: '+(error.message||error.code);return}
+    S.dev=JSON.parse(JSON.stringify(data));S.devSaved=JSON.stringify(data);
+    const site=Object.assign({},BK.site||{},{theme:data.theme,font:data.font,logo_url:data.logo_url,logo_dark_url:data.logo_dark_url,credit_text:data.credit_text,credit_url:data.credit_url,features:data.features,plan:data.plan,plan_name:(data.plans[data.plan]||{}).name||'',lock_name:data.lock_name});
+    BK.site=site;LBTheme.save(site);$$('#tabs [data-need]').forEach(a=>{a.hidden=!can(a.dataset.need)});renderDev();$('#dvMsg').textContent='Saved ✓ – live on the website now.';return}
+});
+
+/* ---------- Phone calendar (My account) ---------- */
+async function renderCalBox(){
+  const box=$('#calBox');if(!box)return;
+  if(window.BOOKING_CONFIG&&window.BOOKING_CONFIG.DEMO){box.innerHTML='<p class="small">On your real site, this puts your bookings straight into your phone’s calendar (iPhone, Android or Outlook) and keeps them up to date. It’s switched off in the demo.</p>';return}
+  if(!S.staffOn||!S.me.id){box.innerHTML='<p class="small">Available once staff accounts are set up (10_staff.sql).</p>';return}
+  const r=await sb.rpc('my_calendar');const c=Array.isArray(r.data)?r.data[0]:r.data;
+  if(r.error||!c){box.innerHTML='<p class="small">One-off setup needed: run <b>12_calendar.sql</b> in Supabase, and add the <b>calendar</b> function.</p>';return}
+  if(window.BOOKING_CONFIG.DEMO){box.innerHTML='<p class="small" style="margin:0">On your own site, one tap adds every booking to your iPhone or Google calendar, with alerts before each appointment, and it keeps itself up to date. It’s switched off in the demo so nothing gets added to your real calendar.</p>';return}
+  const base=String(window.BOOKING_CONFIG.SUPABASE_URL).replace(/\/+$/,'')+'/functions/v1/calendar?t='+c.token,webcal=base.replace(/^https:/,'webcal:');
+  const opt=(v,l,cur)=>`<option value="${v}"${String(cur)===String(v)?' selected':''}>${l}</option>`;
+  box.innerHTML=`<p class="small" style="margin:0 0 12px">Your bookings show up in your phone’s own calendar and update by themselves. Each one shows the client’s name and treatment – no phone numbers.</p>
+    <div class="grid2 cal-opts">
+      ${c.can_all?`<label>Show<select id="calScope">${opt('mine','My bookings',c.scope)}${opt('all','Everyone’s bookings',c.scope)}</select></label>`:''}
+      <label>Include<select id="calRange">${opt('upcoming','Upcoming only',c.range)}${opt('recent','Last month + upcoming',c.range)}${opt('all','Everything',c.range)}</select></label>
+      <label>Alert<select id="calAlert">${opt(0,'No alert',c.alert)}${opt(15,'15 minutes before',c.alert)}${opt(30,'30 minutes before',c.alert)}${opt(60,'1 hour before',c.alert)}${opt(1440,'1 day before',c.alert)}</select></label>
+    </div><p class="msg" id="calMsg"></p>
+    <div class="cal-add">
+      <div class="cal-card"><b>iPhone, iPad or Mac</b><p class="small">Tap the button on your iPhone, then tap <b>Subscribe</b>.${+c.alert?' To get your alerts, switch <b>Remove Alerts</b> off on that screen.':''}</p><a class="ab ab-pay" href="${esc(webcal)}"><span class="ai" aria-hidden="true">+</span>Add to iPhone calendar</a></div>
+      <div class="cal-card"><b>Android / Google Calendar</b><p class="small">Copy the link. On a computer, open <b>calendar.google.com</b> → <b>Other calendars +</b> → <b>From URL</b>, paste it and tap Add. It then appears on your Android phone. Google can take a few hours to show new bookings.</p><button type="button" class="ab ab-ns" id="calCopy" data-url="${esc(base)}">Copy calendar link</button></div>
+    </div>
+    <p class="small cal-warn">Keep this link private – anyone who has it can see your appointments. If it’s ever shared by mistake, <button type="button" class="linkbtn" id="calReset">make a new link</button> and add the calendar again.</p>`;
+}
+document.addEventListener('change',async e=>{
+  const id=e.target.id;if(id!=='calScope'&&id!=='calRange'&&id!=='calAlert')return;
+  const m=$('#calMsg');m.textContent='Saving…';
+  const sc=$('#calScope');
+  const {error}=await sb.rpc('set_my_calendar',{alert:+$('#calAlert').value,range:$('#calRange').value,scope:sc?sc.value:'mine'});
+  m.textContent=error?'Couldn’t save: '+(error.message||error.code):'Saved ✓ – your phone picks this up next time it refreshes.';
+  if(!error&&id==='calAlert')renderCalBox().then(()=>{const mm=$('#calMsg');if(mm)mm.textContent='Saved ✓ – your phone picks this up next time it refreshes.'});
+});
+document.addEventListener('click',async e=>{
+  const t=e.target.closest('button');if(!t)return;
+  if(t.id==='calCopy'){copyText(t.dataset.url,t);return}
+  if(t.id==='calReset'){arm(t,'tap again – the old link stops working',async()=>{const {error}=await sb.rpc('reset_my_calendar');if(error){note('Couldn’t make a new link: '+error.message);return}await renderCalBox();$('#calMsg').textContent='New link made ✓ – remove the old calendar from your phone and add this one.'});return}
+});
+
+/* ---------- My account (everyone) ---------- */
+async function renderAccount(){
+  const me=S.me;
+  $('#acct').innerHTML=`<div class="acct-top">${me.photo?`<img class="acct-ph" src="${esc(me.photo)}" alt="">`:`<span class="acct-ph stf-in">${esc(me.name.charAt(0))}</span>`}<div><p class="acct-n">${esc(me.name)}</p><p class="acct-r">${esc(ROLE[me.role]||me.role)}${me.role==='staff'?(me.seeAll?' · can see everyone’s bookings':' · sees own bookings'):''}</p></div></div>
+  <div class="acct-grid">
+    ${BK.feat('phone_calendar')||BK.feat('app')?`<div class="acct-box">
+      ${BK.feat('phone_calendar')?'<h4 class="stf-h first">Phone calendar</h4><div id="calBox"><p class="small">Loading…</p></div>':''}
+      ${BK.feat('app')?`<h4 class="stf-h${BK.feat('phone_calendar')?'':' first'}">${esc(S.cfg.business_name||'Your')} app</h4><div id="appBox"></div>`:''}
+    </div>`:''}
+    <div class="acct-box">
+      <h4 class="stf-h first">Change your password</h4>
+      <form id="pwForm" class="pwf"><label>New password<input name="p1" type="password" autocomplete="new-password" minlength="8" required></label><label>Type it again<input name="p2" type="password" autocomplete="new-password" minlength="8" required></label>
+        <div class="savebar"><button class="primary">Change password</button><span class="msg" id="pwMsg"></span></div></form>
+      ${can('team f:tab_reviews')?'<p class="small acct-rv">Your client ratings are on the <a href="#reviews">Reviews</a> tab.</p>':''}
+    </div>
+    ${S.staffOn&&me.id&&!can('admin')?`<div class="acct-box"><h4 class="stf-h first">Hours &amp; time off</h4><div id="myHours"><p class="small">Loading…</p></div>
+      <form id="rqForm" class="pwf"><label>I’d like to request<select name="kind"><option value="time_off">Time off</option><option value="hours">A change to my hours</option></select></label>
+        <div class="grid2 rq-dates"><label>From<input type="date" name="a"></label><label>To<input type="date" name="b"></label></div>
+        <label>Details <span class="opt">optional</span><input name="d" maxlength="300" placeholder="e.g. Holiday, or “Tuesdays 12–8 from next month”"></label>
+        <div class="savebar"><button class="primary">Send request</button><span class="msg" id="rqMsg"></span></div></form></div>`:''}
+  </div>`;
+  renderCalBox();renderAppBox();
+  if($('#myHours')){const [mp,to,rq]=await Promise.all([sb.from('staff').select('*').eq('id',me.id).single(),sb.from('staff_time_off').select('*').eq('staff_id',me.id).order('from_date'),sb.from('staff_requests').select('*').eq('staff_id',me.id).order('created_at.desc').limit(5)]);
+    const p=mp.data||{},shop=S.cfg.hours||{},own=p.work_hours&&typeof p.work_hours==='object',src=own?p.work_hours:shop,today=localNow(S.cfg.timezone).date;
+    const days=DAY_ORDER.map(d=>{const w=src[d];return `<div><dt>${FULL[d].slice(0,3)}</dt><dd>${Array.isArray(w)?hm(w[0])+'–'+hm(w[1]):'Off'}</dd></div>`}).join('');
+    const offs=(to.data||[]).filter(t=>t.to_date>=today);
+    $('#myHours').innerHTML=`<dl class="myhrs">${days}</dl>${offs.length?'<p class="small"><b>Time off:</b> '+offs.map(t=>esc(shortDate(t.from_date))+(t.to_date!==t.from_date?' – '+esc(shortDate(t.to_date)):'')).join(', ')+'</p>':''}${(rq.data||[]).length?'<p class="small"><b>Your requests:</b> '+(rq.data||[]).map(r=>(r.kind==='time_off'?'Time off '+esc(shortDate(r.from_date)):'Hours change')+' – '+({pending:'waiting',approved:'approved',declined:'declined'}[r.status]||r.status)).join(' · ')+'</p>':''}`}
+}
+document.addEventListener('change',e=>{if(e.target.name==='kind'&&e.target.closest('#rqForm'))$('#rqForm .rq-dates').hidden=e.target.value!=='time_off'});
+document.addEventListener('submit',async e=>{
+  if(e.target.id!=='rqForm')return;e.preventDefault();const f=e.target,m=$('#rqMsg'),kind=f.kind.value;
+  if(kind==='time_off'&&(!f.a.value||(f.b.value&&f.b.value<f.a.value))){m.textContent='Pick the dates you’d like off.';return}
+  if(kind==='hours'&&!f.d.value.trim()){m.textContent='Say what you’d like to change.';return}
+  m.textContent='Sending…';const r=await sb.from('staff_requests').insert({staff_id:S.me.id,kind,from_date:kind==='time_off'?f.a.value:null,to_date:kind==='time_off'?(f.b.value||f.a.value):null,details:f.d.value.trim()});
+  m.textContent=r.error?'Couldn’t send: '+(r.error.message||r.error.code):'Sent ✓ – you’ll see the answer here.';if(!r.error){f.reset();renderAccount()}
+});
+document.addEventListener('submit',async e=>{
+  if(e.target.id!=='pwForm')return;e.preventDefault();const f=e.target,m=$('#pwMsg');
+  if(f.p1.value.length<8){m.textContent='At least 8 characters, please.';return}
+  if(f.p1.value!==f.p2.value){m.textContent='Those don’t match.';return}
+  m.textContent='Saving…';const {error}=await sb.auth.updateUser({password:f.p1.value});
+  m.textContent=error?'Couldn’t change it: '+(error.msg||error.message||error.error_description||'try again'):'Password changed ✓';if(!error)f.reset();
+});
+
+// Shared with extras.js (forms, vouchers, packages, offers, reports, client profiles)
+window.LBA={S,sb,esc,can,money,price,dur,hm,shortDate,stamp,longDate,localNow,note,searchClients:()=>searchClients(true),loadDay,reloadSvcs};
+function route(){
+  if(!S.admin)return;
+  let v=(location.hash||'#diary').slice(1);
+  const need={extras:'admin',reports:'admin',clients:'f:tab_clients',services:'admin f:tab_services',settings:'owner',staff:'owner f:staff_accounts',reviews:'team f:tab_reviews',dev:'developer'};
+  if(!['diary','clients','reviews','services','settings','staff','account','dev','extras','reports'].includes(v)||(need[v]&&!can(need[v])))v='diary';
+  ['Diary','Clients','Reviews','Services','Settings','Staff','Account','Dev','Extras','Reports'].forEach(n=>{$('#v'+n).hidden=v!==n.toLowerCase()});
+  if(window.LBX){if(v==='extras')LBX.extras();if(v==='reports')LBX.reports()}
+  $$('#tabs a[data-v]').forEach(a=>{if(a.dataset.v===v)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
+  if(v==='diary')loadDay();if(v==='clients'&&!$('#cList').innerHTML)searchClients(false);if(v==='services')renderSvcs();if(v==='settings')renderSettings();if(v==='staff')loadStaffTab();if(v==='account')renderAccount();if(v==='reviews')loadReviewsTab();if(v==='dev')loadDev();else if(S.dev&&window.LBTheme)LBTheme.apply(BK.site||{}); // drop unsaved theme previews
+}
+addEventListener('hashchange',route);
+setInterval(()=>{if(S.admin&&!$('#vDiary').hidden&&document.visibilityState==='visible')loadDay()},60000);
+
+if(!sb)BK.notConfigured();else boot();
+})();
+</script>
+</body>
+</html>

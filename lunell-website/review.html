@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<script src="theme.js?v=20261203d"></script>
+<link rel="manifest" href="app-site.webmanifest">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Lunell">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<script src="app.js?v=20261203d" defer></script>
+<title>Rate your visit – Lunell Beauty</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="favicon.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#ead9cc" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#6a5249" media="(prefers-color-scheme: dark)">
+<meta name="color-scheme" content="light dark">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500&family=Jost:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css?v=20261203d">
+</head>
+<body>
+<header class="top band">
+  <div class="wrap">
+    <div class="bar"><h1 class="adminbrand homebrand"><img class="lg-l" src="logo.png" alt="Lunell Beauty" width="900" height="795"><img class="lg-d" src="logo-light.png" alt="" width="900" height="795"><span class="lbl tagl">Rate your visit</span></h1></div>
+  </div>
+</header>
+<main class="band wrap">
+  <div class="card revcard" id="box"><p class="small">Loading…</p></div>
+</main>
+<footer class="foot"><a href="index.html">Lunell Beauty</a> · <a href="privacy.html">Privacy</a></footer>
+<script src="config.js?v=20261203d"></script>
+<script src="common.js?v=20261203d"></script>
+<script>
+(function(){
+"use strict";
+var BK=window.BK,$=BK.$,esc=BK.esc,sb=BK.sb;
+var t=(new URLSearchParams(location.search).get('t')||'').toLowerCase().replace(/[^0-9a-f-]/g,'');
+var stars=0;
+function show(h){$('#box').innerHTML=h}
+function done(){show('<p class="ok">Thank you!</p><p>Your rating has been sent. We really appreciate it.</p><div id="gboost"></div><p><a class="btn ghost" href="book.html">Book again</a></p>');
+  if(stars>=4&&sb)sb.from('settings').select('google_review_url').eq('id',1).single().then(function(r){var u=r&&r.data&&r.data.google_review_url;if(!u||!/^https:\/\//.test(u))return;
+    $('#gboost').innerHTML='<div class="gboost"><p><b>Would you share that on Google?</b> It takes 30 seconds and really helps other people find us.</p><a class="primary" href="'+esc(u)+'" target="_blank" rel="noopener">Leave a Google review</a></div>'})}
+function form(info){
+  var who=info.staff_name?' with '+esc(info.staff_name):'';
+  var ph=info.staff_photo?'<img class="who-ph rv-ph" src="'+esc(info.staff_photo)+'" alt="">':'';
+  show(ph+'<p class="card-h">Hi '+esc(info.first_name)+', how was it?</p><p class="small">'+esc(info.service_name)+who+', '+esc(BK.longDate(info.date))+'</p>'
+    +'<div class="rv-stars" role="radiogroup" aria-label="Your rating">'+[1,2,3,4,5].map(function(n){return '<button type="button" class="rv-s" role="radio" aria-checked="false" data-s="'+n+'" aria-label="'+n+' star'+(n>1?'s':'')+'">★</button>'}).join('')+'</div>'
+    +'<label>Anything you\'d like to add? <span class="opt">optional</span><textarea id="rvc" rows="4" maxlength="1000"></textarea></label>'
+    +'<button class="primary" id="rvsend" disabled>Send rating</button><p class="msg" id="rvmsg" role="status"></p>');
+}
+function paint(){Array.prototype.forEach.call(document.querySelectorAll('.rv-s'),function(b){var n=+b.getAttribute('data-s');b.classList.toggle('on',n<=stars);b.setAttribute('aria-checked',n===stars?'true':'false')});var s=$('#rvsend');if(s)s.disabled=!stars}
+document.addEventListener('click',async function(e){
+  var b=e.target.closest('button');if(!b)return;
+  if(b.getAttribute('data-s')){stars=+b.getAttribute('data-s');paint();return}
+  if(b.id==='rvsend'){
+    b.disabled=true;$('#rvmsg').textContent='Sending…';
+    var r=await sb.rpc('submit_review',{t:t,stars:stars,note:($('#rvc').value||'').trim()});
+    if(r.error){$('#rvmsg').textContent='Sorry, that didn\'t send – please try again.';b.disabled=false;return}
+    if(r.data==='ok'||r.data==='already')done();
+    else{$('#rvmsg').textContent=r.data==='too_early'?'You can rate this after your appointment.':'Sorry, that link isn\'t valid.';b.disabled=false}
+  }
+});
+async function load(){
+  if(!sb){BK.notConfigured();return}
+  if(t.length!==36){show('<p class="card-h">Link not recognised</p><p class="small">Please use the link from your text message.</p>');return}
+  var r=await sb.rpc('review_info',{t:t});
+  var info=r.data&&r.data[0];
+  if(r.error||!info){show('<p class="card-h">Link not recognised</p><p class="small">Please use the link from your text message.</p>');return}
+  if(info.reviewed){done();return}
+  if(!info.can_review){show('<p class="card-h">Not yet!</p><p class="small">You can leave a rating after your appointment.</p>');return}
+  form(info);
+}
+load();
+})();
+</script>
+</body>
+</html>
