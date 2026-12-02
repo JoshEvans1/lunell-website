@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<script src="theme.js?v=20261202b"></script>
+<link rel="manifest" href="app-site.webmanifest">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Lunell">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<script src="app.js?v=20261202b" defer></script>
+<title>Unsubscribe – Lunell Beauty</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="favicon.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#ead9cc" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#6a5249" media="(prefers-color-scheme: dark)">
+<meta name="color-scheme" content="light dark">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500&family=Jost:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css?v=20261202b">
+</head>
+<body>
+<header class="top band">
+  <div class="wrap">
+    <div class="bar"><h1 class="adminbrand homebrand"><img class="lg-l" src="logo.png" alt="Lunell Beauty" width="900" height="795"><img class="lg-d" src="logo-light.png" alt="" width="900" height="795"><span class="lbl tagl">Your preferences</span></h1></div>
+  </div>
+</header>
+<main class="band wrap">
+  <div class="card revcard" id="box"><p class="small">One moment…</p></div>
+</main>
+<footer class="foot"><a href="index.html">Lunell Beauty</a> · <a href="privacy.html">Privacy</a></footer>
+<script src="config.js?v=20261202b"></script>
+<script src="common.js?v=20261202b"></script>
+<script>
+(function(){
+"use strict";
+var BK=window.BK,$=BK.$,esc=BK.esc,sb=BK.sb;
+var Q=new URLSearchParams(location.search);
+var u=(Q.get('u')||'').toLowerCase().replace(/[^0-9a-f-]/g,''),w=Q.get('w')==='rebook'?'rebook':'offers';
+(async function(){if(!sb){BK.notConfigured();return}
+  if(u.length!==36){$('#box').innerHTML='<p class="card-h">Link not recognised</p>';return}
+  var r=await sb.rpc('unsubscribe',{u:u,what:w});
+  $('#box').innerHTML=r.error||!r.data?'<p class="card-h">Link not recognised</p><p class="small">Please call us and we\'ll take you off the list.</p>'
+    :'<p class="ok">Done</p><p>'+(w==='rebook'?'You won\'t get any more "time to rebook" reminders.':'You won\'t get any more offers from us.')+' Your bookings aren\'t affected.</p><p><a class="btn ghost" href="index.html">Back to the website</a></p>'})();
+})();
+</script>
+</body>
+</html>

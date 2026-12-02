@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<script src="theme.js?v=20261202b"></script>
+<link rel="manifest" href="app-site.webmanifest">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Lunell">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<script src="app.js?v=20261202b" defer></script>
+<title>Gift voucher – Lunell Beauty</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="favicon.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#ead9cc" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#6a5249" media="(prefers-color-scheme: dark)">
+<meta name="color-scheme" content="light dark">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500&family=Jost:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css?v=20261202b">
+</head>
+<body>
+<header class="top band">
+  <div class="wrap">
+    <div class="bar"><h1 class="adminbrand homebrand"><img class="lg-l" src="logo.png" alt="Lunell Beauty" width="900" height="795"><img class="lg-d" src="logo-light.png" alt="" width="900" height="795"><span class="lbl tagl">Gift voucher</span></h1></div>
+  </div>
+</header>
+<main class="band wrap">
+  <div id="box" class="vwrap"><p class="small">Loading…</p></div>
+</main>
+<footer class="foot"><a href="index.html">Lunell Beauty</a> · <a href="privacy.html">Privacy</a></footer>
+<script src="config.js?v=20261202b"></script>
+<script src="common.js?v=20261202b"></script>
+<script>
+(function(){
+"use strict";
+var BK=window.BK,$=BK.$,esc=BK.esc,sb=BK.sb;
+var Q=new URLSearchParams(location.search);
+var t=(Q.get('t')||'').toLowerCase().replace(/[^0-9a-f-]/g,'');
+(async function(){if(!sb){BK.notConfigured();return}
+  var r=t.length===36?await sb.rpc('voucher_info',{t:t}):{};var v=r&&r.data;
+  if(!v){$('#box').innerHTML=Q.get('paid')?'<div class="card revcard"><p class="card-h">Thank you!</p><p>Your payment went through. Your voucher is on its way to your email, so check there in a minute.</p></div>':'<div class="card revcard"><p class="card-h">Voucher not found</p><p class="small">Please use the link from your email.</p></div>';return}
+  $('#box').innerHTML=(Q.get('paid')?'<p class="ok noprint">Thank you! We\'ve emailed this to you too.</p>':'')
+    +'<div class="voucher"><p class="v-biz">'+esc(v.business||'')+'</p><p class="v-t">Gift voucher</p><p class="v-amt">£'+esc(Number(v.amount).toFixed(2).replace(/\.00$/,''))+'</p>'
+    +(v.to_name?'<p class="v-to">For '+esc(v.to_name)+'</p>':'')+(v.message?'<p class="v-msg">“'+esc(v.message)+'”</p>':'')+(v.buyer_name?'<p class="v-from">From '+esc(v.buyer_name)+'</p>':'')
+    +'<p class="v-code">'+esc(v.code)+'</p><p class="v-small">'+(v.status==='active'?(Number(v.balance)<Number(v.amount)?'£'+Number(v.balance).toFixed(2)+' left · ':'')+(v.expires_on?'Valid until '+esc(BK.longDate(v.expires_on)):''):v.status==='used'?'Fully used':'Not valid')+'</p>'
+    +'<p class="v-small">Quote this code when you book or pay.</p></div>'
+    +'<p class="noprint" style="text-align:center;margin-top:18px"><button class="ghost" onclick="window.print()" style="padding:0 20px">Print</button> <a class="btn primary" href="book.html">Book now</a></p>'})();
+})();
+</script>
+</body>
+</html>

@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<script src="theme.js?v=20261201f"></script>
+<script src="theme.js?v=20261202b"></script>
 <link rel="manifest" href="app-site.webmanifest">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Lunell">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<script src="app.js?v=20261201f" defer></script>
+<script src="app.js?v=20261202b" defer></script>
 <title>Book online – Lunell Beauty</title>
 <meta name="description" content="Book your appointment online.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -20,7 +20,7 @@
 <meta name="theme-color" content="#ead9cc" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#6a5249" media="(prefers-color-scheme: dark)">
 <meta name="color-scheme" content="light dark">
-<link rel="stylesheet" href="style.css?v=20261201f">
+<link rel="stylesheet" href="style.css?v=20261202b">
 <script>
 /* Shows any loading problem on the page (helps with older browsers) */
 (function(){
@@ -63,18 +63,20 @@
         <label><span>Email <span class="opt">optional</span></span><input name="cemail" type="email" autocomplete="email" maxlength="120"></label>
         <label><span>Notes <span class="opt">optional</span></span><textarea name="cnotes" rows="2" maxlength="500"></textarea></label>
         <label class="hp" aria-hidden="true">Website<input name="website" tabindex="-1" autocomplete="off"></label>
+        <p class="note ptnote" id="ptNote" hidden></p>
+        <label class="chkline" id="offersOpt" hidden><input type="checkbox" name="coffers"> Send me offers and news now and then <span class="opt">you can stop any time</span></label>
         <button class="primary" id="bookBtn" disabled>Confirm booking</button>
-        <p class="small" style="margin:0">We'll text you a confirmation and a reminder before your appointment. <a href="privacy.html">Privacy</a></p>
+        <p class="small" style="margin:0" id="txtNote">We'll text you a confirmation and a reminder before your appointment. <a href="privacy.html">Privacy</a></p>
         <p id="bookMsg" class="msg" role="status"></p>
       </form>
       <div id="done" hidden></div>
     </aside>
   </section>
 </main>
-<footer class="foot"><a href="privacy.html">Privacy</a> · <a href="admin.html">Owner login</a></footer>
+<footer class="foot"><a href="vouchers.html">Gift vouchers</a> · <a href="privacy.html">Privacy</a> · <a href="admin.html">Owner login</a></footer>
 
-<script src="config.js?v=20261201f"></script>
-<script src="common.js?v=20261201f"></script>
+<script src="config.js?v=20261202b"></script>
+<script src="common.js?v=20261202b"></script>
 <script>
 (function(){
 "use strict";
@@ -130,7 +132,7 @@ function renderServices(){
 function renderDates(){
   const svc=curSvc(),el=$('#dateStrip'),sl=el.scrollLeft;
   el.innerHTML=days().map(ds=>{const all=slots(ds,svc?+svc.mins:15),h=all.length>0,free=all.some(s=>s.free);const d=new Date(ds+'T12:00:00Z');
-    return `<button type="button" class="day${sel.date===ds?' on':''}" data-date="${ds}"${free?'':' disabled'} aria-label="${esc(longDate(ds))}"><span>${DAYS[dow(ds)]}</span><b>${d.getUTCDate()}</b><span>${!h?'Closed':!free?'Full':MON[d.getUTCMonth()]}</span></button>`}).join('');
+    return `<button type="button" class="day${sel.date===ds?' on':''}" data-date="${ds}"${free||(h&&S.x&&S.x.waitlist)?'':' disabled'} aria-label="${esc(longDate(ds))}"><span>${DAYS[dow(ds)]}</span><b>${d.getUTCDate()}</b><span>${!h?'Closed':!free?'Full':MON[d.getUTCMonth()]}</span></button>`}).join('');
   el.scrollLeft=sl;
 }
 function renderTimes(){
@@ -141,7 +143,15 @@ function renderTimes(){
   if(sel.time!=null&&!fr.some(s=>s.t===sel.time))sel.time=null;
   const g=[['Morning',0,720],['Afternoon',720,1020],['Evening',1020,1440]];
   el.innerHTML=fr.length?g.map(([n,a,b])=>{const x=fr.filter(s=>s.t>=a&&s.t<b);return x.length?`<div class="tg"><h3>${n}</h3><div class="slots">${x.map(s=>`<button type="button" class="slot${sel.time===s.t?' on':''}" data-t="${s.t}">${hm(s.t)}</button>`).join('')}</div></div>`:''}).join('')
-  :'<p class="empty">Fully booked that day – try another.</p>';
+  :(S.x&&S.x.waitlist&&slots(sel.date,+svc.mins).length?`<div class="wl"><p><b>Fully booked that day.</b> Join the waiting list and we'll text you if a space opens up. First to book gets it.</p>
+      <form id="wlForm" class="wlf" novalidate><input name="wname" placeholder="Your name" autocomplete="name" maxlength="80" aria-label="Your name"><input name="wphone" type="tel" placeholder="Mobile number" autocomplete="tel" aria-label="Mobile number"><button class="primary">Join the waiting list</button></form><p class="msg" id="wlMsg" role="status"></p></div>`
+    :'<p class="empty">Fully booked that day – try another.</p>');
+}
+function renderNotes(){
+  const svc=curSvc(),pt=svc&&S.x&&(S.x.patch_services||[]).find(p=>p.id===svc.id),n=$('#ptNote');
+  if(n){n.hidden=!pt;if(pt)n.innerHTML=`This treatment needs a patch test at least 48 hours before.${S.x.patch_test_service&&S.x.patch_test_service!==svc.id?` New client, or not had one recently? <button type="button" class="linkbtn" data-svc="${esc(S.x.patch_test_service)}">Book a patch test first</button>.`:''}`}
+  const o=$('#offersOpt');if(o)o.hidden=!(BK.feat&&BK.feat('offers'));
+  const tn=$('#txtNote');if(tn&&BK.feat&&!BK.feat('texts')&&tn.firstChild&&tn.firstChild.nodeType===3)tn.firstChild.nodeValue='You’ll see your booking confirmed straight away'+(BK.feat('texts')?'':', and get an email if you add your address')+'. ';
 }
 function renderSum(){
   const s=curSvc(),t=sel.time;
@@ -160,7 +170,7 @@ function renderWho(){
   $('#whoList').innerHTML=`<div class="whos">`+card('any','<span class="who-ph who-any" aria-hidden="true">✦</span>','Anyone available','','Shares bookings between the team')
     +able.map(p=>card(p.id,face(p),p.name,stars(p),p.bio)).join('')+`</div>`;
 }
-function render(){if(!S.cfg)return;header(S.cfg);document.title=(S.cfg.business_name||'Book')+' – book online';renderServices();renderWho();renderDates();renderTimes();renderSum()}
+function render(){if(!S.cfg)return;header(S.cfg);document.title=(S.cfg.business_name||'Book')+' – book online';renderServices();renderWho();renderDates();renderTimes();renderSum();renderNotes()}
 
 async function loadBusy(){
   if(!S.cfg)return;const now=localNow(S.cfg.timezone);
@@ -173,6 +183,11 @@ async function load(){
   S.cfg=c.data;S.services=s.data||[];
   const tm=await sb.rpc('staff_public');S.team=tm.error||!Array.isArray(tm.data)?[]:tm.data;
   if(staffMode())S.services=S.services.filter(x=>ableFor(x).length>0); // hide treatments nobody is taking bookings for
+  const xr=await sb.rpc('extras_public');S.x=xr.error?null:xr.data;
+  const Q=new URLSearchParams(location.search),qs=Q.get('s'),qd=Q.get('d'),qp=Q.get('p');
+  if(qs&&S.services.some(x=>x.id===qs)){sel.svc=qs;sel.cat=catOf(S.services.find(x=>x.id===qs))}
+  if(qd&&/^\d{4}-\d{2}-\d{2}$/.test(qd))sel.date=qd;
+  if(qp)sel.who=qp;
   note('');render();await loadBusy();
 }
 
@@ -183,11 +198,11 @@ async function book(f){
   if(!BK.ukPhone(phone)){msg.textContent='That mobile number doesn’t look right – e.g. 07700 900123.';return}
   btn.disabled=true;msg.textContent='Booking…';
   try{
-    const r=await call('book',{service_id:svc.id,staff_id:staffMode()?(sel.who||'any'):'',date:sel.date,start_min:sel.time,name,phone,email:f.cemail.value.trim(),notes:f.cnotes.value.trim(),website:f.website.value});
+    const r=await call('book',{service_id:svc.id,staff_id:staffMode()?(sel.who||'any'):'',date:sel.date,start_min:sel.time,name,phone,email:f.cemail.value.trim(),notes:f.cnotes.value.trim(),website:f.website.value,offers:!!(f.coffers&&f.coffers.checked&&!$('#offersOpt').hidden)});
     const b=r.booking||{};
     try{localStorage.setItem('bk-me',JSON.stringify({name,phone,email:f.cemail.value.trim()}))}catch(e){}
     f.cnotes.value='';msg.textContent='';
-    $('#done').innerHTML=`<p class="ok">You're booked in.</p><p>${esc(b.service||svc.name)}${b.staff?' with '+esc(b.staff):''}<br><b>${esc(longDate(sel.date))}, ${hm(sel.time)}–${hm(sel.time+(+svc.mins))}</b><br>${esc(price(svc.price,svc.price_from))}</p><p class="small">${r.texted?'We’ve texted you a confirmation with a link to cancel if you need to.':'Your booking is saved. If you need to change it, please get in touch.'}</p>`+BK.calButtons({title:(b.service||svc.name)+' – '+(S.cfg.business_name||''),date:sel.date,start_min:sel.time,end_min:sel.time+(+svc.mins),tz:S.cfg.timezone,location:S.cfg.address||'',details:b.staff?'With '+b.staff:'',token:b.token,manage:b.token?location.origin+'/cancel.html?t='+b.token:''})+`<button type="button" class="ghost" id="again">Book another</button>`;
+    $('#done').innerHTML=`<p class="ok">You're booked in.</p><p>${esc(b.service||svc.name)}${b.staff?' with '+esc(b.staff):''}<br><b>${esc(longDate(sel.date))}, ${hm(sel.time)}–${hm(sel.time+(+svc.mins))}</b><br>${esc(price(svc.price,svc.price_from))}</p><p class="small">${r.texted?'We’ve texted you a confirmation with a link to cancel if you need to.':'Your booking is saved. If you need to change it, please get in touch.'}</p>`+BK.calButtons({title:(b.service||svc.name)+' – '+(S.cfg.business_name||''),date:sel.date,start_min:sel.time,end_min:sel.time+(+svc.mins),tz:S.cfg.timezone,location:S.cfg.address||'',details:b.staff?'With '+b.staff:'',token:b.token,manage:b.token?location.origin+'/cancel.html?t='+b.token:''})+(r.booking&&r.booking.forms?`<div class="note formnote"><span><b>One more thing:</b> please fill in your consultation form before your visit.</span><a class="btn primary" href="form.html?t=${esc(b.token)}">Fill in my form</a></div>`:'')+`<button type="button" class="ghost" id="again">Book another</button>`;
     f.hidden=true;$('#sum').hidden=true;$('#done').hidden=false;sel.time=null;loadBusy();
   }catch(err){msg.textContent=err.message;if(err.status===409){sel.time=null;loadBusy()}}
   finally{renderSum()}
@@ -204,6 +219,12 @@ document.addEventListener('click',e=>{
   if(t.id==='again'){$('#done').hidden=true;$('#sum').hidden=false;$('#bookForm').hidden=false}
 });
 $('#bookForm').addEventListener('submit',e=>{e.preventDefault();book(e.target)});
+document.addEventListener('submit',async e=>{if(e.target.id!=='wlForm')return;e.preventDefault();const f=e.target,m=$('#wlMsg'),svc=curSvc();
+  const nm=f.wname.value.trim(),ph=f.wphone.value.trim();if(nm.length<2||!BK.ukPhone(ph)){m.textContent='Please add your name and a mobile number.';return}
+  m.textContent='Adding you…';const r=await sb.rpc('join_waitlist',{p_date:sel.date,p_service:svc.id,p_staff:staffMode()&&sel.who&&sel.who!=='any'?sel.who:null,p_name:nm,p_phone:ph,p_email:''});
+  if(r.error){m.textContent=(r.error.message||'Sorry, that didn’t work.').replace(/^.*?: /,'');return}
+  f.hidden=true;m.textContent='You’re on the waiting list for '+longDate(sel.date)+'. We’ll text you if a space opens up.';
+  try{localStorage.setItem('bk-me',JSON.stringify(Object.assign(JSON.parse(localStorage.getItem('bk-me')||'{}'),{name:nm,phone:ph})))}catch(x){}});
 try{const me=JSON.parse(localStorage.getItem('bk-me')||'null');if(me){const f=$('#bookForm');f.cname.value=me.name||'';f.cphone.value=me.phone||'';f.cemail.value=me.email||''}}catch(e){}
 
 if(!sb)BK.notConfigured();

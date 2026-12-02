@@ -32,6 +32,10 @@ window.BK = (() => {
     Query.prototype.eq = function (col, v) { this.filters.push(encodeURIComponent(col) + "=eq." + encodeURIComponent(v)); return this; };
     Query.prototype.ilike = function (col, pattern) { this.filters.push(encodeURIComponent(col) + "=ilike." + encodeURIComponent(pattern)); return this; };
     Query.prototype["in"] = function (col, list) { this.filters.push(encodeURIComponent(col) + "=in.(" + list.map(function (v) { return encodeURIComponent('"' + String(v).replace(/"/g, "") + '"'); }).join(",") + ")"); return this; };
+    Query.prototype.gte = function (col, v) { this.filters.push(encodeURIComponent(col) + "=gte." + encodeURIComponent(v)); return this; };
+    Query.prototype.lte = function (col, v) { this.filters.push(encodeURIComponent(col) + "=lte." + encodeURIComponent(v)); return this; };
+    Query.prototype.neq = function (col, v) { this.filters.push(encodeURIComponent(col) + "=neq." + encodeURIComponent(v)); return this; };
+    Query.prototype.upsert = function (row) { this.method = "POST"; this.body = row; this.merge = true; return this; };
     Query.prototype.limit = function (n) { this.filters.push("limit=" + (+n || 0)); return this; };
     Query.prototype.order = function (col) { this.orders.push(col); return this; };
     Query.prototype.single = function () { this.one = true; return this; };
@@ -44,7 +48,7 @@ window.BK = (() => {
       if (this.orders.length) q.push("order=" + this.orders.map(encodeURIComponent).join(","));
       var extra = {};
       if (this.one) extra.Accept = "application/vnd.pgrst.object+json";
-      if (this.method !== "GET") extra.Prefer = this.ret ? "return=representation" : "return=minimal";
+      if (this.method !== "GET") extra.Prefer = (this.ret ? "return=representation" : "return=minimal") + (this.merge ? ",resolution=merge-duplicates" : "");
       try {
         var r = await fetch(URL + "/rest/v1/" + this.t + (q.length ? "?" + q.join("&") : ""), { method: this.method, headers: await headers(extra), body: this.body ? JSON.stringify(this.body) : undefined });
         var j = await readJson(r);
@@ -102,6 +106,16 @@ window.BK = (() => {
             var j = await readJson(r);
             return r.ok ? { data: { path: path }, error: null } : { data: null, error: j || { message: "Upload failed" } };
           } catch (e) { return { data: null, error: { message: String(e) } }; }
+        },
+        sign: async function (bucket, path, secs) {
+          try {
+            var r = await fetch(URL + "/storage/v1/object/sign/" + bucket + "/" + path, { method: "POST", headers: await headers({ "Content-Type": "application/json" }), body: JSON.stringify({ expiresIn: secs || 3600 }) });
+            var j = await readJson(r);
+            return r.ok && j && (j.signedURL || j.signedUrl) ? URL + "/storage/v1" + (j.signedURL || j.signedUrl) : null;
+          } catch (e) { return null; }
+        },
+        remove: async function (bucket, path) {
+          try { var r = await fetch(URL + "/storage/v1/object/" + bucket + "/" + path, { method: "DELETE", headers: await headers() }); return r.ok; } catch (e) { return false; }
         },
         publicUrl: function (bucket, path) { return URL + "/storage/v1/object/public/" + bucket + "/" + path; },
       },
@@ -231,6 +245,7 @@ window.BK = (() => {
     // Menus and footers
     each('a[href="gallery.html"]', function (a) { if (!a.closest(".tab-book")) a.hidden = !on("page_gallery"); });
     each('a[href="services.html"]', function (a) { a.hidden = !on("page_services"); });
+    each('a[href="vouchers.html"]', function (a) { a.hidden = !on("vouchers"); });
     // Not on Google until the website provider switches it on
     if (s.search_visible !== true && !document.querySelector('meta[name="robots"]')) { var mr = document.createElement("meta"); mr.name = "robots"; mr.content = "noindex, nofollow"; document.head.appendChild(mr); }
     each('a[href="about.html"]', function (a) { a.hidden = !on("page_about"); if (s.about_label && !a.hasAttribute("data-keep")) a.textContent = s.about_label; });
@@ -254,7 +269,7 @@ window.BK = (() => {
     if (!c) return cached; // not set up yet (14_platform.sql) – keep Lunell's defaults
     var team = r[1] && Array.isArray(r[1].data) ? r[1].data.length : 1;
     var site = { theme: c.theme, font: c.font, logo_url: c.logo_url, logo_dark_url: c.logo_dark_url, credit_text: c.credit_text, credit_url: c.credit_url,
-      features: c.features, plan: c.plan, plan_name: (c.plans && c.plans[c.plan] && c.plans[c.plan].name) || "", lock_name: !!c.lock_name, search_visible: c.search_visible === true, about_label: team > 1 ? "About us" : "About me" };
+      features: c.features, plan: c.plan, plan_name: (c.plans && c.plans[c.plan] && c.plans[c.plan].name) || "", lock_name: !!c.lock_name, search_visible: c.search_visible === true, max_staff: c.max_staff == null ? null : +c.max_staff, about_label: team > 1 ? "About us" : "About me" };
     BK.site = site;
     if (window.LBTheme) window.LBTheme.save(site);
     whenReady(function () { applyPage(site); });

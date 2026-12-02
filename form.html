@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<script src="theme.js?v=20261202b"></script>
+<link rel="manifest" href="app-site.webmanifest">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Lunell">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<script src="app.js?v=20261202b" defer></script>
+<title>Consultation form – Lunell Beauty</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="favicon.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#ead9cc" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#6a5249" media="(prefers-color-scheme: dark)">
+<meta name="color-scheme" content="light dark">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500&family=Jost:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css?v=20261202b">
+</head>
+<body>
+<header class="top band">
+  <div class="wrap">
+    <div class="bar"><h1 class="adminbrand homebrand"><img class="lg-l" src="logo.png" alt="Lunell Beauty" width="900" height="795"><img class="lg-d" src="logo-light.png" alt="" width="900" height="795"><span class="lbl tagl">Consultation form</span></h1></div>
+  </div>
+</header>
+<main class="band wrap">
+  <div class="card formcard" id="box"><p class="small">Loading…</p></div>
+</main>
+<footer class="foot"><a href="index.html">Lunell Beauty</a> · <a href="privacy.html">Privacy</a></footer>
+<script src="config.js?v=20261202b"></script>
+<script src="common.js?v=20261202b"></script>
+<script>
+(function(){
+"use strict";
+var BK=window.BK,$=BK.$,esc=BK.esc,sb=BK.sb;
+var Q=new URLSearchParams(location.search);
+var t=(Q.get('t')||'').toLowerCase().replace(/[^0-9a-f-]/g,''),D=null,idx=0;
+function show(h){$('#box').innerHTML=h}
+function field(q){var id='f_'+esc(q.id),req=q.required?'':' <span class="opt">optional</span>';
+  if(q.type==='yesno')return '<fieldset class="fq"><legend>'+esc(q.label)+req+'</legend><div class="yn"><label><input type="radio" name="'+esc(q.id)+'" value="yes"'+(q.required?' required':'')+'> Yes</label><label><input type="radio" name="'+esc(q.id)+'" value="no"> No</label></div></fieldset>';
+  if(q.type==='long')return '<label class="fq">'+esc(q.label)+req+'<textarea name="'+esc(q.id)+'" rows="3" maxlength="2000"'+(q.required?' required':'')+'></textarea></label>';
+  if(q.type==='date')return '<label class="fq">'+esc(q.label)+req+'<input type="date" name="'+esc(q.id)+'"'+(q.required?' required':'')+'></label>';
+  return '<label class="fq">'+esc(q.label)+req+'<input name="'+esc(q.id)+'" maxlength="300"'+(q.required?' required':'')+'></label>'}
+function render(){
+  var f=D.forms[idx];if(!f){show('<p class="ok">All done, thank you!</p><p>We\'ve got everything we need for your '+esc(D.booking.service)+'. See you soon.</p><p><a class="btn ghost" href="index.html">Back to the website</a></p>');return}
+  show('<p class="card-h">'+esc(f.name)+'</p><p class="small">'+esc(D.booking.service)+', '+esc(BK.longDate(D.booking.date))+(D.forms.length>1?' · form '+(idx+1)+' of '+D.forms.length:'')+'</p>'+(f.intro?'<p>'+esc(f.intro)+'</p>':'')
+    +'<form id="ff" novalidate>'+f.questions.map(field).join('')
+    +'<label class="fq">Type your full name to confirm your answers are true<input name="__sign" autocomplete="name" required maxlength="120"></label>'
+    +'<button class="primary">Send</button><p class="msg" id="fmsg" role="status"></p></form>')}
+document.addEventListener('submit',async function(e){if(e.target.id!=='ff')return;e.preventDefault();
+  var f=D.forms[idx],fm=e.target,ans={},miss=null;
+  f.questions.forEach(function(q){var v='';if(q.type==='yesno'){var c=fm.querySelector('input[name="'+q.id+'"]:checked');v=c?c.value:''}else v=(fm.elements[q.id].value||'').trim();ans[q.id]=v;if(q.required&&!v&&!miss)miss=q.label});
+  if(miss){$('#fmsg').textContent='Please answer: '+miss;return}
+  var sign=(fm.elements.__sign.value||'').trim();if(sign.length<2){$('#fmsg').textContent='Please type your name to sign.';return}
+  $('#fmsg').textContent='Sending…';
+  var r=await sb.rpc('submit_form',{t:t,p_template:f.id,p_answers:ans,p_signed:sign});
+  if(r.error){$('#fmsg').textContent=(r.error.message||'Sorry, that didn\'t send.').replace(/^.*?: /,'');return}
+  idx++;render();window.scrollTo(0,0)});
+async function load(){
+  if(!sb){BK.notConfigured();return}
+  if(t.length!==36){show('<p class="card-h">Link not recognised</p><p class="small">Please use the link from your booking text or email.</p>');return}
+  var r=await sb.rpc('forms_for_booking',{t:t});D=r.data;
+  if(r.error||!D){show('<p class="card-h">Link not recognised</p><p class="small">Please use the link from your booking text or email.</p>');return}
+  if(D.booking.status==='cancelled'){show('<p class="card-h">This booking was cancelled</p><p><a class="btn ghost" href="book.html">Book again</a></p>');return}
+  if(!D.forms.length){show('<p class="ok">Nothing to fill in</p><p>You\'re all set for your '+esc(D.booking.service)+'. See you soon!</p>');return}
+  render()}
+load();
+})();
+</script>
+</body>
+</html>

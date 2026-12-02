@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<script src="theme.js?v=20261202b"></script>
+<link rel="manifest" href="app-site.webmanifest">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Lunell">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<script src="app.js?v=20261202b" defer></script>
+<title>Gift vouchers – Lunell Beauty</title>
+<link rel="icon" href="favicon.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#ead9cc" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#6a5249" media="(prefers-color-scheme: dark)">
+<meta name="color-scheme" content="light dark">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500&family=Jost:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css?v=20261202b">
+</head>
+<body data-feature="vouchers">
+<header class="top band">
+  <div class="wrap">
+    <div class="bar"><h1 class="adminbrand homebrand"><img class="lg-l" src="logo.png" alt="Lunell Beauty" width="900" height="795"><img class="lg-d" src="logo-light.png" alt="" width="900" height="795"><span class="lbl tagl">Gift vouchers</span></h1></div>
+  </div>
+</header>
+<main class="band wrap">
+  <section class="card formcard" id="vBox"><p class="small">Loading…</p></section>
+  <section class="card formcard" id="pBox" hidden></section>
+</main>
+<footer class="foot"><a href="index.html">Lunell Beauty</a> · <a href="privacy.html">Privacy</a></footer>
+<script src="config.js?v=20261202b"></script>
+<script src="common.js?v=20261202b"></script>
+<script>
+(function(){
+"use strict";
+var BK=window.BK,$=BK.$,esc=BK.esc,sb=BK.sb;
+var Q=new URLSearchParams(location.search);
+var X=null,amt=0;
+function money(n){return '£'+Number(n).toFixed(2).replace(/\.00$/,'')}
+function vForm(){var amts=String(X.voucher_amounts||'25,50,75,100').split(',').map(function(x){return +x}).filter(function(x){return x>=5});
+  return '<p class="card-h">Gift vouchers</p><p>Treat someone to something lovely. Vouchers are valid for '+(X.voucher_months||12)+' months and can be used on any treatment.</p>'
+   +(X.online?'<form id="vf" novalidate><div class="amts" role="group" aria-label="Amount">'+amts.map(function(a){return '<button type="button" class="amt" data-a="'+a+'" aria-pressed="false">'+money(a)+'</button>'}).join('')+'<label class="amt-other">Other £<input name="other" inputmode="decimal" maxlength="6"></label></div>'
+     +'<div class="grid2"><label>Who\'s it for? <span class="opt">optional</span><input name="to_name" maxlength="80"></label><label>Your name<input name="name" autocomplete="name" required maxlength="80"></label>'
+     +'<label>Your email <span class="opt">we send the voucher here</span><input name="email" type="email" autocomplete="email" required maxlength="120"></label><label>Your mobile <span class="opt">optional</span><input name="phone" type="tel" autocomplete="tel"></label>'
+     +'<label class="full">Message <span class="opt">optional, printed on the voucher</span><input name="message" maxlength="300"></label></div>'
+     +'<label class="hp" aria-hidden="true">Website<input name="website" tabindex="-1" autocomplete="off"></label>'
+     +'<button class="primary" id="vgo">Buy voucher</button><p class="msg" id="vmsg" role="status"></p></form>'
+    :'<p class="note">Vouchers are available in the salon. Pop in or give us a call and we\'ll sort one for you.</p>')}
+function pList(){var L=(X.packages_list||[]);if(!L.length)return '';
+  return '<p class="card-h">Packages</p><p>Save when you book a course of treatments.</p>'+L.map(function(p){
+    return '<div class="pkg"><div><b>'+esc(p.name)+'</b><div class="small">'+p.sessions+' sessions'+(p.service?' of '+esc(p.service):'')+(p.description?' · '+esc(p.description):'')+'</div></div><div class="pkg-r"><b>'+money(p.price)+'</b>'
+     +(X.online&&p.online?'<button type="button" class="ab ab-pay" data-pk="'+esc(p.id)+'">Buy</button>':'<span class="small">Ask in the salon</span>')+'</div></div>'}).join('')
+   +'<form id="pf" hidden novalidate><p><b id="pfName"></b></p><div class="grid2"><label>Your name<input name="name" autocomplete="name" required></label><label>Mobile <span class="opt">the number you book with</span><input name="phone" type="tel" autocomplete="tel" required></label><label class="full">Email<input name="email" type="email" autocomplete="email" required></label></div><button class="primary">Pay</button><p class="msg" id="pmsg" role="status"></p></form>'}
+document.addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;
+  if(b.dataset.a){amt=+b.dataset.a;Array.prototype.forEach.call(document.querySelectorAll('.amt'),function(x){x.setAttribute('aria-pressed',x===b?'true':'false')});$('#vf').elements.other.value='';return}
+  if(b.dataset.pk){var p=X.packages_list.filter(function(x){return x.id===b.dataset.pk})[0];var f=$('#pf');f.hidden=false;f.dataset.pk=p.id;$('#pfName').textContent=p.name+' – '+money(p.price);f.scrollIntoView({behavior:'smooth',block:'center'})}});
+document.addEventListener('input',function(e){if(e.target.name==='other'){amt=parseFloat(e.target.value)||0;Array.prototype.forEach.call(document.querySelectorAll('.amt'),function(x){x.setAttribute('aria-pressed','false')})}});
+async function buy(body,msg){msg.textContent='Taking you to payment…';var r=await sb.functions.invoke('shop',{body:body}),d=r.data;if(r.error&&r.error.context){try{d=await r.error.context.json()}catch(x){}}if(d&&d.url){location.href=d.url;return}msg.textContent=(d&&d.error)||'Sorry, something went wrong. Please try again.'}
+document.addEventListener('submit',function(e){var f=e.target;e.preventDefault();
+  if(f.id==='vf'){if(!(amt>=5)){$('#vmsg').textContent='Pick an amount.';return}buy({action:'voucher',amount:amt,name:f.name.value.trim(),email:f.email.value.trim(),phone:f.phone.value.trim(),to_name:f.to_name.value.trim(),message:f.message.value.trim(),website:f.website.value},$('#vmsg'))}
+  if(f.id==='pf')buy({action:'package',package_id:f.dataset.pk,name:f.name.value.trim(),email:f.email.value.trim(),phone:f.phone.value.trim()},$('#pmsg'))});
+(async function(){if(!sb){BK.notConfigured();return}
+  var r=await sb.rpc('extras_public');X=r.data;
+  if(r.error||!X||!X.vouchers){$('#vBox').innerHTML='<p class="card-h">Gift vouchers</p><p>Ask us in the salon about gift vouchers.</p>';return}
+  if(Q.get('bought'))$('#vBox').insertAdjacentHTML('beforebegin','<p class="ok card" style="padding:16px 20px">Thank you! Your package is ready. We\'ve emailed you the details.</p>');
+  $('#vBox').innerHTML=vForm();var pl=pList();if(pl){$('#pBox').hidden=false;$('#pBox').innerHTML=pl}})();
+})();
+</script>
+</body>
+</html>

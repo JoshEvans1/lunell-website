@@ -1,4 +1,5 @@
-/* Lunell home-screen app helper: registers the service worker and explains how to install. */
+/* Home-screen app helper: registers the service worker and explains how to install. */
+function APPN() { var c = window.BOOKING_CONFIG || {}, s = window.BK && window.BK.site; return c.NAME || (document.querySelector("img.lg-l") || {}).alt || "our"; }
 (function () {
   "use strict";
   var ua = navigator.userAgent || "";
@@ -22,10 +23,10 @@
   function appOn() { var c = window.BK && window.BK.site; var f = c && c.features; return !f || f.app !== false; }
   function render(box, isDiary) {
     if (!box) return;
-    if (!appOn()) { box.innerHTML = '<p class="app-note">The Lunell app isn’t part of this plan.</p>'; return; }
-    if (standalone) { box.innerHTML = '<p class="app-ok">✓ You’re using the Lunell app.</p>'; return; }
-    box.innerHTML = '<p class="app-lead">Add Lunell to your home screen and it opens like an app – full screen, with its own icon.</p>' +
-      (deferred ? '<button type="button" class="ab ab-pay app-install"><span class="ai" aria-hidden="true">+</span>Install the Lunell app</button>' : steps(isDiary));
+    if (!appOn()) { box.innerHTML = '<p class="app-note">The ' + APPN() + ' app isn’t part of this plan.</p>'; return; }
+    if (standalone) { box.innerHTML = '<p class="app-ok">✓ You’re using the ' + APPN() + ' app.</p>'; return; }
+    box.innerHTML = '<p class="app-lead">Add ' + APPN() + ' to your home screen and it opens like an app – full screen, with its own icon.</p>' +
+      (deferred ? '<button type="button" class="ab ab-pay app-install"><span class="ai" aria-hidden="true">+</span>Install the ' + APPN() + ' app</button>' : steps(isDiary));
     var b = box.querySelector(".app-install");
     if (b) b.addEventListener("click", function () {
       if (!deferred) return; deferred.prompt();
@@ -38,10 +39,10 @@
   document.addEventListener("DOMContentLoaded", function () {
     var foot = document.querySelector(".foot");
     if (!foot || standalone || document.body.hasAttribute("data-noapp") || !(ios || android) || !appOn()) return;
-    var a = document.createElement("a"); a.href = "#"; a.className = "app-link"; a.textContent = "Get the Lunell app";
+    var a = document.createElement("a"); a.href = "#"; a.className = "app-link"; a.textContent = "Get the "+APPN()+" app";
     foot.appendChild(document.createTextNode(" · ")); foot.appendChild(a);
     var panel = document.createElement("div"); panel.className = "app-panel"; panel.hidden = true;
-    panel.innerHTML = '<div class="app-card" role="dialog" aria-modal="true" aria-label="Get the Lunell app"><button type="button" class="app-x" aria-label="Close">×</button><img src="/icon-192.png" alt="" width="64" height="64"><p class="app-title">Lunell on your home screen</p><div class="app-box"></div></div>';
+    panel.innerHTML = '<div class="app-card" role="dialog" aria-modal="true" aria-label="Get the ' + APPN() + ' app"><button type="button" class="app-x" aria-label="Close">×</button><img src="/icon-192.png" alt="" width="64" height="64"><p class="app-title">Lunell on your home screen</p><div class="app-box"></div></div>';
     document.body.appendChild(panel);
     var box = panel.querySelector(".app-box");
     a.addEventListener("click", function (e) { e.preventDefault(); render(box, false); panel.hidden = false; });

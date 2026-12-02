@@ -10,6 +10,16 @@ window.BKDemo = (function () {
     return "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
   }
   var HOURS_STD = { "0": null, "1": [540, 1080], "2": [540, 1080], "3": [540, 1200], "4": [540, 1200], "5": [540, 1080], "6": [540, 960] };
+  // One demo per plan, so people can see exactly what they'd get
+  var PLAN = { nails: "starter", barber: "plus", salon: "pro" };
+  var PLANS = {
+    starter: { name: "Starter", price: 29, max: 1, f: { page_gallery: true, page_about: true, page_services: true, home_reviews: false, tab_clients: true, tab_reviews: false, tab_services: true, payments: false, staff_accounts: false, phone_calendar: false, app: false, texts: false, forms: true, rebooking: false, waitlist: false, vouchers: false, offers: false, colours: false } },
+    plus: { name: "Plus", price: 45, max: 3, f: { page_gallery: true, page_about: true, page_services: true, home_reviews: true, tab_clients: true, tab_reviews: true, tab_services: true, payments: false, staff_accounts: true, phone_calendar: true, app: true, texts: true, forms: true, rebooking: true, waitlist: true, vouchers: true, offers: true, colours: true } },
+    pro: { name: "Pro", price: 65, max: 20, f: { page_gallery: true, page_about: true, page_services: true, home_reviews: true, tab_clients: true, tab_reviews: true, tab_services: true, payments: true, staff_accounts: true, phone_calendar: true, app: true, texts: true, forms: true, rebooking: true, waitlist: true, vouchers: true, offers: true, colours: true } }
+  };
+  var DEMO_URL = { starter: "https://demo-nails.je-design.co.uk", plus: "https://demo-barber.je-design.co.uk", pro: "https://demo-salon.je-design.co.uk" };
+  function demoKey() { var m = location.hostname.match(/demo-(salon|barber|nails)/); return m ? m[1] : ((window.BOOKING_CONFIG || {}).DEMO || "salon"); }
+  function ckey(ph, nm) { return "p:" + String(ph).replace(/\D/g, "").replace(/^44/, "0") + "|" + String(nm).trim().split(/\s+/)[0].toLowerCase(); }
   var BRANDS = {
     salon: {
       name: "Willow & Ash", tagline: "Hair & beauty in the heart of town", theme: { preset: "gold" }, font: "classic", ink: "#3b2a22", font2: "Playfair Display, Georgia, serif",
@@ -22,7 +32,7 @@ window.BKDemo = (function () {
       clients: ["Sarah Jones", "Amy Evans", "Cerys Lloyd", "Megan Hughes", "Lucy Price", "Rhian Davies", "Ella Thomas", "Bethan Morgan", "Chloe Williams", "Katie Roberts", "Jess Phillips", "Nia Griffiths"]
     },
     barber: {
-      name: "Northgate Barbers", tagline: "Walk in sharp. Walk out sharper.", theme: { preset: "mono" }, font: "modern", ink: "#1c1f22", font2: "DM Serif Display, Georgia, serif",
+      name: "Northgate Barbers", tagline: "Walk in sharp. Walk out sharper.", theme: { preset: "graphite" }, font: "modern", ink: "#1c1f22", font2: "DM Serif Display, Georgia, serif",
       about: "A proper barbershop: skin fades, scissor cuts, hot-towel shaves and beard work. Book online and skip the wait, or pop in and take your chances.",
       me: "I'm Dan. I've been cutting hair for twelve years and opened Northgate so lads in town had a proper barbershop that runs on time.",
       intro: "Walk-ins welcome when there's a gap, but booking online guarantees your slot.",
@@ -37,7 +47,7 @@ window.BKDemo = (function () {
       me: "I'm Mia. I trained as a nail technician in 2018 and set up Studio Nine as a quiet, appointment-only space.",
       intro: "All sets include cuticle care and a hand massage. Removals from other salons are an extra 15 minutes.",
       cats: [{ id: "nails", name: "Nails" }, { id: "lashes", name: "Lashes" }, { id: "brows", name: "Brows" }],
-      staff: [["Mia", "Owner · nail tech", null], ["Seren", "Lash & brow artist", ["lashes", "brows"]]],
+      staff: [["Mia", "Owner · nails, lashes & brows", null]],
       svcs: [["Gel manicure", 45, 25, "nails"], ["BIAB overlay", 60, 35, "nails"], ["BIAB infill", 60, 32, "nails"], ["Acrylic full set", 90, 40, "nails", true], ["Nail art (per nail)", 5, 2, "nails"], ["Classic lash set", 90, 45, "lashes"], ["Russian volume set", 120, 60, "lashes"], ["Lash lift & tint", 50, 38, "lashes"], ["Brow lamination", 45, 35, "brows"], ["Brow wax & tint", 30, 18, "brows"]],
       clients: ["Sophie Morgan", "Holly Edwards", "Ellie Watkins", "Abbie James", "Lowri Pugh", "Hannah Ward", "Molly Baker", "Tia Lewis", "Erin Walsh", "Georgia Hall", "Zara Khan", "Freya Owen"]
     }
@@ -53,7 +63,8 @@ window.BKDemo = (function () {
       var ids = p[2] ? db.services.filter(function (s) { return p[2].indexOf(s.category) >= 0; }).map(function (s) { return s.id; }) : null;
       return { id: "p" + i, user_id: i === 0 ? "demo-user" : null, name: p[0], email: "", phone: "", role: i === 0 ? "owner" : "staff", see_all: i === 0, takes_bookings: true, service_ids: ids, bio: p[1], photo_url: "", active: true, sort: i, work_hours: null, breaks: [], outside_hours: false };
     });
-    db.site_config = [{ id: 1, plan: "pro", plans: { pro: { name: "Pro" } }, features: {}, sms_cap: 0, theme: B.theme, font: B.font, logo_url: logo(B.name, B.ink, B.font2), logo_dark_url: logo(B.name, "#f4ece6", B.font2), lock_name: false, search_visible: false, credit_text: "Demo by JE Design", credit_url: "https://je-design.co.uk" }];
+    var PL = PLANS[PLAN[key] || "pro"];
+    db.site_config = [{ id: 1, plan: PLAN[key] || "pro", plans: (function () { var o = {}; o[PLAN[key] || "pro"] = { name: PL.name, features: PL.f }; return o; })(), features: PL.f, max_staff: PL.max, sms_cap: 0, theme: B.theme, font: B.font, logo_url: logo(B.name, B.ink, B.font2), logo_dark_url: logo(B.name, "#f4ece6", B.font2), lock_name: false, search_visible: false, credit_text: "Demo by JE Design", credit_url: "https://je-design.co.uk" }];
     // pretend bookings: last week to next week
     var bk = [], n = 0, rnd = 7;
     function r() { rnd = (rnd * 9301 + 49297) % 233280; return rnd / 233280; }
@@ -73,7 +84,28 @@ window.BKDemo = (function () {
         }
       });
     }
+    bk.forEach(function (b) { b.client_key = ckey(b.phone, b.name); });
     db.bookings = bk;
+    // Extras: profiles, a couple of forms, packages, vouchers
+    var seen = {};
+    db.client_profiles = bk.filter(function (b) { if (seen[b.client_key]) return false; seen[b.client_key] = 1; return true; }).map(function (b, i) {
+      return { key: b.client_key, name: b.name, phone: b.phone, email: "", allergies: i === 1 ? "Sensitive to latex" : "", notes: i === 0 ? "Likes a quiet appointment. Prefers mornings." : "", patch_test_on: i < 4 ? addD(-30) : null, birthday: null, marketing: i % 3 !== 0, rebook_off: false, unsub_token: uid(), imported: false };
+    });
+    var firstSvc = db.services[0] ? [db.services[0].id] : [];
+    db.form_templates = [
+      { id: "ft1", name: "General consultation", intro: "A few quick questions before your first visit.", service_ids: firstSvc, every_visit: false, valid_days: 365, active: true, sort: 1,
+        questions: [{ id: "q1", label: "Do you have any allergies?", type: "yesno", required: true, warn: true }, { id: "q2", label: "If yes, please tell us more", type: "long", required: false }, { id: "q3", label: "Are you pregnant or breastfeeding?", type: "yesno", required: true, warn: true }] },
+      { id: "ft2", name: "Patch test record", intro: "Please fill this in before your patch test.", service_ids: [], every_visit: false, valid_days: 180, active: true, sort: 2,
+        questions: [{ id: "q1", label: "Have you ever reacted to a beauty product?", type: "yesno", required: true, warn: true }] }];
+    db.form_responses = bk.filter(function (b) { return b.service_id === firstSvc[0]; }).slice(0, 3).map(function (b, i) {
+      return { id: "fr" + i, template_id: "ft1", template_name: "General consultation", booking_id: b.id, client_key: b.client_key, signed_name: b.name, flagged: i === 1, created_at: new Date().toISOString(),
+        answers: [{ label: "Do you have any allergies?", answer: i === 1 ? "yes" : "no", warn: i === 1 }, { label: "If yes, please tell us more", answer: i === 1 ? "Latex" : "", warn: false }, { label: "Are you pregnant or breastfeeding?", answer: "no", warn: false }] };
+    });
+    db.packages = [{ id: "pk1", name: "Course of 6 – " + (db.services[0] || {}).name, service_id: firstSvc[0] || null, sessions: 6, price: Math.round(((db.services[0] || {}).price || 30) * 5), valid_days: 365, description: "6 for the price of 5", active: true, online: true, sort: 1 }];
+    db.client_packages = db.client_profiles.slice(2, 3).map(function (p) { return { id: "cp1", package_id: "pk1", name: db.packages[0].name, service_id: firstSvc[0] || null, client_key: p.key, client_name: p.name, phone: p.phone, email: "", sessions_total: 6, sessions_left: 4, price: db.packages[0].price, expires_on: addD(300), status: "active", source: "salon", token: uid(), created_at: new Date().toISOString() }; });
+    db.package_uses = [];
+    db.vouchers = [{ id: "v1", code: "GIFT2026", amount: 50, balance: 50, buyer_name: "Sarah Jones", buyer_email: "", buyer_phone: "", to_name: "Mum", message: "Happy birthday!", status: "active", source: "salon", expires_on: addD(300), token: "d0d0d0d0-0000-4000-8000-000000000001", created_at: new Date().toISOString() }];
+    db.voucher_uses = []; db.waitlist = []; db.offers = []; db.client_photos = [];
     db.payments = bk.filter(function (b) { return b.status === "booked" && b.price >= 40; }).slice(0, 4).map(function (b, i) { return { id: "pay" + i, booking_id: b.id, amount: Math.round(b.price * 0.3), status: i ? "paid" : "pending", kind: "deposit", created_at: b.created_at, paid_at: i ? b.created_at : null, code: "c" + i }; });
     var comments = ["Absolutely love it, thank you!", "Best in town, always friendly.", "So happy with how it turned out.", "Booked online in seconds, brilliant service.", "Will definitely be back.", "Really took the time to listen."];
     db.reviews = bk.filter(function (b) { return b.status === "done"; }).slice(0, 9).map(function (b, i) { return { id: "r" + i, booking_id: b.id, staff_id: b.staff_id, rating: i % 4 === 3 ? 4 : 5, comment: comments[i % comments.length], client_name: b.name.split(" ")[0], service_name: b.service_name, hidden: false, created_at: new Date(+TODAY - i * 864e5).toISOString() }; });
@@ -81,8 +113,11 @@ window.BKDemo = (function () {
   }
 
   function client(key) {
-    var db = seed(key), session = null;
-    try { session = JSON.parse(sessionStorage.getItem("demo-session") || "null"); } catch (e) {}
+    try { window.BOOKING_CONFIG = window.BOOKING_CONFIG || {}; window.BOOKING_CONFIG.NAME = (BRANDS[key] || BRANDS.salon).name; } catch (e) {}
+    var db = seed(key), session = null, asWho = "owner";
+    try { session = JSON.parse(sessionStorage.getItem("demo-session") || "null"); asWho = sessionStorage.getItem("demo-as") || "owner"; } catch (e) {}
+    // No email and password in the demo: the owner's side opens straight away
+    if (!session && /admin\.html$/.test(location.pathname)) { var out = false; try { out = sessionStorage.getItem("demo-out") === "1"; } catch (e) {} if (!out) session = { access_token: "demo", user: { id: "demo-user", email: "owner@demo" }, expires_at: 9999999999 }; }
     function ok(d) { return Promise.resolve({ data: d === undefined ? null : JSON.parse(JSON.stringify(d)), error: null }); }
     function err(m, status) { return Promise.resolve({ data: null, error: { message: m, context: { status: status || 400, json: function () { return Promise.resolve({ error: m }); } } } }); }
     function staffName(id) { var p = db.staff.filter(function (s) { return s.id === id; })[0]; return p ? p.name : ""; }
@@ -93,6 +128,10 @@ window.BKDemo = (function () {
     Q.prototype.ilike = function (c, p) { var re = new RegExp("^" + String(p).replace(/[.+?^${}()|[\]\\]/g, "\\$&").replace(/%/g, ".*") + "$", "i"); this.f.push(function (r) { return re.test(r[c] || ""); }); return this; };
     Q.prototype["in"] = function (c, l) { var s = l.map(String); this.f.push(function (r) { return s.indexOf(String(r[c])) >= 0; }); return this; };
     Q.prototype.order = function (c) { this.o.push(c); return this; };
+    Q.prototype.gte = function (c, v) { this.f.push(function (r) { return String(r[c]) >= String(v); }); return this; };
+    Q.prototype.lte = function (c, v) { this.f.push(function (r) { return String(r[c]) <= String(v); }); return this; };
+    Q.prototype.neq = function (c, v) { this.f.push(function (r) { return String(r[c]) !== String(v); }); return this; };
+    Q.prototype.upsert = function (row) { this.m = "UPSERT"; this.body = row; return this; };
     Q.prototype.limit = function (n) { this.lim = n; return this; };
     Q.prototype.single = function () { this.one = true; return this; };
     Q.prototype.insert = function (row) { this.m = "POST"; this.body = row; return this; };
@@ -102,6 +141,7 @@ window.BKDemo = (function () {
       var T = db[this.t] = db[this.t] || [], f = this.f, match = function (r) { return f.every(function (fn) { return fn(r); }); };
       if (this.t === "site_config" && this.m !== "GET") return err("Locked in the demo", 403);
       if (this.m === "POST") { var rows = [].concat(this.body).map(function (r) { return Object.assign({ id: uid(), created_at: new Date().toISOString() }, r); }); rows.forEach(function (r) { T.push(r); }); return ok(this.ret ? rows : null); }
+      if (this.m === "UPSERT") { [].concat(this.body).forEach(function (row) { var k = row.key || row.id, hit = T.filter(function (x) { return (x.key || x.id) === k; })[0]; if (hit) Object.assign(hit, row); else T.push(Object.assign({ id: uid(), created_at: new Date().toISOString(), unsub_token: uid() }, row)); }); return ok(null); }
       if (this.m === "PATCH") { var hit = T.filter(match); var b = this.body; hit.forEach(function (r) { Object.assign(r, b); }); return ok(this.ret ? hit : null); }
       if (this.m === "DELETE") { db[this.t] = T.filter(function (r) { return !match(r); }); return ok(null); }
       var out = T.filter(match);
@@ -113,7 +153,7 @@ window.BKDemo = (function () {
     Q.prototype.then = function (a, b) { return this.run().then(a, b); };
 
     var RPC = {
-      my_access: function () { if (!session) return []; var o = db.staff[0]; return [{ role: "owner", staff_id: o.id, name: o.name, see_all: true, photo_url: "" }]; },
+      my_access: function () { if (!session) return []; var o = db.staff[0], st = asWho === "staff" && db.staff[1]; return st ? [{ role: "staff", staff_id: st.id, name: st.name, see_all: false, photo_url: "" }] : [{ role: "owner", staff_id: o.id, name: o.name, see_all: true, photo_url: "" }]; },
       is_admin: function () { return !!session; },
       staff_names: function () { return db.staff; },
       staff_public: function () { return db.staff.filter(function (s) { return s.active && s.takes_bookings; }).map(function (s) { var rv = db.reviews.filter(function (r) { return r.staff_id === s.id; }); return { id: s.id, name: s.name, photo_url: s.photo_url, bio: s.bio, service_ids: s.service_ids, sort: s.sort, work_hours: s.work_hours, breaks: s.breaks, outside_hours: s.outside_hours, reviews: rv.length, rating: rv.length ? rv.reduce(function (a, r) { return a + r.rating; }, 0) / rv.length : null }; }); },
@@ -125,7 +165,17 @@ window.BKDemo = (function () {
       set_my_calendar: function () { return true; }, reset_my_calendar: function () { return true; },
       booking_by_token: function (a) { var b = db.bookings.filter(function (x) { return x.cancel_token === a.t; })[0]; return b ? [{ service_name: b.service_name, date: b.date, start_min: b.start_min, end_min: b.end_min, status: b.status, starts_at: b.date + "T12:00:00Z", first_name: b.name.split(" ")[0] }] : []; },
       review_info: function () { return null; }, submit_review: function () { return true; }, payment_link: function () { return null; },
-      site_feature: function () { return true; },
+      site_feature: function (a) { var f = db.site_config[0].features; return !a || f[a.k] !== false; },
+      extras_public: function () { var f = db.site_config[0].features; return { vouchers: f.vouchers !== false, packages: f.vouchers !== false, online: f.payments !== false, waitlist: f.waitlist !== false, voucher_amounts: "25,50,75,100", voucher_months: 12, packages_list: db.packages.filter(function (p) { return p.active; }).map(function (p) { return { id: p.id, name: p.name, sessions: p.sessions, price: p.price, description: p.description, online: p.online, service: (db.services.filter(function (s) { return s.id === p.service_id; })[0] || {}).name }; }), patch_services: [], patch_test_service: null }; },
+      forms_for_booking: function (a) { var b = db.bookings.filter(function (x) { return x.cancel_token === a.t; })[0]; if (!b) { b = db.bookings.filter(function (x) { return x.service_id === "s0" && x.status === "booked"; })[0]; if (!b) return null; b = Object.assign({}, b, { client_key: "demo-new" }); a.t = b.cancel_token; } return { booking: { name: b.name.split(" ")[0], service: b.service_name, date: b.date, start_min: b.start_min, status: b.status }, business: db.settings[0].business_name, forms: db.form_templates.filter(function (f) { return f.active && f.service_ids.indexOf(b.service_id) >= 0 && !db.form_responses.some(function (r) { return r.template_id === f.id && r.client_key === b.client_key; }); }) }; },
+      submit_form: function (a) { var b = db.bookings.filter(function (x) { return x.cancel_token === a.t; })[0], f = db.form_templates.filter(function (x) { return x.id === a.p_template; })[0]; if (!b || !f) return false; db.form_responses.push({ id: uid(), template_id: f.id, template_name: f.name, booking_id: b.id, client_key: b.client_key, signed_name: a.p_signed, flagged: false, created_at: new Date().toISOString(), answers: f.questions.map(function (q) { return { label: q.label, answer: a.p_answers[q.id] || "", warn: false }; }) }); return true; },
+      join_waitlist: function (a) { db.waitlist.push({ id: uid(), date: a.p_date, service_id: a.p_service, staff_id: a.p_staff, name: a.p_name, phone: a.p_phone, email: "", created_at: new Date().toISOString() }); return true; },
+      use_voucher: function (a) { var v = db.vouchers.filter(function (x) { return x.code === String(a.p_code).toUpperCase(); })[0]; if (!v) throw new Error("No voucher with that code"); if (a.p_amount > v.balance) throw new Error("Enter an amount up to £" + v.balance); v.balance -= a.p_amount; if (!v.balance) v.status = "used"; return v.balance; },
+      use_package: function (a) { var c = db.client_packages.filter(function (x) { return x.id === a.p_id; })[0]; if (!c || c.sessions_left < 1) throw new Error("No sessions left on that package"); c.sessions_left--; if (!c.sessions_left) c.status = "used"; return c.sessions_left; },
+      voucher_info: function (a) { var v = db.vouchers.filter(function (x) { return x.token === a.t; })[0]; return v ? Object.assign({ business: db.settings[0].business_name }, v) : null; },
+      set_theme: function (a) { db.site_config[0].theme = { preset: a.p_preset }; return true; },
+      texts_left: function () { return { used: 42, cap: 150, on: db.site_config[0].features.texts !== false }; },
+      unsubscribe: function () { return true; },
       set_staff_hours: function (a) { var p = db.staff.filter(function (x) { return x.id === a.p_staff; })[0]; if (p) { p.work_hours = a.p_hours; p.breaks = a.p_breaks || []; p.outside_hours = !!a.p_outside; } return !!p; },
       booking_calendar: function (a) { var b = db.bookings.filter(function (x) { return x.cancel_token === a.t; })[0], c = db.settings[0]; return b ? [{ service_name: b.service_name, date: b.date, start_min: b.start_min, end_min: b.end_min, status: b.status, staff_name: staffName(b.staff_id), business_name: c.business_name, address: c.address, phone: c.phone }] : []; }
     };
@@ -138,41 +188,58 @@ window.BKDemo = (function () {
         var free = function (p) { return !db.bookings.some(function (x) { return x.status === "booked" && x.date === b.date && x.staff_id === p.id && x.start_min < en && x.end_min > st; }); };
         var who = sid ? can.filter(function (p) { return p.id === sid && free(p); })[0] : can.filter(free)[0];
         if (!who) return [409, { error: "Sorry, that time's just been taken. Pick another." }];
-        var tok = uid();
+        var tok = 'xxxxxxxx-xxxx-4xxx-8xxx-xxxxxxxxxxxx'.replace(/x/g, function () { return (Math.random() * 16 | 0).toString(16); });
         db.bookings.push({ id: uid(), service_id: s.id, service_name: s.name, mins: s.mins, price: s.price, date: b.date, start_min: st, end_min: en, name: b.name, phone: b.phone, email: b.email || null, notes: b.notes || null, status: "booked", source: "online", created_at: new Date().toISOString(), staff_id: who.id, overlap_ok: false, cancel_token: tok });
-        return [200, { ok: true, texted: false, booking: { service: s.name, staff: who.name, time: hm(st), token: tok } }];
+        var last = db.bookings[db.bookings.length - 1]; last.client_key = ckey(b.phone, b.name); var fr = RPC.forms_for_booking({ t: tok }); if (b.offers) db.client_profiles.forEach(function (p) { if (p.key === last.client_key) p.marketing = true; });
+        return [200, { ok: true, texted: false, booking: { service: s.name, staff: who.name, time: hm(st), token: tok, forms: fr ? fr.forms.length : 0 } }];
       },
       cancel: function (b) { var x = db.bookings.filter(function (y) { return y.id === b.id || (b.token && y.cancel_token === b.token); })[0]; if (x) { x.status = "cancelled"; x.cancelled_at = new Date().toISOString(); } return [200, { ok: true, texted: false }]; },
       "payment-request": function () { return [200, { ok: true, url: "#demo", texted: false }]; },
       "staff-admin": function () { return [400, { error: "Logins can't be changed in the demo" }]; },
-      calendar: function () { return [200, {}]; }
+      calendar: function () { return [200, {}]; },
+      offers: function (b) { var yes = db.client_profiles.filter(function (p) { return p.marketing; }).length; if (b.action === "preview") return [200, { total: yes, emails: b.channel === "text" ? 0 : Math.round(yes * 0.6), texts: b.channel === "email" ? 0 : b.channel === "both" ? Math.round(yes * 0.4) : yes, can_email: true }]; db.offers.unshift({ id: uid(), subject: b.subject, body: b.body, channel: b.channel, emailed: b.channel === "text" ? 0 : Math.round(yes * 0.6), texted: b.channel === "email" ? 0 : Math.round(yes * 0.4), created_at: new Date().toISOString() }); return [200, { ok: true, emailed: db.offers[0].emailed, texted: db.offers[0].texted }]; },
+      shop: function () { return [400, { error: "In the demo, nothing is charged. On a real site this opens a secure card payment page." }]; }
     };
     return {
       from: function (t) { return new Q(t); },
-      rpc: function (fn, a) { var f = RPC[fn]; return f ? ok(f(a || {})) : ok(null); },
+      rpc: function (fn, a) { var f = RPC[fn]; if (!f) return ok(null); try { return ok(f(a || {})); } catch (e) { return err("demo: " + e.message); } },
       functions: { invoke: function (fn, o) { var f = FN[fn]; var res = f ? f((o && o.body) || {}) : [404, { error: "Not in the demo" }]; if (res[0] >= 400) return err(res[1].error, res[0]); return ok(res[1]); } },
       auth: {
         getSession: function () { return Promise.resolve({ data: { session: session } }); },
-        signInWithPassword: function () { session = { access_token: "demo", user: { id: "demo-user", email: "owner@demo" }, expires_at: 9999999999 }; try { sessionStorage.setItem("demo-session", JSON.stringify(session)); } catch (e) {} return Promise.resolve({ data: { session: session }, error: null }); },
-        signOut: function () { session = null; try { sessionStorage.removeItem("demo-session"); } catch (e) {} return Promise.resolve({ error: null }); },
+        signInWithPassword: function () { try { sessionStorage.removeItem("demo-out"); } catch (e) {} session = { access_token: "demo", user: { id: "demo-user", email: "owner@demo" }, expires_at: 9999999999 }; try { sessionStorage.setItem("demo-session", JSON.stringify(session)); } catch (e) {} return Promise.resolve({ data: { session: session }, error: null }); },
+        signOut: function () { session = null; try { sessionStorage.removeItem("demo-session"); sessionStorage.setItem("demo-out", "1"); } catch (e) {} return Promise.resolve({ error: null }); },
         updateUser: function () { return Promise.resolve({ data: null, error: { message: "Passwords can't be changed in the demo" } }); }
       },
-      storage: { upload: function () { return Promise.resolve({ data: null, error: { message: "Uploads are switched off in the demo" } }); }, publicUrl: function () { return ""; } }
+      storage: { upload: function () { return Promise.resolve({ data: null, error: { message: "Uploads are switched off in the demo" } }); }, publicUrl: function () { return ""; }, sign: function () { return Promise.resolve(null); }, remove: function () { return Promise.resolve(true); } }
     };
   }
 
   // Demo banner
+  function btn(on) { return "font:600 12.5px/1 Inter,system-ui,sans-serif;padding:6px 10px;border-radius:99px;cursor:pointer;border:1px solid #7c8cff;" + (on ? "background:#7c8cff;color:#07080c" : "background:transparent;color:#e8ecf6"); }
   function banner() {
     if (document.getElementById("demoBar")) return;
     var b = document.createElement("div"); b.id = "demoBar";
     b.setAttribute("role", "note");
     b.style.cssText = "position:fixed;left:12px;right:12px;bottom:12px;z-index:9999;display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:center;padding:10px 16px;border-radius:14px;background:#07080c;color:#e8ecf6;font:500 13.5px/1.4 Inter,system-ui,sans-serif;box-shadow:0 10px 30px rgba(0,0,0,.3)";
-    var admin = /admin\.html$/.test(location.pathname);
-    b.innerHTML = '<span><b style="color:#7c8cff">Demo site</b> · pretend data, resets when you refresh</span>' +
-      (admin ? "<span>Log in with any email and password</span>" : '<a href="admin.html" style="color:#7c8cff">See the owner\'s side →</a>') +
+    var admin = /admin\.html$/.test(location.pathname), key = demoKey(), pl = PLAN[key] || "pro", P = PLANS[pl], as = "owner";
+    try { as = sessionStorage.getItem("demo-as") || "owner"; } catch (e) {}
+    var others = ["starter", "plus", "pro"].filter(function (x) { return x !== pl; }).map(function (x) { return '<a href="' + DEMO_URL[x] + (admin ? "/admin.html" : "") + '" style="color:#e8ecf6">' + PLANS[x].name + "</a>"; }).join(" · ");
+    var team = (BRANDS[key] || BRANDS.salon).staff.length > 1;
+    b.innerHTML = '<span><b style="color:#7c8cff">Demo · ' + P.name + ' plan</b> £' + P.price + '/month · pretend data, resets when you refresh</span>' +
+      (admin ? (team ? '<span>Viewing as: <button type="button" data-as="owner" style="' + btn(as !== "staff") + '">Owner</button> <button type="button" data-as="staff" style="' + btn(as === "staff") + '">Staff member</button></span>' : "") :
+        '<a href="admin.html" style="color:#7c8cff;font-weight:700">See the owner\'s side →</a>') +
+      '<span>Other plans: ' + others + '</span>' +
       '<a href="https://je-design.co.uk/call.html" style="color:#e8ecf6;text-decoration:underline">Get one for your business</a>';
+    b.addEventListener("click", function (e) { var t = e.target.closest("[data-as]"); if (!t) return; try { sessionStorage.setItem("demo-as", t.getAttribute("data-as")); sessionStorage.removeItem("demo-out"); } catch (x) {} location.reload(); });
     document.body.appendChild(b);
-    document.body.style.paddingBottom = "70px";
+    // Floating "back" button, bottom right, sits just above the demo bar
+    var back = document.createElement("a"); back.id = "demoBack"; back.href = "https://je-design.co.uk/#demos";
+    back.innerHTML = '<span aria-hidden="true" style="font-size:16px">←</span> Back to JE Design';
+    back.style.cssText = "position:fixed;right:16px;z-index:10000;display:inline-flex;align-items:center;gap:8px;padding:12px 18px;border-radius:999px;background:#7c8cff;color:#07080c;font:700 14px/1 Inter,system-ui,sans-serif;text-decoration:none;box-shadow:0 10px 30px -8px rgba(124,140,255,.7)";
+    document.body.appendChild(back);
+    var place = function () { back.style.bottom = (b.offsetHeight + 24) + "px"; document.body.style.paddingBottom = (b.offsetHeight + back.offsetHeight + 40) + "px"; };
+    place(); window.addEventListener("resize", place);
+
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", banner); else banner();
   return { client: client };

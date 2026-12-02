@@ -1,0 +1,465 @@
+// Admin extras: client profiles (allergies, notes, patch tests, photos, forms, packages),
+// the Extras tab (vouchers, packages, offers, forms, waiting list, client import) and the Reports tab.
+// Needs 17_extras.sql. Before that's run, everything here quietly stays out of the way.
+(function () {
+"use strict";
+const A = window.LBA, BK = window.BK;
+if (!A || !BK) return;
+const S = A.S, sb = A.sb, esc = A.esc, money = A.money, shortDate = A.shortDate, stamp = A.stamp;
+const $ = (s, r) => (r || document).querySelector(s), $$ = (s, r) => Array.prototype.slice.call((r || document).querySelectorAll(s));
+const feat = k => !BK.feat || BK.feat(k);
+const X = { ok: null, prof: {}, resp: {}, pkgs: {}, tmpl: null, tab: 'vouchers', profOnly: [] };
+const errMsg = e => (e && (e.message || e.code)) || 'Something went wrong';
+const keyOf = c => { const ks = c.keys || []; return ks.filter(k => X.prof[k])[0] || ks.filter(k => k.indexOf('p:') === 0)[0] || ks[0]; };
+const todayStr = () => A.localNow(S.cfg.timezone).date;
+const toast = t => { let n = $('#xToast'); if (!n) { n = document.createElement('div'); n.id = 'xToast'; n.className = 'xtoast'; n.setAttribute('role', 'status'); document.body.appendChild(n); } n.textContent = t; n.classList.add('on'); clearTimeout(X.tt); X.tt = setTimeout(() => n.classList.remove('on'), 2600); };
+
+// Is 17_extras.sql in? (checked once)
+async function ready() {
+  if (X.ok !== null) return X.ok;
+  const r = await sb.from('client_profiles').select('key').limit(1);
+  X.ok = !r.error;
+  return X.ok;
+}
+async function templates() {
+  if (X.tmpl) return X.tmpl;
+  const r = await sb.from('form_templates').select('*').order('sort').order('name');
+  X.tmpl = r.error ? [] : (r.data || []);
+  return X.tmpl;
+}
+async function chunked(table, col, list, extra) {
+  let out = [];
+  for (let i = 0; i < list.length; i += 80) {
+    let q = sb.from(table).select('*').in(col, list.slice(i, i + 80));
+    if (extra) q = extra(q);
+    const r = await q;
+    if (!r.error && r.data) out = out.concat(r.data);
+  }
+  return out;
+}
+const needsForm = b => feat('forms') && (X.tmpl || []).some(f => f.active && (f.service_ids || []).indexOf(b.service_id) >= 0);
+const formsFor = b => (X.resp[b.client_key] || []).filter(r => r.booking_id === b.id || (X.tmpl || []).some(f => f.id === r.template_id && !f.every_visit && (f.service_ids || []).indexOf(b.service_id) >= 0));
+
+// ---------- Diary: load profiles, forms and packages for the day ----------
+async function loadFor(rows) {
+  if (!rows.length || !(await ready())) return;
+  const keys = rows.map(b => b.client_key).filter(Boolean).filter((k, i, a) => a.indexOf(k) === i);
+  if (!keys.length) return;
+  await templates();
+  const [ps, rs, pk] = await Promise.all([chunked('client_profiles', 'key', keys), chunked('form_responses', 'client_key', keys, q => q.order('created_at.desc')), chunked('client_packages', 'client_key', keys, q => q.eq('status', 'active'))]);
+  ps.forEach(p => { X.prof[p.key] = p; });
+  keys.forEach(k => { X.resp[k] = rs.filter(r => r.client_key === k); X.pkgs[k] = pk.filter(p => p.client_key === k); });
+}
+function badge(b) {
+  if (!X.ok) return '';
+  const p = X.prof[b.client_key] || {}, out = [];
+  if (p.allergies) out.push(`<span class="xb xb-warn" title="${esc(p.allergies)}">⚠ Allergy</span>`);
+  if (needsForm(b) && b.status === 'booked') { const done = formsFor(b); out.push(done.length ? `<span class="xb ${done.some(r => r.flagged) ? 'xb-warn' : 'xb-ok'}">Form ✓${done.some(r => r.flagged) ? ' – check answers' : ''}</span>` : '<span class="xb">Form not filled in</span>'); }
+  if ((X.pkgs[b.client_key] || []).length) out.push('<span class="xb xb-ok">Has a package</span>');
+  return out.length ? `<div class="xbs">${out.join('')}</div>` : '';
+}
+function detail(b) {
+  if (!X.ok) return '';
+  const p = X.prof[b.client_key] || {}, parts = [];
+  if (p.allergies) parts.push(`<p class="xwarn"><b>Allergies / medical:</b> ${esc(p.allergies)}</p>`);
+  if (p.notes) parts.push(`<p class="xnote"><b>Client notes:</b> ${esc(p.notes)}</p>`);
+  const fr = formsFor(b);
+  if (fr.length) parts.push(`<p class="xnote"><b>Forms:</b> ${fr.map(r => `<button type="button" class="linkbtn" data-xform="${esc(r.id)}">${esc(r.template_name)}${r.flagged ? ' ⚠' : ''}</button>`).join(', ')}</p>`);
+  else if (needsForm(b)) parts.push(`<p class="xnote"><b>Form:</b> not filled in yet. <button type="button" class="linkbtn" data-xcopy="${esc(location.origin + '/form.html?t=' + b.cancel_token)}">Copy the form link</button></p>`);
+  const pk = (X.pkgs[b.client_key] || []).filter(x => !x.service_id || x.service_id === b.service_id);
+  if (pk.length && b.status !== 'cancelled') parts.push(`<p class="xnote"><b>Package:</b> ${pk.map(x => `${esc(x.name)} (${x.sessions_left} left) <button type="button" class="ab ab-ns" data-xusepkg="${esc(x.id)}" data-bk="${esc(b.id)}">Use a session</button>`).join(' ')}</p>`);
+  return parts.length ? `<div class="xdet">${parts.join('')}</div>` : '';
+}
+
+// ---------- Clients tab ----------
+async function loadClients(rows, filter) {
+  X.profOnly = []; S.profOnly = [];
+  if (!(await ready())) return;
+  await templates();
+  const keys = rows.map(b => b.client_key).filter(Boolean).filter((k, i, a) => a.indexOf(k) === i);
+  let ps = await chunked('client_profiles', 'key', keys);
+  // Clients with no bookings (imported), matching the search
+  let q = sb.from('client_profiles').select('*').eq('imported', true);
+  if (filter) { if (filter.first) q = q.ilike('name', filter.first + '%'); if (filter.last) q = q.ilike('name', '% ' + filter.last + '%'); }
+  const imp = await q.order('name').limit(3000);
+  const have = {}; keys.forEach(k => { have[k] = 1; });
+  const extra = (imp.data || []).filter(p => !have[p.key]);
+  ps = ps.concat(extra);
+  ps.forEach(p => { X.prof[p.key] = p; });
+  X.profOnly = extra; S.profOnly = extra;
+  const all = ps.map(p => p.key);
+  const [rs, pk] = await Promise.all([chunked('form_responses', 'client_key', all, q2 => q2.order('created_at.desc')), chunked('client_packages', 'client_key', all, q2 => q2.order('created_at.desc'))]);
+  all.forEach(k => { X.resp[k] = rs.filter(r => r.client_key === k); X.pkgs[k] = pk.filter(p => p.client_key === k && p.status !== 'pending' && p.status !== 'cancelled'); });
+}
+function clientPanel(c) {
+  if (!X.ok) return '';
+  const k = keyOf(c), p = X.prof[k] || { key: k }, rs = X.resp[k] || [], pk = X.pkgs[k] || [];
+  const warn = p.allergies ? `<p class="xwarn"><b>⚠ Allergies / medical:</b> ${esc(p.allergies)}</p>` : '';
+  const sum = [p.allergies ? 'allergy noted' : '', p.patch_test_on ? 'patch test ' + shortDate(p.patch_test_on) : '', rs.length ? rs.length + ' form' + (rs.length === 1 ? '' : 's') : '', pk.length ? pk.filter(x => x.status === 'active').length + ' active package' + (pk.filter(x => x.status === 'active').length === 1 ? '' : 's') : '', p.marketing ? 'gets offers' : ''].filter(Boolean).join(' · ');
+  const open = X.openC === k;
+  const pkgOpts = (X.pkgList || []).filter(x => x.active).map(x => `<option value="${esc(x.id)}">${esc(x.name)} – ${esc(money(x.price))}</option>`).join('');
+  return `${warn}<details class="cpanel" data-ck="${esc(k)}"${open ? ' open' : ''}><summary><b>Notes, allergies, photos &amp; forms</b>${sum ? `<span class="small"> · ${esc(sum)}</span>` : ''}</summary>
+    <form class="cpf" data-ck="${esc(k)}">
+      <div class="grid2">
+        <label class="full"><span>Allergies / medical <span class="opt">shows as a warning in the diary</span></span><textarea name="allergies" rows="2" maxlength="1000">${esc(p.allergies || '')}</textarea></label>
+        <label class="full"><span>Private notes <span class="opt">only your team sees these</span></span><textarea name="notes" rows="3" maxlength="3000">${esc(p.notes || '')}</textarea></label>
+        <label>Last patch test<input type="date" name="patch_test_on" value="${esc(p.patch_test_on || '')}"></label>
+        <label>Birthday <span class="opt">optional</span><input type="date" name="birthday" value="${esc(p.birthday || '')}"></label>
+      </div>
+      <label class="chkline"><input type="checkbox" name="marketing"${p.marketing ? ' checked' : ''}> Happy to get offers <span class="opt">only tick if they've said yes</span></label>
+      <label class="chkline"><input type="checkbox" name="rebook_off"${p.rebook_off ? ' checked' : ''}> Don't send “time to rebook” reminders</label>
+      <div class="savebar"><button class="primary">Save</button><span class="msg"></span></div>
+    </form>
+    ${feat('forms') ? `<h4 class="stf-h">Forms</h4>${rs.length ? `<ul class="xlist">${rs.map(r => `<li><button type="button" class="linkbtn" data-xform="${esc(r.id)}">${esc(r.template_name)}</button>${r.flagged ? ' <span class="xb xb-warn">check answers</span>' : ''} <span class="small">${esc(stamp(r.created_at))}</span></li>`).join('')}</ul>` : '<p class="small">No forms filled in yet.</p>'}` : ''}
+    ${feat('vouchers') ? `<h4 class="stf-h">Packages</h4>${pk.length ? `<ul class="xlist">${pk.map(x => `<li><b>${esc(x.name)}</b> · ${x.sessions_left} of ${x.sessions_total} left${x.expires_on ? ' · until ' + esc(shortDate(x.expires_on)) : ''} <span class="xb${x.status === 'active' ? ' xb-ok' : ''}">${esc(x.status === 'active' ? 'Active' : 'Used up')}</span>${x.status === 'active' ? ` <button type="button" class="ab ab-ns" data-xusepkg="${esc(x.id)}">Use a session</button>` : ''}</li>`).join('')}</ul>` : '<p class="small">No packages.</p>'}
+      ${pkgOpts ? `<div class="xrow"><select data-xsellsel="${esc(k)}" aria-label="Package to sell">${pkgOpts}</select><button type="button" class="ab ab-pay" data-xsell="${esc(k)}">Sell a package (paid in the salon)</button></div>` : ''}` : ''}
+    <h4 class="stf-h">Photos</h4><div class="xphotos" data-xph="${esc(k)}"><button type="button" class="ab ab-ns" data-xphload="${esc(k)}">Show photos</button></div>
+    <label class="ab ab-ns upl">Add a photo<input type="file" accept="image/*" data-xphup="${esc(k)}" hidden></label>
+  </details>`;
+}
+
+// ---------- Small modal ----------
+function modal(html) {
+  let m = $('#xModal');
+  if (!m) { m = document.createElement('div'); m.id = 'xModal'; m.className = 'xmodal'; m.innerHTML = '<div class="xm-box" role="dialog" aria-modal="true"><button type="button" class="xm-x" aria-label="Close">✕</button><div class="xm-in"></div></div>'; document.body.appendChild(m); m.addEventListener('click', e => { if (e.target === m || e.target.closest('.xm-x')) m.hidden = true; }); }
+  $('.xm-in', m).innerHTML = html; m.hidden = false; $('.xm-x', m).focus();
+}
+async function showForm(id) {
+  let r = null;
+  Object.keys(X.resp).some(k => { r = (X.resp[k] || []).filter(x => x.id === id)[0]; return !!r; });
+  if (!r) { const q = await sb.from('form_responses').select('*').eq('id', id).single(); r = q.data; }
+  if (!r) return;
+  modal(`<h3>${esc(r.template_name)}</h3><p class="small">Filled in ${esc(stamp(r.created_at))} · signed “${esc(r.signed_name)}”</p><dl class="xform">${(r.answers || []).map(a => `<div${a.warn ? ' class="warn"' : ''}><dt>${esc(a.label)}</dt><dd>${esc(a.answer || '–')}${a.warn ? ' ⚠' : ''}</dd></div>`).join('')}</dl><p><button type="button" class="ghost" onclick="window.print()">Print</button></p>`);
+}
+
+// ---------- Photos ----------
+function shrink(file, max) {
+  return new Promise((res, rej) => {
+    const img = new Image(), u = URL.createObjectURL(file);
+    img.onload = () => { const sc = Math.min(1, max / Math.max(img.width, img.height)), c = document.createElement('canvas'); c.width = Math.round(img.width * sc); c.height = Math.round(img.height * sc); c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(u); c.toBlob(b => b ? res(b) : rej(new Error('Couldn’t read that photo')), 'image/jpeg', 0.85); };
+    img.onerror = () => rej(new Error('Couldn’t read that photo')); img.src = u;
+  });
+}
+async function loadPhotos(k) {
+  const box = $(`[data-xph="${CSS.escape ? CSS.escape(k) : k}"]`); if (!box) return;
+  box.innerHTML = '<p class="small">Loading…</p>';
+  const r = await sb.from('client_photos').select('*').eq('client_key', k).order('created_at.desc');
+  const list = r.data || [];
+  if (!list.length) { box.innerHTML = '<p class="small">No photos yet.</p>'; return; }
+  const urls = await Promise.all(list.map(p => sb.storage.sign('client-photos', p.path, 3600)));
+  box.innerHTML = list.map((p, i) => `<figure class="xph">${urls[i] ? `<a href="${esc(urls[i])}" target="_blank" rel="noopener"><img src="${esc(urls[i])}" alt="${esc(p.caption || 'Client photo')}" loading="lazy"></a>` : '<span class="small">Couldn’t load</span>'}<figcaption>${esc(shortDate(String(p.created_at).slice(0, 10)))}${p.caption ? ' · ' + esc(p.caption) : ''} <button type="button" class="linkbtn" data-xphdel="${esc(p.id)}" data-path="${esc(p.path)}" data-k="${esc(k)}">Delete</button></figcaption></figure>`).join('');
+}
+
+// ---------- Events (diary, clients, extras) ----------
+document.addEventListener('click', async e => {
+  const t = e.target.closest('button'); if (!t) return;
+  if (t.dataset.xform) { showForm(t.dataset.xform); return; }
+  if (t.dataset.xcopy) { try { await navigator.clipboard.writeText(t.dataset.xcopy); toast('Link copied'); } catch (x) { prompt('Copy this link:', t.dataset.xcopy); } return; }
+  if (t.dataset.xusepkg) {
+    if (!confirm('Take one session off this package?')) return;
+    const r = await sb.rpc('use_package', { p_id: t.dataset.xusepkg, p_booking: t.dataset.bk || null });
+    if (r.error) { alert(errMsg(r.error).replace(/^.*?: /, '')); return; }
+    toast(r.data + ' session' + (r.data === 1 ? '' : 's') + ' left'); refreshAfter(); return;
+  }
+  if (t.dataset.xsell) {
+    const k = t.dataset.xsell, sel = $(`[data-xsellsel="${CSS.escape ? CSS.escape(k) : k}"]`), pkg = (X.pkgList || []).filter(x => x.id === sel.value)[0], p = X.prof[k] || {};
+    if (!pkg || !confirm(`Sell ${pkg.name} (${money(pkg.price)}) to ${p.name || 'this client'}? Take payment in the salon as normal.`)) return;
+    const exp = new Date(Date.now() + (pkg.valid_days || 365) * 864e5).toISOString().slice(0, 10);
+    const r = await sb.from('client_packages').insert({ package_id: pkg.id, name: pkg.name, service_id: pkg.service_id, client_key: k, client_name: p.name || '', phone: p.phone || '', email: p.email || '', sessions_total: pkg.sessions, sessions_left: pkg.sessions, price: pkg.price, expires_on: exp, status: 'active', source: 'salon' });
+    if (r.error) { alert('Couldn’t save: ' + errMsg(r.error)); return; }
+    X.openC = k; toast('Package added'); A.searchClients(); return;
+  }
+  if (t.dataset.xphload) { loadPhotos(t.dataset.xphload); return; }
+  if (t.dataset.xphdel) {
+    if (!confirm('Delete this photo? This can’t be undone.')) return;
+    await sb.storage.remove('client-photos', t.dataset.path);
+    await sb.from('client_photos').delete().eq('id', t.dataset.xphdel); loadPhotos(t.dataset.k); return;
+  }
+  if (t.dataset.xtab) { X.tab = t.dataset.xtab; extras(); return; }
+});
+document.addEventListener('toggle', e => { const d = e.target; if (d.classList && d.classList.contains('cpanel')) { if (d.open) X.openC = d.dataset.ck; else if (X.openC === d.dataset.ck) X.openC = null; } }, true);
+document.addEventListener('change', async e => {
+  const inp = e.target;
+  if (inp.dataset && inp.dataset.xphup) {
+    const k = inp.dataset.xphup, f = inp.files && inp.files[0]; if (!f) return;
+    const lbl = inp.closest('label'); if (lbl) lbl.classList.add('busy');
+    try {
+      const blob = await shrink(f, 1600), path = k.replace(/[^a-z0-9]/gi, '_').slice(0, 60) + '/' + Date.now() + '.jpg';
+      const up = await sb.storage.upload('client-photos', path, blob, 'image/jpeg'); if (up.error) throw new Error(errMsg(up.error));
+      const cap = (prompt('Add a caption? (optional, e.g. "Before" or "After")') || '').slice(0, 120);
+      const r = await sb.from('client_photos').insert({ client_key: k, path, caption: cap }); if (r.error) throw new Error(errMsg(r.error));
+      loadPhotos(k);
+    } catch (x) { alert('Couldn’t upload: ' + x.message); }
+    finally { inp.value = ''; if (lbl) lbl.classList.remove('busy'); }
+  }
+});
+document.addEventListener('submit', async e => {
+  const f = e.target;
+  if (f.classList.contains('cpf')) {
+    e.preventDefault();
+    const k = f.dataset.ck, p = X.prof[k] || {}, m = $('.msg', f); m.textContent = 'Saving…';
+    const row = { key: k, allergies: f.allergies.value.trim(), notes: f.notes.value.trim(), patch_test_on: f.patch_test_on.value || null, birthday: f.birthday.value || null, rebook_off: f.rebook_off.checked, updated_at: new Date().toISOString() };
+    if (f.marketing.checked !== !!p.marketing) { row.marketing = f.marketing.checked; row.marketing_at = new Date().toISOString(); }
+    const r = X.prof[k] ? await sb.from('client_profiles').update(row).eq('key', k) : await sb.from('client_profiles').insert(Object.assign({ name: '', phone: '', email: '' }, row));
+    if (r.error) { m.textContent = 'Couldn’t save: ' + errMsg(r.error); return; }
+    X.prof[k] = Object.assign({}, p, row); X.openC = k; m.textContent = 'Saved ✓';
+    const art = f.closest('article'); if (art) { const w = $('.xwarn', art); if (row.allergies) { const h = `<p class="xwarn"><b>⚠ Allergies / medical:</b> ${esc(row.allergies)}</p>`; if (w) w.outerHTML = h; else f.closest('details').insertAdjacentHTML('beforebegin', h); } else if (w) w.remove(); }
+    return;
+  }
+  if (f.dataset.xf) { e.preventDefault(); xSubmit(f); }
+});
+function refreshAfter() { if (!$('#vDiary').hidden) A.loadDay(); else if (!$('#vClients').hidden) A.searchClients(); else if (!$('#vExtras').hidden) extras(); }
+
+// ================= Extras tab =================
+const TABS = [['vouchers', 'Gift vouchers', 'vouchers'], ['packages', 'Packages', 'vouchers'], ['offers', 'Offers', 'offers'], ['forms', 'Forms', 'forms'], ['waitlist', 'Waiting list', 'waitlist'], ['import', 'Import clients', null], ['google', 'Google reviews', null]];
+async function extras() {
+  const box = $('#xBox');
+  if (!(await ready())) { box.innerHTML = '<p class="empty">These extras need a one-off database update (17_extras.sql). Ask JE Design to switch them on.</p>'; return; }
+  const tabs = TABS.filter(t => !t[2] || feat(t[2]));
+  if (!tabs.some(t => t[0] === X.tab)) X.tab = tabs[0][0];
+  box.innerHTML = `<div class="subtabs xtabs" role="group" aria-label="Extras">${tabs.map(t => `<button type="button" data-xtab="${t[0]}" aria-pressed="${X.tab === t[0]}">${t[1]}</button>`).join('')}</div><div id="xIn"><p class="empty">Loading…</p></div>`;
+  const fn = { vouchers: xVouchers, packages: xPackages, offers: xOffers, forms: xForms, waitlist: xWaitlist, import: xImport, google: xGoogle }[X.tab];
+  $('#xIn').innerHTML = await fn();
+  if (X.tab === 'offers') offerPreview();
+}
+const fld = (label, inner, cls) => `<label${cls ? ' class="' + cls + '"' : ''}>${label}${inner}</label>`;
+
+async function xVouchers() {
+  const r = await sb.from('vouchers').select('*').order('created_at.desc').limit(300);
+  const list = (r.data || []).filter(v => v.status !== 'pending');
+  const live = list.filter(v => v.status === 'active'), out = live.reduce((t, v) => t + (+v.balance || 0), 0);
+  const exp = new Date(); exp.setMonth(exp.getMonth() + (+S.cfg.voucher_months || 12));
+  return `<div class="xcard"><h3>Use a voucher</h3><form data-xf="redeem" class="xrow"><input name="code" placeholder="Voucher code" maxlength="20" autocapitalize="characters" required aria-label="Voucher code"><input name="amount" inputmode="decimal" placeholder="£ amount" required aria-label="Amount"><input name="note" placeholder="What for? (optional)" maxlength="120" aria-label="What for"><button class="primary">Take off voucher</button><span class="msg"></span></form></div>
+  <div class="xcard"><h3>Sell a voucher in the salon</h3><form data-xf="sellv" class="grid2">${fld('Amount £', '<input name="amount" inputmode="decimal" required>')}${fld('Who it\'s for <span class="opt">optional</span>', '<input name="to_name" maxlength="80">')}${fld('Bought by', '<input name="buyer_name" maxlength="80" required>')}${fld('Their email <span class="opt">optional</span>', '<input name="buyer_email" type="email">')}${fld('Expires', `<input name="expires_on" type="date" value="${exp.toISOString().slice(0, 10)}">`)}${fld('Message <span class="opt">optional</span>', '<input name="message" maxlength="300">')}<div class="full savebar"><button class="primary">Create voucher</button><span class="msg"></span></div></form>
+  <p class="small">${feat('payments') ? `Clients can also buy vouchers on your website: <a href="vouchers.html" target="_blank" rel="noopener">vouchers page</a>.` : 'Online voucher sales come with card payments (Pro plan).'}</p></div>
+  <div class="xcard"><h3>Vouchers <span class="small">${live.length} active · ${esc(money(out))} still to spend</span></h3>${list.length ? `<div class="xtable"><table class="ctable"><thead><tr><th>Code</th><th>For</th><th class="num">Value</th><th class="num">Left</th><th>Status</th><th></th></tr></thead><tbody>${list.map(v => `<tr><td data-l="Code"><b>${esc(v.code)}</b><div class="sub">${esc(v.source === 'online' ? 'Online' : 'Salon')} · ${esc(shortDate(String(v.created_at).slice(0, 10)))}</div></td><td data-l="For">${esc(v.to_name || v.buyer_name || '–')}</td><td data-l="Value" class="num">${esc(money(v.amount))}</td><td data-l="Left" class="num">${esc(money(v.balance))}</td><td data-l="Status">${esc({ active: v.expires_on && v.expires_on < todayStr() ? 'Expired' : 'Active', used: 'Used', cancelled: 'Cancelled' }[v.status] || v.status)}</td><td><a class="linkbtn" href="voucher.html?t=${esc(v.token)}" target="_blank" rel="noopener">Print</a></td></tr>`).join('')}</tbody></table></div>` : '<p class="small">No vouchers yet.</p>'}</div>`;
+}
+async function xPackages() {
+  const r = await sb.from('packages').select('*').order('sort').order('name');
+  X.pkgList = r.data || [];
+  const sold = await sb.from('client_packages').select('*').neq('status', 'pending').order('created_at.desc').limit(200);
+  const svcOpts = s => S.services.map(x => `<option value="${esc(x.id)}"${s === x.id ? ' selected' : ''}>${esc(x.name)}</option>`).join('');
+  return `<div class="xcard"><h3>Your packages</h3><p class="small">A package is a course of the same treatment, paid upfront, e.g. 6 laser sessions. Sell them from a client's record on the Clients tab${feat('payments') ? ', or clients can buy them on your <a href="vouchers.html" target="_blank" rel="noopener">vouchers page</a>' : ''}.</p>
+    ${X.pkgList.map(p => `<form data-xf="pkg" data-id="${esc(p.id)}" class="grid2 xpkg">${fld('Name', `<input name="name" value="${esc(p.name)}" required maxlength="80">`)}${fld('Treatment', `<select name="service_id"><option value="">Any</option>${svcOpts(p.service_id)}</select>`)}${fld('Sessions', `<input name="sessions" type="number" min="2" max="50" value="${p.sessions}">`)}${fld('Price £', `<input name="price" inputmode="decimal" value="${esc(p.price)}">`)}${fld('Valid for (days)', `<input name="valid_days" type="number" min="30" max="1095" value="${p.valid_days}">`)}${fld('Description <span class="opt">optional</span>', `<input name="description" value="${esc(p.description)}" maxlength="160">`)}<label class="chkline"><input type="checkbox" name="active"${p.active ? ' checked' : ''}> On sale</label><label class="chkline"><input type="checkbox" name="online"${p.online ? ' checked' : ''}> Sell on the website</label><div class="full savebar"><button class="primary">Save</button><button type="button" class="ab ab-cx" data-xpkgdel="${esc(p.id)}">Delete</button><span class="msg"></span></div></form>`).join('')}
+    <form data-xf="pkg" class="grid2 xpkg xnew"><b class="full">Add a package</b>${fld('Name', '<input name="name" required maxlength="80" placeholder="e.g. Course of 6 lash lifts">')}${fld('Treatment', `<select name="service_id"><option value="">Any</option>${svcOpts('')}</select>`)}${fld('Sessions', '<input name="sessions" type="number" min="2" max="50" value="6">')}${fld('Price £', '<input name="price" inputmode="decimal" required>')}${fld('Valid for (days)', '<input name="valid_days" type="number" min="30" max="1095" value="365">')}${fld('Description <span class="opt">optional</span>', '<input name="description" maxlength="160">')}<label class="chkline"><input type="checkbox" name="active" checked> On sale</label><label class="chkline"><input type="checkbox" name="online" checked> Sell on the website</label><div class="full savebar"><button class="primary">Add package</button><span class="msg"></span></div></form></div>
+  <div class="xcard"><h3>Sold packages</h3>${(sold.data || []).length ? `<ul class="xlist">${sold.data.map(x => `<li><b>${esc(x.client_name || 'Client')}</b> · ${esc(x.name)} · ${x.sessions_left} of ${x.sessions_total} left · ${esc(x.source === 'online' ? 'bought online' : 'salon')} ${x.status === 'active' ? `<button type="button" class="ab ab-ns" data-xusepkg="${esc(x.id)}">Use a session</button>` : '<span class="xb">Used up</span>'}</li>`).join('')}</ul>` : '<p class="small">None sold yet.</p>'}</div>`;
+}
+document.addEventListener('click', async e => {
+  const b = e.target.closest('[data-xpkgdel]'); if (!b) return;
+  if (!confirm('Delete this package? Clients who bought it keep their sessions.')) return;
+  const r = await sb.from('packages').delete().eq('id', b.dataset.xpkgdel); if (r.error) alert(errMsg(r.error)); else extras();
+});
+async function xOffers() {
+  const tl = await sb.rpc('texts_left'), t = tl.data || {};
+  const h = await sb.from('offers').select('*').order('created_at.desc').limit(30);
+  const n = await sb.from('client_profiles').select('key').eq('marketing', true).limit(5000);
+  return `<div class="xcard"><h3>Send an offer</h3><p class="small">Goes to clients who said yes to offers (${(n.data || []).length} so far). Every message has an unsubscribe link. Clients tick “Send me offers” when they book, or you can tick it on their record if they've told you.</p>
+    <form data-xf="offer" class="grid2"><label>Send to<select name="audience"><option value="all">Everyone who said yes</option><option value="recent">Only clients from the last 6 months</option></select></label>
+    <label>Send by<select name="channel"><option value="email">Email (free)</option><option value="text">Text</option><option value="both">Email, or text if no email</option></select></label>
+    <label class="full">Email subject<input name="subject" maxlength="120" placeholder="e.g. 20% off brows this week"></label>
+    <label class="full">Message<textarea name="body" rows="5" maxlength="1500" placeholder="e.g. We've got a few gaps on Tuesday and Wednesday – 20% off any brow treatment. Book online!" required></textarea><span class="small" id="ofLen"></span></label>
+    <p class="full small" id="ofPrev">Working out who it goes to…</p>
+    <div class="full savebar"><button class="primary">Send</button><span class="msg"></span></div></form>
+    ${t.on ? `<p class="small">Texts this month: ${t.used || 0}${t.cap ? ' of ' + t.cap : ''}. Offer texts count towards this.</p>` : ''}</div>
+  <div class="xcard"><h3>Sent</h3>${(h.data || []).length ? `<ul class="xlist">${h.data.map(o => `<li><b>${esc(o.subject || o.body.slice(0, 60))}</b> · ${esc(stamp(o.created_at))} · ${o.emailed} emailed, ${o.texted} texted</li>`).join('')}</ul>` : '<p class="small">Nothing sent yet.</p>'}</div>`;
+}
+async function offerPreview() {
+  const f = $('form[data-xf="offer"]'); if (!f) return;
+  const r = await callFn('offers', { action: 'preview', audience: f.audience.value, channel: f.channel.value });
+  const p = $('#ofPrev'); if (!p) return;
+  if (r.error) { p.textContent = r.error; return; }
+  p.innerHTML = `This will send <b>${r.emails} email${r.emails === 1 ? '' : 's'}</b> and <b>${r.texts} text${r.texts === 1 ? '' : 's'}</b>.${!r.can_email && f.channel.value !== 'text' ? ' Email isn\'t set up for your site yet, so only texts can go out. Ask JE Design to set it up.' : ''}`;
+}
+document.addEventListener('change', e => { if (e.target.closest && e.target.closest('form[data-xf="offer"]') && /audience|channel/.test(e.target.name)) offerPreview(); });
+document.addEventListener('input', e => { if (e.target.name === 'body' && e.target.closest('form[data-xf="offer"]')) { const n = e.target.value.length, parts = n <= 160 ? 1 : Math.ceil(n / 153); $('#ofLen').textContent = n + ' characters' + (n > 160 ? ` · each text counts as ${parts} texts` : ''); } });
+async function callFn(fn, body) {
+  const r = await sb.functions.invoke(fn, { body });
+  let d = r.data;
+  if (r.error && r.error.context) { try { d = await r.error.context.json(); } catch (x) { d = { error: 'That didn’t work (' + r.error.context.status + ')' }; } }
+  else if (r.error) d = { error: errMsg(r.error) };
+  return d || { error: 'No reply' };
+}
+
+async function xForms() {
+  const L = await templates(), svc = id => (S.services.filter(s => s.id === id)[0] || {}).name;
+  const resp = await sb.from('form_responses').select('*').order('created_at.desc').limit(40);
+  const QT = { yesno: 'Yes / no', text: 'Short answer', long: 'Long answer', date: 'Date' };
+  const qRow = (q, i) => `<div class="xq" data-i="${i}"><input data-q="label" value="${esc(q.label)}" placeholder="Question" aria-label="Question"><select data-q="type" aria-label="Answer type">${Object.keys(QT).map(k => `<option value="${k}"${q.type === k ? ' selected' : ''}>${QT[k]}</option>`).join('')}</select><label class="chkline"><input type="checkbox" data-q="required"${q.required ? ' checked' : ''}> Must answer</label><label class="chkline"><input type="checkbox" data-q="warn"${q.warn ? ' checked' : ''}> Flag if “yes”</label><button type="button" class="ab ab-cx" data-xqdel aria-label="Remove question">✕</button></div>`;
+  return `<div class="xcard"><h3>Consultation forms</h3><p class="small">Clients get a link to fill these in after booking (in their confirmation text and email, and on the booking screen). Tick which treatments need each form. Answers are saved on the client's record, and anything flagged shows in the diary.</p></div>
+  ${L.map(f => `<details class="xcard xfd"><summary><b>${esc(f.name)}</b> <span class="small">${f.active ? (f.service_ids || []).length ? 'For: ' + esc((f.service_ids || []).map(svc).filter(Boolean).join(', ')) : 'Not used for any treatment yet' : 'Switched off'}</span></summary>
+    <form data-xf="tmpl" data-id="${esc(f.id)}" class="stack">${fld('Form name', `<input name="name" value="${esc(f.name)}" required maxlength="80">`)}${fld('Intro <span class="opt">shown at the top</span>', `<textarea name="intro" rows="2" maxlength="500">${esc(f.intro)}</textarea>`)}
+      <fieldset class="xsvcs"><legend>Which treatments need it?</legend>${S.services.map(s => `<label class="chkline"><input type="checkbox" name="svc" value="${esc(s.id)}"${(f.service_ids || []).indexOf(s.id) >= 0 ? ' checked' : ''}> ${esc(s.name)}</label>`).join('')}</fieldset>
+      <div class="grid2"><label>How often<select name="every_visit"><option value="0"${!f.every_visit ? ' selected' : ''}>Once, then valid for…</option><option value="1"${f.every_visit ? ' selected' : ''}>Every visit</option></select></label>${fld('Valid for (days)', `<input name="valid_days" type="number" min="1" max="1095" value="${f.valid_days}">`)}</div>
+      <div class="xqs"><b>Questions</b>${(f.questions || []).map(qRow).join('')}</div><button type="button" class="ab ab-ns" data-xqadd>+ Add a question</button>
+      <label class="chkline"><input type="checkbox" name="active"${f.active ? ' checked' : ''}> Form switched on</label>
+      <div class="savebar"><button class="primary">Save form</button><button type="button" class="ab ab-cx" data-xtdel="${esc(f.id)}">Delete form</button><span class="msg"></span></div></form></details>`).join('')}
+  <form data-xf="tmplnew" class="xcard xrow"><input name="name" placeholder="New form name, e.g. Waxing consultation" required maxlength="80" aria-label="New form name"><button class="primary">Add a form</button></form>
+  <div class="xcard"><h3>Latest answers</h3>${(resp.data || []).length ? `<ul class="xlist">${resp.data.map(r => `<li><button type="button" class="linkbtn" data-xform="${esc(r.id)}">${esc(r.template_name)}</button> · ${esc(r.signed_name)} · ${esc(stamp(r.created_at))}${r.flagged ? ' <span class="xb xb-warn">check answers</span>' : ''}</li>`).join('')}</ul>` : '<p class="small">No forms filled in yet.</p>'}</div>`;
+}
+document.addEventListener('click', async e => {
+  const t = e.target.closest('button'); if (!t) return;
+  if (t.hasAttribute('data-xqadd')) { const box = $('.xqs', t.closest('form')), i = $$('.xq', box).length; box.insertAdjacentHTML('beforeend', `<div class="xq" data-i="${i}"><input data-q="label" placeholder="Question" aria-label="Question"><select data-q="type" aria-label="Answer type"><option value="yesno">Yes / no</option><option value="text">Short answer</option><option value="long">Long answer</option><option value="date">Date</option></select><label class="chkline"><input type="checkbox" data-q="required" checked> Must answer</label><label class="chkline"><input type="checkbox" data-q="warn"> Flag if “yes”</label><button type="button" class="ab ab-cx" data-xqdel aria-label="Remove question">✕</button></div>`); $('.xq:last-child input', box).focus(); return; }
+  if (t.hasAttribute('data-xqdel')) { t.closest('.xq').remove(); return; }
+  if (t.dataset.xtdel) { if (!confirm('Delete this form? Answers already given are kept.')) return; const r = await sb.from('form_templates').delete().eq('id', t.dataset.xtdel); if (r.error) alert(errMsg(r.error)); X.tmpl = null; extras(); return; }
+  if (t.dataset.xwdel) { const r = await sb.from('waitlist').delete().eq('id', t.dataset.xwdel); if (r.error) alert(errMsg(r.error)); extras(); return; }
+});
+
+async function xWaitlist() {
+  const r = await sb.from('waitlist').select('*').gte('date', todayStr()).order('date').order('created_at');
+  const L = r.data || [], svc = id => (S.services.filter(s => s.id === id)[0] || {}).name || 'Any treatment';
+  return `<div class="xcard"><h3>Waiting list</h3><p class="small">When a fully booked day has a cancellation, everyone waiting for that day gets a text straight away. First to book gets the space.</p>
+    ${L.length ? `<ul class="xlist">${L.map(w => `<li><b>${esc(shortDate(w.date))}</b> · ${esc(w.name)} · <a href="tel:${esc(w.phone)}">${esc(w.phone)}</a> · ${esc(svc(w.service_id))}${w.notified_at ? ' <span class="xb xb-ok">Texted ' + esc(stamp(w.notified_at)) + '</span>' : ''} <button type="button" class="linkbtn" data-xwdel="${esc(w.id)}">Remove</button></li>`).join('')}</ul>` : '<p class="small">Nobody waiting.</p>'}</div>`;
+}
+
+function xImport() {
+  return `<div class="xcard"><h3>Import clients</h3><p class="small">Moving from another booking app? Export your client list from it as a CSV file (most apps have an “Export clients” option), then choose it here. We'll pick up names, mobile numbers, emails, birthdays and notes. Clients you import <b>won't</b> get offers unless they've said yes.</p>
+    <label class="ab ab-pay upl">Choose CSV file<input type="file" accept=".csv,text/csv" id="xCsv" hidden></label><div id="xImp"></div></div>`;
+}
+function parseCSV(txt) {
+  const rows = []; let row = [], cur = '', q = false;
+  for (let i = 0; i < txt.length; i++) {
+    const ch = txt[i];
+    if (q) { if (ch === '"') { if (txt[i + 1] === '"') { cur += '"'; i++; } else q = false; } else cur += ch; }
+    else if (ch === '"') q = true;
+    else if (ch === ',' || ch === ';' || ch === '\t') { row.push(cur); cur = ''; }
+    else if (ch === '\n' || ch === '\r') { if (ch === '\r' && txt[i + 1] === '\n') i++; row.push(cur); rows.push(row); row = []; cur = ''; }
+    else cur += ch;
+  }
+  if (cur || row.length) { row.push(cur); rows.push(row); }
+  return rows.filter(r => r.some(c => c.trim()));
+}
+function clientKey(ph, nm, em) { const d = String(ph || '').replace(/\D/g, '').replace(/^44/, '0'), f = String(nm || '').trim().split(/\s+/)[0].toLowerCase(); return d ? 'p:' + d + '|' + f : em ? 'e:' + String(em).trim().toLowerCase() + '|' + f : 'n:' + String(nm || '').trim().toLowerCase(); }
+document.addEventListener('change', async e => {
+  if (e.target.id !== 'xCsv') return;
+  const f = e.target.files[0]; if (!f) return;
+  const rows = parseCSV(await f.text()); if (rows.length < 2) { $('#xImp').innerHTML = '<p class="msg">That file looks empty.</p>'; return; }
+  const H = rows[0].map(h => h.trim().toLowerCase()), col = re => H.findIndex(h => re.test(h));
+  const ci = { first: col(/^first|forename|given/), last: col(/^last|surname|family/), name: col(/^(full )?name$|client name|customer name/), phone: col(/mobile|phone|tel|cell/), email: col(/e-?mail/), notes: col(/note|comment/), birthday: col(/birth|dob/) };
+  const get = (r, k) => ci[k] >= 0 ? String(r[ci[k]] || '').trim() : '';
+  const list = rows.slice(1).map(r => {
+    const name = get(r, 'name') || [get(r, 'first'), get(r, 'last')].filter(Boolean).join(' '), phone = get(r, 'phone'), email = get(r, 'email').toLowerCase();
+    let bd = get(r, 'birthday'), m = bd.match(/^(\d{1,2})[\/.\-](\d{1,2})[\/.\-](\d{2,4})$/);
+    bd = m ? (m[3].length === 2 ? '19' + m[3] : m[3]) + '-' + m[2].padStart(2, '0') + '-' + m[1].padStart(2, '0') : /^\d{4}-\d{2}-\d{2}$/.test(bd) ? bd : null;
+    return { key: clientKey(phone, name, email), name, phone, email, notes: get(r, 'notes').slice(0, 3000), birthday: bd, imported: true };
+  }).filter(c => c.name && (c.phone || c.email));
+  const seen = {}, uniq = list.filter(c => !seen[c.key] && (seen[c.key] = 1));
+  X.imp = uniq;
+  const missing = ['name', 'phone', 'email'].filter(k => k === 'name' ? (ci.name < 0 && ci.first < 0) : ci[k] < 0);
+  $('#xImp').innerHTML = `<p><b>${uniq.length} client${uniq.length === 1 ? '' : 's'}</b> found${rows.length - 1 - uniq.length > 0 ? ` (${rows.length - 1 - uniq.length} rows skipped: no name, number or email, or a duplicate)` : ''}.${missing.length ? ` <span class="msg">Couldn't find a column for: ${missing.join(', ')}.</span>` : ''}</p>
+    <div class="xtable"><table class="ctable"><thead><tr><th>Name</th><th>Mobile</th><th>Email</th></tr></thead><tbody>${uniq.slice(0, 6).map(c => `<tr><td>${esc(c.name)}</td><td>${esc(c.phone)}</td><td>${esc(c.email)}</td></tr>`).join('')}</tbody></table></div>
+    ${uniq.length ? `<div class="savebar"><button type="button" class="primary" id="xImpGo">Import ${uniq.length} client${uniq.length === 1 ? '' : 's'}</button><span class="msg" id="xImpMsg"></span></div>` : ''}`;
+});
+document.addEventListener('click', async e => {
+  if (!e.target.closest('#xImpGo')) return;
+  const b = e.target.closest('#xImpGo'), m = $('#xImpMsg'), L = X.imp || [];
+  b.disabled = true; let done = 0;
+  for (let i = 0; i < L.length; i += 200) {
+    const r = await sb.from('client_profiles').upsert(L.slice(i, i + 200));
+    if (r.error) { m.textContent = 'Stopped: ' + errMsg(r.error); b.disabled = false; return; }
+    done += L.slice(i, i + 200).length; m.textContent = `Imported ${done} of ${L.length}…`;
+  }
+  m.textContent = `Done! ${done} clients imported. They're on the Clients tab.`;
+});
+
+function xGoogle() {
+  return `<div class="xcard"><h3>Google reviews</h3><p class="small">After a client gives you 4 or 5 stars, we'll ask them to share it on Google too. More Google reviews = higher in local searches.</p>
+    <form data-xf="google" class="stack">${fld('Your Google review link', `<input name="url" type="url" value="${esc(S.cfg.google_review_url || '')}" placeholder="https://g.page/r/…/review">`)}
+    <p class="small">Find it in your <a href="https://business.google.com" target="_blank" rel="noopener">Google Business Profile</a>: tap <b>Ask for reviews</b> and copy the link.</p>
+    <div class="savebar"><button class="primary">Save</button><span class="msg"></span></div></form></div>
+    <div class="xcard"><h3>Voucher settings</h3><form data-xf="vset" class="grid2">${fld('Amounts shown online (£)', `<input name="amounts" value="${esc(S.cfg.voucher_amounts || '25,50,75,100')}" placeholder="25,50,75,100">`)}${fld('Vouchers last (months)', `<input name="months" type="number" min="1" max="60" value="${esc(S.cfg.voucher_months || 12)}">`)}<div class="full savebar"><button class="primary">Save</button><span class="msg"></span></div></form></div>`;
+}
+
+async function xSubmit(f) {
+  const k = f.dataset.xf, m = $('.msg', f) || { textContent: '' }; m.textContent = 'Saving…';
+  const fail = er => { m.textContent = errMsg(er).replace(/^.*?: /, ''); };
+  if (k === 'redeem') {
+    const r = await sb.rpc('use_voucher', { p_code: f.code.value.trim(), p_amount: +String(f.amount.value).replace(/[^0-9.]/g, ''), p_note: f.note.value.trim() });
+    if (r.error) return fail(r.error);
+    m.textContent = `Done. ${money(r.data)} left on ${f.code.value.trim().toUpperCase()}.`; f.reset(); return;
+  }
+  if (k === 'sellv') {
+    const amt = +String(f.amount.value).replace(/[^0-9.]/g, ''); if (!(amt > 0)) { m.textContent = 'Enter an amount.'; return; }
+    const ABC = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789', code = Array.from(crypto.getRandomValues(new Uint8Array(8))).map(n => ABC[n % ABC.length]).join('');
+    const r = await sb.from('vouchers').insert({ code, amount: amt, balance: amt, to_name: f.to_name.value.trim(), buyer_name: f.buyer_name.value.trim(), buyer_email: f.buyer_email.value.trim(), message: f.message.value.trim(), expires_on: f.expires_on.value || null, source: 'salon', status: 'active', paid_at: new Date().toISOString() }).select('token').single();
+    if (r.error) return fail(r.error);
+    toast('Voucher ' + code + ' created'); window.open('voucher.html?t=' + r.data.token, '_blank'); extras(); return;
+  }
+  if (k === 'pkg') {
+    const row = { name: f.name.value.trim(), service_id: f.service_id.value || null, sessions: Math.max(2, Math.min(50, +f.sessions.value || 2)), price: +String(f.price.value).replace(/[^0-9.]/g, '') || 0, valid_days: +f.valid_days.value || 365, description: f.description.value.trim(), active: f.active.checked, online: f.online.checked };
+    if (!(row.price > 0)) { m.textContent = 'Enter a price.'; return; }
+    const r = f.dataset.id ? await sb.from('packages').update(row).eq('id', f.dataset.id) : await sb.from('packages').insert(row);
+    if (r.error) return fail(r.error); toast('Saved'); extras(); return;
+  }
+  if (k === 'offer') {
+    const body = { action: 'send', audience: f.audience.value, channel: f.channel.value, subject: f.subject.value.trim(), body: f.body.value.trim() };
+    const pv = $('#ofPrev').textContent;
+    if (!confirm('Send this now? ' + pv)) { m.textContent = ''; return; }
+    m.textContent = 'Sending… (keep this page open)';
+    const r = await callFn('offers', body);
+    if (r.error) { m.textContent = r.error; return; }
+    toast(`Sent: ${r.emailed} emails, ${r.texted} texts`); extras(); return;
+  }
+  if (k === 'tmpl') {
+    const qs = $$('.xq', f).map((d, i) => ({ id: 'q' + (i + 1), label: $('[data-q="label"]', d).value.trim(), type: $('[data-q="type"]', d).value, required: $('[data-q="required"]', d).checked, warn: $('[data-q="warn"]', d).checked })).filter(q => q.label);
+    const row = { name: f.name.value.trim(), intro: f.intro.value.trim(), service_ids: $$('input[name="svc"]:checked', f).map(x => x.value), every_visit: f.every_visit.value === '1', valid_days: +f.valid_days.value || 365, active: f.active.checked, questions: qs };
+    if (!qs.length) { m.textContent = 'Add at least one question.'; return; }
+    const r = await sb.from('form_templates').update(row).eq('id', f.dataset.id);
+    if (r.error) return fail(r.error); X.tmpl = null; m.textContent = 'Saved ✓'; return;
+  }
+  if (k === 'tmplnew') {
+    const r = await sb.from('form_templates').insert({ name: f.name.value.trim(), questions: [{ id: 'q1', label: 'Do you have any allergies?', type: 'yesno', required: true, warn: true }], sort: 99 });
+    if (r.error) return fail(r.error); X.tmpl = null; extras(); return;
+  }
+  if (k === 'google' || k === 'vset') {
+    const row = k === 'google' ? { google_review_url: f.url.value.trim() } : { voucher_amounts: f.amounts.value.replace(/[^0-9,]/g, '') || '25,50,75,100', voucher_months: Math.max(1, Math.min(60, +f.months.value || 12)) };
+    if (k === 'google' && row.google_review_url && !/^https:\/\//.test(row.google_review_url)) { m.textContent = 'The link should start with https://'; return; }
+    const r = await sb.from('settings').update(row).eq('id', 1); if (r.error) return fail(r.error);
+    Object.assign(S.cfg, row); m.textContent = 'Saved ✓'; return;
+  }
+}
+
+// ================= Reports tab =================
+async function reports() {
+  const box = $('#rpBox');
+  const now = A.localNow(S.cfg.timezone).date, ym = X.month || now.slice(0, 7);
+  const opts = []; { let d = new Date(now.slice(0, 7) + '-01T12:00:00Z'); for (let i = 0; i < 24; i++) { const v = d.toISOString().slice(0, 7); opts.push(`<option value="${v}"${v === ym ? ' selected' : ''}>${d.toLocaleDateString('en-GB', { month: 'long', year: 'numeric', timeZone: 'UTC' })}</option>`); d.setUTCMonth(d.getUTCMonth() - 1); } }
+  box.innerHTML = `<div class="xrow"><label>Month <select id="rpMonth">${opts.join('')}</select></label><button type="button" class="ab ab-pay" id="rpCsv">Download for your accountant (CSV)</button></div><div id="rpOut"><p class="empty">Working it out…</p></div>`;
+  const from = ym + '-01', endD = new Date(from + 'T12:00:00Z'); endD.setUTCMonth(endD.getUTCMonth() + 1); endD.setUTCDate(0);
+  const to = endD.toISOString().slice(0, 10);
+  const [bk, pay, vs, pk] = await Promise.all([
+    sb.from('bookings').select('*').gte('date', from).lte('date', to).order('date').order('start_min').limit(10000),
+    sb.from('payments').select('*').gte('booking_date', from).lte('booking_date', to).limit(5000),
+    X.ok ? sb.from('vouchers').select('*').gte('created_at', from + 'T00:00:00Z').lte('created_at', to + 'T23:59:59Z').limit(2000) : Promise.resolve({ data: [] }),
+    X.ok ? sb.from('client_packages').select('*').gte('created_at', from + 'T00:00:00Z').lte('created_at', to + 'T23:59:59Z').limit(2000) : Promise.resolve({ data: [] })]);
+  if (bk.error) { $('#rpOut').innerHTML = `<p class="empty">Couldn’t load: ${esc(errMsg(bk.error))}</p>`; return; }
+  const B = bk.data || [], done = B.filter(b => b.status === 'done' || (b.status === 'booked' && b.date < now));
+  const sum = (L, f) => L.reduce((t, x) => t + (+f(x) || 0), 0);
+  const staffName = id => ((S.team || []).filter(p => p.id === id)[0] || {}).name || 'Unassigned';
+  const group = (L, key) => { const m = {}; L.forEach(b => { const k = key(b); m[k] = m[k] || { n: 0, v: 0 }; m[k].n++; m[k].v += +b.price || 0; }); return Object.keys(m).map(k => [k, m[k].n, m[k].v]).sort((a, b) => b[2] - a[2]); };
+  const bySvc = group(done, b => b.service_name), byStaff = S.staffOn ? group(done, b => staffName(b.staff_id)) : [];
+  const paidOnline = sum((pay.data || []).filter(p => p.status === 'paid'), p => p.amount);
+  const vSold = (vs.data || []).filter(v => v.status !== 'pending' && v.status !== 'cancelled'), pSold = (pk.data || []).filter(p => p.status !== 'pending' && p.status !== 'cancelled');
+  const cx = B.filter(b => b.status === 'cancelled').length, ns = B.filter(b => b.status === 'no_show').length;
+  const tbl = (h, rows) => rows.length ? `<div class="xtable"><table class="ctable"><thead><tr><th>${h}</th><th class="num">Appointments</th><th class="num">Takings</th></tr></thead><tbody>${rows.map(r => `<tr><td>${esc(r[0])}</td><td class="num">${r[1]}</td><td class="num">${esc(money(r[2]))}</td></tr>`).join('')}</tbody></table></div>` : '<p class="small">Nothing yet.</p>';
+  $('#rpOut').innerHTML = `<div class="rp-stats"><div><b>${esc(money(sum(done, b => b.price)))}</b><span>takings from ${done.length} appointment${done.length === 1 ? '' : 's'}</span></div><div><b>${esc(money(paidOnline))}</b><span>paid online</span></div><div><b>${esc(money(sum(vSold, v => v.amount)))}</b><span>${vSold.length} voucher${vSold.length === 1 ? '' : 's'} sold</span></div><div><b>${esc(money(sum(pSold, p => p.price)))}</b><span>${pSold.length} package${pSold.length === 1 ? '' : 's'} sold</span></div><div><b>${cx}</b><span>cancelled</span></div><div><b>${ns}</b><span>no-shows</span></div></div>
+    <p class="small">Takings are the treatment prices of completed appointments. Starting prices (“from £40”) count at the starting price.</p>
+    <div class="xcard"><h3>By treatment</h3>${tbl('Treatment', bySvc)}</div>${byStaff.length > 1 ? `<div class="xcard"><h3>By team member</h3>${tbl('Team member', byStaff)}</div>` : ''}`;
+  X.csv = [['Date', 'Time', 'Client', 'Treatment', 'Team member', 'Status', 'Price']].concat(B.map(b => [b.date, A.hm(b.start_min), b.name, b.service_name, S.staffOn ? staffName(b.staff_id) : '', b.status, (+b.price || 0).toFixed(2)]))
+    .concat([[], ['Vouchers sold'], ['Date', 'Code', 'Bought by', 'Amount', 'Source']]).concat(vSold.map(v => [String(v.created_at).slice(0, 10), v.code, v.buyer_name, (+v.amount).toFixed(2), v.source]))
+    .concat([[], ['Packages sold'], ['Date', 'Package', 'Client', 'Price', 'Source']]).concat(pSold.map(p => [String(p.created_at).slice(0, 10), p.name, p.client_name, (+p.price).toFixed(2), p.source]));
+  X.csvName = (S.cfg.business_name || 'sales').replace(/[^a-z0-9]+/gi, '-') + '-' + ym + '.csv';
+}
+document.addEventListener('change', e => { if (e.target.id === 'rpMonth') { X.month = e.target.value; reports(); } });
+document.addEventListener('click', e => {
+  if (!e.target.closest('#rpCsv') || !X.csv) return;
+  const q = v => { const s = String(v == null ? '' : v); return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
+  const blob = new Blob(['﻿' + X.csv.map(r => r.map(q).join(',')).join('\r\n')], { type: 'text/csv' });
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = X.csvName; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+});
+
+window.LBX = { loadFor, badge, detail, loadClients, clientPanel, extras, reports };
+// Packages list for the "Sell a package" button on client records
+ready().then(ok => { if (ok) sb.from('packages').select('*').order('sort').then(r => { X.pkgList = r.data || []; }); });
+// The admin may already be showing a tab that needs us
+if (/^#(extras|reports)$/.test(location.hash)) { if (location.hash === '#extras') extras(); else reports(); }
+})();

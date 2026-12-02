@@ -77,7 +77,17 @@
     lavender: { name: "Lavender", sw: ["#e7e1f0", "#b7a6d3", "#3b3150"], make: ["#b7a6d3", "#faf8fd", "#3b3150"] },
     ocean: { name: "Ocean", sw: ["#dde9ef", "#94bccd", "#26404c"], make: ["#94bccd", "#f6fafc", "#26404c"] },
     mono: { name: "Monochrome", sw: ["#e8e8e8", "#bdbdbd", "#262626"], make: ["#bdbdbd", "#fafafa", "#262626"] },
-    gold: { name: "Champagne", sw: ["#f2e8d5", "#d4b77c", "#3f3424"], make: ["#d4b77c", "#fdfaf4", "#3f3424"] }
+    gold: { name: "Champagne", sw: ["#f2e8d5", "#d4b77c", "#3f3424"], make: ["#d4b77c", "#fdfaf4", "#3f3424"] },
+    silver: { name: "Silver", sw: ["#e4e6e9", "#c7cbd1", "#22262b"], make: ["#c7cbd1", "#f7f8f9", "#22262b"] },
+    slate: { name: "Slate", sw: ["#d6dce3", "#a7b4c2", "#1f2a36"], make: ["#a7b4c2", "#f5f7f9", "#1f2a36"] },
+    graphite: { name: "Graphite", sw: ["#d1d4d6", "#9ea3a8", "#1b1d20"], make: ["#9ea3a8", "#f3f4f5", "#1b1d20"] },
+    stone: { name: "Stone", sw: ["#e6e2dc", "#c9c1b6", "#332d27"], make: ["#c9c1b6", "#faf8f5", "#332d27"] },
+    sky: { name: "Sky", sw: ["#d7e7f8", "#a9cdf0", "#1d3552"], make: ["#a9cdf0", "#f5f9fd", "#1d3552"] },
+    mint: { name: "Mint", sw: ["#d6ece3", "#a8d5c3", "#1f3b31"], make: ["#a8d5c3", "#f5fbf8", "#1f3b31"] },
+    olive: { name: "Olive", sw: ["#e2e4cb", "#bfc28e", "#363720"], make: ["#bfc28e", "#fafaf3", "#363720"] },
+    peach: { name: "Peach", sw: ["#f9ded3", "#f2b8a0", "#4a2a1e"], make: ["#f2b8a0", "#fef8f5", "#4a2a1e"] },
+    terracotta: { name: "Terracotta", sw: ["#ecd2c6", "#d39b80", "#3e2419"], make: ["#d39b80", "#fcf7f4", "#3e2419"] },
+    berry: { name: "Berry", sw: ["#edd4e4", "#d6a1c4", "#43233a"], make: ["#d6a1c4", "#fcf6fa", "#43233a"] }
   };
   var FONTS = {
     elegant: { name: "Elegant (Cormorant + Jost)", head: '"Cormorant Garamond",Georgia,serif', body: '"Jost",system-ui,sans-serif', url: "" },

@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<script src="theme.js?v=20261201f"></script>
+<script src="theme.js?v=20261202b"></script>
 <link rel="manifest" href="app-site.webmanifest">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Lunell">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<script src="app.js?v=20261201f" defer></script>
+<script src="app.js?v=20261202b" defer></script>
 <title>Rate your visit – Lunell Beauty</title>
 <meta name="robots" content="noindex">
 <link rel="icon" href="favicon.png">
@@ -19,7 +19,7 @@
 <meta name="color-scheme" content="light dark">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500&family=Jost:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=20261201f">
+<link rel="stylesheet" href="style.css?v=20261202b">
 </head>
 <body>
 <header class="top band">
@@ -31,8 +31,8 @@
   <div class="card revcard" id="box"><p class="small">Loading…</p></div>
 </main>
 <footer class="foot"><a href="index.html">Lunell Beauty</a> · <a href="privacy.html">Privacy</a></footer>
-<script src="config.js?v=20261201f"></script>
-<script src="common.js?v=20261201f"></script>
+<script src="config.js?v=20261202b"></script>
+<script src="common.js?v=20261202b"></script>
 <script>
 (function(){
 "use strict";
@@ -40,7 +40,9 @@ var BK=window.BK,$=BK.$,esc=BK.esc,sb=BK.sb;
 var t=(new URLSearchParams(location.search).get('t')||'').toLowerCase().replace(/[^0-9a-f-]/g,'');
 var stars=0;
 function show(h){$('#box').innerHTML=h}
-function done(){show('<p class="ok">Thank you!</p><p>Your rating has been sent. We really appreciate it.</p><p><a class="btn" href="book.html">Book again</a></p>')}
+function done(){show('<p class="ok">Thank you!</p><p>Your rating has been sent. We really appreciate it.</p><div id="gboost"></div><p><a class="btn ghost" href="book.html">Book again</a></p>');
+  if(stars>=4&&sb)sb.from('settings').select('google_review_url').eq('id',1).single().then(function(r){var u=r&&r.data&&r.data.google_review_url;if(!u||!/^https:\/\//.test(u))return;
+    $('#gboost').innerHTML='<div class="gboost"><p><b>Would you share that on Google?</b> It takes 30 seconds and really helps other people find us.</p><a class="primary" href="'+esc(u)+'" target="_blank" rel="noopener">Leave a Google review</a></div>'})}
 function form(info){
   var who=info.staff_name?' with '+esc(info.staff_name):'';
   var ph=info.staff_photo?'<img class="who-ph rv-ph" src="'+esc(info.staff_photo)+'" alt="">':'';
