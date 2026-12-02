@@ -13,26 +13,28 @@ window.BKDemo = (function () {
   // One demo per plan, so people can see exactly what they'd get
   var PLAN = { nails: "starter", barber: "plus", salon: "pro" };
   var PLANS = {
-    starter: { name: "Starter", price: 29, max: 1, f: { page_gallery: true, page_about: true, page_services: true, home_reviews: false, tab_clients: true, tab_reviews: false, tab_services: true, payments: false, staff_accounts: false, phone_calendar: false, app: false, texts: false, forms: true, rebooking: false, waitlist: false, vouchers: false, offers: false, colours: false } },
-    plus: { name: "Plus", price: 45, max: 3, f: { page_gallery: true, page_about: true, page_services: true, home_reviews: true, tab_clients: true, tab_reviews: true, tab_services: true, payments: false, staff_accounts: true, phone_calendar: true, app: true, texts: true, forms: true, rebooking: true, waitlist: true, vouchers: true, offers: true, colours: true } },
-    pro: { name: "Pro", price: 65, max: 20, f: { page_gallery: true, page_about: true, page_services: true, home_reviews: true, tab_clients: true, tab_reviews: true, tab_services: true, payments: true, staff_accounts: true, phone_calendar: true, app: true, texts: true, forms: true, rebooking: true, waitlist: true, vouchers: true, offers: true, colours: true } }
+    starter: { name: "Starter", price: 29, max: 1, f: { page_gallery: true, page_about: true, page_services: true, home_reviews: false, tab_clients: true, tab_reviews: false, tab_services: true, payments: false, staff_accounts: false, phone_calendar: false, app: false, texts: false, forms: true, rebooking: false, waitlist: false, vouchers: false, packages: false, reports: false, offers: false, colours: false, loyalty: false, staff_pay: false, noshow: false } },
+    plus: { name: "Plus", price: 45, max: 3, f: { page_gallery: true, page_about: true, page_services: true, home_reviews: true, tab_clients: true, tab_reviews: true, tab_services: true, payments: false, staff_accounts: true, phone_calendar: true, app: true, texts: true, forms: true, rebooking: true, waitlist: true, vouchers: true, packages: true, reports: false, offers: true, colours: true, loyalty: true, staff_pay: true, noshow: false } },
+    pro: { name: "Pro", price: 65, max: 20, f: { page_gallery: true, page_about: true, page_services: true, home_reviews: true, tab_clients: true, tab_reviews: true, tab_services: true, payments: true, staff_accounts: true, phone_calendar: true, app: true, texts: true, forms: true, rebooking: true, waitlist: true, vouchers: true, packages: true, reports: true, offers: true, colours: true, loyalty: true, staff_pay: true, noshow: true } }
   };
   var DEMO_URL = { starter: "https://demo-nails.je-design.co.uk", plus: "https://demo-barber.je-design.co.uk", pro: "https://demo-salon.je-design.co.uk" };
   function demoKey() { var m = location.hostname.match(/demo-(salon|barber|nails)/); return m ? m[1] : ((window.BOOKING_CONFIG || {}).DEMO || "salon"); }
   function ckey(ph, nm) { return "p:" + String(ph).replace(/\D/g, "").replace(/^44/, "0") + "|" + String(nm).trim().split(/\s+/)[0].toLowerCase(); }
   var BRANDS = {
     salon: {
-      name: "Willow & Ash", tagline: "Hair & beauty in the heart of town", theme: { preset: "gold" }, font: "classic", ink: "#3b2a22", font2: "Playfair Display, Georgia, serif",
+      name: "Willow & Ash", tagline: "Hair & beauty in the heart of town", theme: { preset: "rosegold" },
+      photos: { home: "1560066984-138dadb4c035", about: "1562322140-8baeececf3df", gallery: ["1522337360788-8b13dee7a37e", "1595476108010-b4d1f102b1b1", "1527799820374-dcf8d9d4a388", "1492106087820-71f1a00d2b11", "1519699047748-de8e457a634e", "1633681926022-84c23e8cb2d6", "1580618672591-eb180b1a973f", "1634449571010-02389ed0f9b0", "1600948836101-f9ffda59d250"] }, font: "classic", ink: "#3b2a22", font2: "Playfair Display, Georgia, serif",
       about: "Willow & Ash is a relaxed, friendly salon for cuts, colour and beauty treatments. Our team of four has over thirty years of experience between them, and we'll always take time to talk through what you want before we start.",
       me: "I'm Hannah. I opened Willow & Ash after fifteen years working in city-centre salons, because I wanted somewhere calmer where every client gets proper time.\n\nI specialise in lived-in colour and cuts that grow out well.",
       intro: "Every appointment starts with a proper chat about what you want. Prices below are a guide – longer or thicker hair may cost a little more.",
       cats: [{ id: "cuts", name: "Cuts & styling" }, { id: "colour", name: "Colour" }, { id: "beauty", name: "Beauty" }],
-      staff: [["Hannah", "Owner & senior stylist", null], ["Ffion", "Colour specialist", ["colour", "cuts"]], ["Leah", "Stylist", ["cuts"]], ["Grace", "Beauty therapist", ["beauty"]]],
+      staff: [["Hannah", "Owner & senior stylist", null], ["Lucy", "Salon manager & colour specialist", ["colour", "cuts"]], ["Jess", "Beauty therapist", ["beauty"]], ["Grace", "Stylist", ["cuts"]]],
       svcs: [["Cut & blow-dry", 60, 45, "cuts"], ["Restyle", 75, 55, "cuts"], ["Blow-dry", 45, 28, "cuts"], ["Full head colour", 120, 75, "colour", true], ["Half head highlights", 120, 85, "colour", true], ["Balayage", 180, 130, "colour", true], ["Toner & gloss", 45, 35, "colour"], ["Brow wax & tint", 30, 22, "beauty"], ["Gel manicure", 45, 28, "beauty"]],
       clients: ["Sarah Jones", "Amy Evans", "Cerys Lloyd", "Megan Hughes", "Lucy Price", "Rhian Davies", "Ella Thomas", "Bethan Morgan", "Chloe Williams", "Katie Roberts", "Jess Phillips", "Nia Griffiths"]
     },
     barber: {
-      name: "Northgate Barbers", tagline: "Walk in sharp. Walk out sharper.", theme: { preset: "graphite" }, font: "modern", ink: "#1c1f22", font2: "DM Serif Display, Georgia, serif",
+      name: "Northgate Barbers", tagline: "Walk in sharp. Walk out sharper.", theme: { preset: "slate" },
+      photos: { home: "1585747860715-2ba37e788b70", about: "1503951914875-452162b0f3f1", gallery: ["1599351431202-1e0f0137899a", "1621605815971-fbc98d665033", "1622286342621-4bd786c2447c", "1512690459411-b9245aed614b", "1517832606299-7ae9b720a186", "1593702275687-f8b402bf1fb5", "1622287162716-f311baa1a2b8", "1532710093739-9470acff878f", "1567894340315-735d7c361db0"] }, font: "modern", ink: "#1c1f22", font2: "DM Serif Display, Georgia, serif",
       about: "A proper barbershop: skin fades, scissor cuts, hot-towel shaves and beard work. Book online and skip the wait, or pop in and take your chances.",
       me: "I'm Dan. I've been cutting hair for twelve years and opened Northgate so lads in town had a proper barbershop that runs on time.",
       intro: "Walk-ins welcome when there's a gap, but booking online guarantees your slot.",
@@ -42,7 +44,8 @@ window.BKDemo = (function () {
       clients: ["Rhys Evans", "Owen Jenkins", "Callum Bennett", "Jac Morris", "Liam Harris", "Ryan Cooper", "Aled Powell", "Sam Turner", "Ben Edwards", "Josh Kelly", "Dylan Rees", "Matt Clarke"]
     },
     nails: {
-      name: "Studio Nine", tagline: "Nails, lashes & brows", theme: { preset: "rose" }, font: "soft", ink: "#3a1825", font2: "Fraunces, Georgia, serif",
+      name: "Studio Nine", tagline: "Nails, lashes & brows", theme: { preset: "rose" },
+      photos: { home: "1610992015732-2449b76344bc", about: "1604654894610-df63bc536371", gallery: ["1519014816548-bf5fe059798b", "1632345031435-8727f6897d53", "1607779097040-26e80aa78e66", "1522338242992-e1a54906a8da", "1583001931096-959e9a1a6223", "1588359348347-9bc6cbbb689e", "1600334129128-685c5582fd35", "1612817288484-6f916006741a", "1515688594390-b649af70d282"] }, font: "soft", ink: "#3a1825", font2: "Fraunces, Georgia, serif",
       about: "Studio Nine is a calm, appointment-only studio for nails, lashes and brows. Every set is done by hand, with products we'd use ourselves.",
       me: "I'm Mia. I trained as a nail technician in 2018 and set up Studio Nine as a quiet, appointment-only space.",
       intro: "All sets include cuticle care and a hand massage. Removals from other salons are an extra 15 minutes.",
@@ -53,16 +56,46 @@ window.BKDemo = (function () {
     }
   };
 
+  // ---- 14-day free trial: their own business name and treatments, saved in this browser only ----
+  var TRIAL = null, TRIAL_DAYS = 14;
+  (function () {
+    try {
+      var m = location.hash.match(/trial=([A-Za-z0-9_\-]+)/);
+      if (m) { var t = JSON.parse(decodeURIComponent(escape(atob(m[1].replace(/-/g, "+").replace(/_/g, "/"))))); t.start = t.start || Date.now(); localStorage.setItem("je-trial", JSON.stringify(t)); history.replaceState(null, "", location.pathname + location.search); }
+      TRIAL = JSON.parse(localStorage.getItem("je-trial") || "null");
+    } catch (e) { TRIAL = null; }
+    if (!TRIAL || !TRIAL.name) { TRIAL = null; return; }
+    TRIAL.left = Math.ceil(TRIAL_DAYS - (Date.now() - TRIAL.start) / 864e5);
+    var B = BRANDS[demoKey()] || BRANDS.salon;
+    B.name = TRIAL.name; B.tagline = TRIAL.tagline || B.tagline;
+    if (TRIAL.theme) B.theme = { preset: TRIAL.theme };
+    if (TRIAL.owner) { B.staff = [[TRIAL.owner, "Owner", null]].concat(B.staff.slice(1).map(function (p) { return [p[0], p[1], null]; })); B.me = "I'm " + TRIAL.owner + ". Welcome to " + TRIAL.name + "."; }
+    if (TRIAL.svcs && TRIAL.svcs.length) { B.cats = [{ id: "main", name: "Treatments" }]; B.svcs = TRIAL.svcs.map(function (x) { return [x[0], +x[1] || 30, +x[2] || 0, "main"]; }); B.staff = B.staff.map(function (p) { return [p[0], p[1], null]; }); }
+    B.about = TRIAL.about || (TRIAL.name + " – book online any time.");
+  })();
+  function UNS(id, w) { return "https://images.unsplash.com/photo-" + id + "?w=" + (w || 600) + "&q=70&auto=format&fit=crop"; }
+  // Pretend Instagram feed for the gallery page (free Unsplash photos)
+  (function () {
+    var real = window.fetch; if (!real) return;
+    window.fetch = function (u) {
+      var m = typeof u === "string" && u.match(/^https:\/\/demo-feed\.je-design\.co\.uk\/(\w+)\.json/);
+      if (!m) return real.apply(this, arguments);
+      var B = BRANDS[m[1]] || BRANDS.salon, posts = B.photos.gallery.map(function (id) { return { permalink: "https://unsplash.com/photos/" + id, thumbnailUrl: UNS(id, 600), caption: B.name }; });
+      return Promise.resolve(new Response(JSON.stringify({ username: B.name.toLowerCase().replace(/[^a-z]/g, ""), posts: posts }), { headers: { "Content-Type": "application/json" } }));
+    };
+  })();
   function seed(key) {
     var B = BRANDS[key] || BRANDS.salon, db = {};
-    db.settings = [{ id: 1, business_name: B.name, tagline: B.tagline, phone: "01234 567890", address: "12 High Street", email: "hello@example.com", about: B.about, timezone: "Europe/London", slot_step: 15, booking_window_days: 28, min_notice_mins: 60, cancel_cutoff_hours: 24, reminder_hours: 24, review_texts: true, hours: HOURS_STD, instagram: "", facebook: "", instagram_feed: "", categories: B.cats, qualifications: [], about_photo: "", deposit_pct: 0,
-      about_me: B.me, home_photo: "", services_intro: B.intro, seo_title: "", seo_description: "", seo_area: "", seo_keywords: "" }];
+    db.settings = [{ id: 1, business_name: B.name, tagline: B.tagline, phone: "01234 567890", address: "12 High Street, Barry, CF62 8AA", addr_street: "12 High Street", addr_area: "", addr_town: "Barry", addr_county: "Vale of Glamorgan", addr_postcode: "CF62 8AA", show_prices: true, about_photo: UNS(B.photos.about, 900), email: "hello@example.com", about: B.about, timezone: "Europe/London", slot_step: 15, booking_window_days: 28, min_notice_mins: 60, cancel_cutoff_hours: 24, reminder_hours: 24, review_texts: true, hours: HOURS_STD, instagram: "", facebook: "", instagram_feed: "https://demo-feed.je-design.co.uk/" + key + ".json", categories: B.cats, qualifications: [], about_photo: "", deposit_pct: 0,
+      about_me: B.me, home_photo: UNS(B.photos.home, 900), services_intro: B.intro, seo_title: "", seo_description: "", seo_area: "", seo_keywords: "", tips_on: true, tip_options: "10,15,20", loyalty_on: PLAN[key] !== "starter", loyalty_every: 6, loyalty_reward: 10, loyalty_since: addD(-3), loyalty_min: 0, noshow_mode: PLAN[key] === "pro" ? "new" : "off", noshow_pct: 50, noshow_services: [], gap_discount: 10, birthday_on: PLAN[key] !== "starter", birthday_text: "Happy birthday from all of us! Treat yourself: book this month and get {discount} off.", miss_on: PLAN[key] !== "starter", miss_weeks: 8, miss_text: "We miss you! It's been a while since your last visit. Book this month and get {discount} off.", auto_discount: 10, auto_texts: false }];
     db.staff_time_off = []; db.staff_requests = []; db.client_links = [];
     db.services = B.svcs.map(function (s, i) { return { id: "s" + i, name: s[0], mins: s[1], price: s[2], category: s[3], price_from: !!s[4], description: "", sort: i, active: true }; });
     db.staff = B.staff.map(function (p, i) {
       var ids = p[2] ? db.services.filter(function (s) { return p[2].indexOf(s.category) >= 0; }).map(function (s) { return s.id; }) : null;
-      return { id: "p" + i, user_id: i === 0 ? "demo-user" : null, name: p[0], email: "", phone: "", role: i === 0 ? "owner" : "staff", see_all: i === 0, takes_bookings: true, service_ids: ids, bio: p[1], photo_url: "", active: true, sort: i, work_hours: null, breaks: [], outside_hours: false };
+      return { id: "p" + i, user_id: i === 0 ? "demo-user" : null, name: p[0], email: "", phone: "", role: i === 0 ? "owner" : (i === 1 && B.staff.length > 2 ? "manager" : "staff"), see_all: i < 2, takes_bookings: true, service_ids: ids, bio: p[1], photo_url: "", active: true, sort: i, work_hours: null, breaks: [], outside_hours: false, pay_type: "none", commission_pct: 0, hourly_rate: 0, rent_amount: 0, rent_period: "week" };
     });
+    var PAYS = { salon: [null, ["both", 10, 12.21], ["commission", 40, 0], ["rent", 0, 0, 120]], barber: [null, ["hourly", 0, 12.21], ["rent", 0, 0, 100]] }[key] || [];
+    db.staff.forEach(function (p, i) { var x = PAYS[i]; if (x) { p.pay_type = x[0]; p.commission_pct = x[1]; p.hourly_rate = x[2]; p.rent_amount = x[3] || 0; } });
     var PL = PLANS[PLAN[key] || "pro"];
     db.site_config = [{ id: 1, plan: PLAN[key] || "pro", plans: (function () { var o = {}; o[PLAN[key] || "pro"] = { name: PL.name, features: PL.f }; return o; })(), features: PL.f, max_staff: PL.max, sms_cap: 0, theme: B.theme, font: B.font, logo_url: logo(B.name, B.ink, B.font2), logo_dark_url: logo(B.name, "#f4ece6", B.font2), lock_name: false, search_visible: false, credit_text: "Demo by JE Design", credit_url: "https://je-design.co.uk" }];
     // pretend bookings: last week to next week
@@ -84,7 +117,17 @@ window.BKDemo = (function () {
         }
       });
     }
+    // Regulars, so the stamp card has something to show
+    [[B.clients[0], 5]].forEach(function (c, ci) {
+      var tmpl = bk.filter(function (b) { return b.name === c[0]; })[0]; if (!tmpl) return;
+      for (var k = 0; k < c[1]; k++) { var dd = addD(-3 + (k % 3)); bk.push(Object.assign({}, tmpl, { id: "r" + ci + "_" + k, date: dd, status: "done", cancel_token: "rt" + ci + k, review_token: "rr" + ci + k, confirmed_at: null, reminder_sent_at: null })); }
+    });
     bk.forEach(function (b) { b.client_key = ckey(b.phone, b.name); });
+    // a few of the upcoming ones have replied Y to their reminder text
+    var tmr = new Date(Date.now() + 864e5).toISOString().slice(0, 10);
+    bk.forEach(function (b, i) { if (b.status === "booked" && b.date <= tmr && b.date >= new Date().toISOString().slice(0, 10)) { b.reminder_sent_at = new Date().toISOString(); if (i % 2 === 0) { b.confirmed_at = new Date().toISOString(); b.confirmed_via = "text"; } } });
+    // No-show protection examples: saved cards, and one no-show ready to charge
+    if (PLAN[key] === "pro") { var up = bk.filter(function (b) { return b.status === "booked"; }); up.slice(0, 6).forEach(function (b, i) { if (i % 2) b.card_status = "saved"; }); var ns = bk.filter(function (b) { return b.status === "no_show"; })[0]; if (ns) ns.card_status = "saved"; var dn = bk.filter(function (b) { return b.status === "booked" && b.date === iso(TODAY); }); if (dn[1]) { dn[1].status = "no_show"; dn[1].card_status = "saved"; } }
     db.bookings = bk;
     // Extras: profiles, a couple of forms, packages, vouchers
     var seen = {};
@@ -106,18 +149,23 @@ window.BKDemo = (function () {
     db.package_uses = [];
     db.vouchers = [{ id: "v1", code: "GIFT2026", amount: 50, balance: 50, buyer_name: "Sarah Jones", buyer_email: "", buyer_phone: "", to_name: "Mum", message: "Happy birthday!", status: "active", source: "salon", expires_on: addD(300), token: "d0d0d0d0-0000-4000-8000-000000000001", created_at: new Date().toISOString() }];
     db.voucher_uses = []; db.waitlist = []; db.offers = []; db.client_photos = [];
-    db.payments = bk.filter(function (b) { return b.status === "booked" && b.price >= 40; }).slice(0, 4).map(function (b, i) { return { id: "pay" + i, booking_id: b.id, amount: Math.round(b.price * 0.3), status: i ? "paid" : "pending", kind: "deposit", created_at: b.created_at, paid_at: i ? b.created_at : null, code: "c" + i }; });
+    db.payments = bk.filter(function (b) { return b.status === "booked" && b.price >= 40; }).slice(0, 4).map(function (b, i) { return { id: "pay" + i, booking_id: b.id, booking_date: b.date, amount: Math.round(b.price * 0.3), tip: 0, method: "link", staff_id: b.staff_id, status: i ? "paid" : "pending", kind: "deposit", note: "Deposit", created_at: b.created_at, paid_at: i ? b.created_at : null, code: "c" + i }; });
+    // Past visits paid in the salon, some with tips
+    bk.filter(function (b) { return b.status === "done"; }).forEach(function (b, i) { db.payments.push({ id: "pp" + i, booking_id: b.id, booking_date: b.date, amount: b.price, tip: i % 3 === 0 ? Math.round(b.price * 0.1) : 0, method: ["qr", "reader", "cash"][i % 3], staff_id: b.staff_id, status: "paid", kind: "service", note: "", created_at: b.created_at, paid_at: b.created_at, code: "pp" + i }); });
+    db.loyalty_rewards = []; db.client_favs = [];
+    db.rent_payments = db.staff.filter(function (p) { return p.pay_type === "rent"; }).map(function (p) { var d = new Date(TODAY.getFullYear(), TODAY.getMonth(), 1, 12); d.setDate(1 + ((8 - d.getDay()) % 7)); return { id: uid(), staff_id: p.id, period: iso(d), amount: p.rent_amount, note: "", paid_at: new Date().toISOString() }; });
     var comments = ["Absolutely love it, thank you!", "Best in town, always friendly.", "So happy with how it turned out.", "Booked online in seconds, brilliant service.", "Will definitely be back.", "Really took the time to listen."];
     db.reviews = bk.filter(function (b) { return b.status === "done"; }).slice(0, 9).map(function (b, i) { return { id: "r" + i, booking_id: b.id, staff_id: b.staff_id, rating: i % 4 === 3 ? 4 : 5, comment: comments[i % comments.length], client_name: b.name.split(" ")[0], service_name: b.service_name, hidden: false, created_at: new Date(+TODAY - i * 864e5).toISOString() }; });
     return db;
   }
 
+  // Which pretend person is signed in: owner, manager or a staff member
+  function who(db, as) { var s = db.staff; if (as === "manager") return s.filter(function (p) { return p.role === "manager"; })[0] || s[0]; if (as === "staff") return s.filter(function (p) { return p.role === "staff"; })[0] || s[0]; return s[0]; }
   function client(key) {
     try { window.BOOKING_CONFIG = window.BOOKING_CONFIG || {}; window.BOOKING_CONFIG.NAME = (BRANDS[key] || BRANDS.salon).name; } catch (e) {}
     var db = seed(key), session = null, asWho = "owner";
     try { session = JSON.parse(sessionStorage.getItem("demo-session") || "null"); asWho = sessionStorage.getItem("demo-as") || "owner"; } catch (e) {}
-    // No email and password in the demo: the owner's side opens straight away
-    if (!session && /admin\.html$/.test(location.pathname)) { var out = false; try { out = sessionStorage.getItem("demo-out") === "1"; } catch (e) {} if (!out) session = { access_token: "demo", user: { id: "demo-user", email: "owner@demo" }, expires_at: 9999999999 }; }
+    // No email and password in the demo: the sign-in screen offers each person on the team (see persona())
     function ok(d) { return Promise.resolve({ data: d === undefined ? null : JSON.parse(JSON.stringify(d)), error: null }); }
     function err(m, status) { return Promise.resolve({ data: null, error: { message: m, context: { status: status || 400, json: function () { return Promise.resolve({ error: m }); } } } }); }
     function staffName(id) { var p = db.staff.filter(function (s) { return s.id === id; })[0]; return p ? p.name : ""; }
@@ -142,7 +190,7 @@ window.BKDemo = (function () {
       if (this.t === "site_config" && this.m !== "GET") return err("Locked in the demo", 403);
       if (this.m === "POST") { var rows = [].concat(this.body).map(function (r) { return Object.assign({ id: uid(), created_at: new Date().toISOString() }, r); }); rows.forEach(function (r) { T.push(r); }); return ok(this.ret ? rows : null); }
       if (this.m === "UPSERT") { [].concat(this.body).forEach(function (row) { var k = row.key || row.id, hit = T.filter(function (x) { return (x.key || x.id) === k; })[0]; if (hit) Object.assign(hit, row); else T.push(Object.assign({ id: uid(), created_at: new Date().toISOString(), unsub_token: uid() }, row)); }); return ok(null); }
-      if (this.m === "PATCH") { var hit = T.filter(match); var b = this.body; hit.forEach(function (r) { Object.assign(r, b); }); return ok(this.ret ? hit : null); }
+      if (this.m === "PATCH") { var hit = T.filter(match); var b = this.body; hit.forEach(function (r) { Object.assign(r, b); }); return ok(this.ret ? (this.one ? hit[0] : hit) : null); }
       if (this.m === "DELETE") { db[this.t] = T.filter(function (r) { return !match(r); }); return ok(null); }
       var out = T.filter(match);
       this.o.slice().reverse().forEach(function (o) { var p = o.split("."), c = p[0], desc = p[1] === "desc"; out.sort(function (a, b) { var x = a[c], y = b[c]; return (x > y ? 1 : x < y ? -1 : 0) * (desc ? -1 : 1); }); });
@@ -153,8 +201,8 @@ window.BKDemo = (function () {
     Q.prototype.then = function (a, b) { return this.run().then(a, b); };
 
     var RPC = {
-      my_access: function () { if (!session) return []; var o = db.staff[0], st = asWho === "staff" && db.staff[1]; return st ? [{ role: "staff", staff_id: st.id, name: st.name, see_all: false, photo_url: "" }] : [{ role: "owner", staff_id: o.id, name: o.name, see_all: true, photo_url: "" }]; },
-      is_admin: function () { return !!session; },
+      my_access: function () { if (!session) return []; var p = who(db, asWho); return [{ role: p.role, staff_id: p.id, name: p.name, see_all: p.role !== "staff", photo_url: "" }]; },
+      is_admin: function () { return !!session && who(db, asWho).role !== "staff"; },
       staff_names: function () { return db.staff; },
       staff_public: function () { return db.staff.filter(function (s) { return s.active && s.takes_bookings; }).map(function (s) { var rv = db.reviews.filter(function (r) { return r.staff_id === s.id; }); return { id: s.id, name: s.name, photo_url: s.photo_url, bio: s.bio, service_ids: s.service_ids, sort: s.sort, work_hours: s.work_hours, breaks: s.breaks, outside_hours: s.outside_hours, reviews: rv.length, rating: rv.length ? rv.reduce(function (a, r) { return a + r.rating; }, 0) / rv.length : null }; }); },
       busy_slots: function () { return db.bookings.filter(function (b) { return b.status === "booked"; }).map(function (b) { return { date: b.date, start_min: b.start_min, end_min: b.end_min, staff_id: b.staff_id }; }); },
@@ -164,7 +212,24 @@ window.BKDemo = (function () {
       my_calendar: function () { return [{ token: "demo", alert: 30, range: "upcoming", scope: "mine" }]; },
       set_my_calendar: function () { return true; }, reset_my_calendar: function () { return true; },
       booking_by_token: function (a) { var b = db.bookings.filter(function (x) { return x.cancel_token === a.t; })[0]; return b ? [{ service_name: b.service_name, date: b.date, start_min: b.start_min, end_min: b.end_min, status: b.status, starts_at: b.date + "T12:00:00Z", first_name: b.name.split(" ")[0] }] : []; },
-      review_info: function () { return null; }, submit_review: function () { return true; }, payment_link: function () { return null; },
+      review_info: function () { return null; }, submit_review: function () { return true; },
+      payment_link: function (a) { var p = db.payments.filter(function (x) { return x.code === a.c; })[0], c = db.settings[0]; if (!p && a.c && a.c.length >= 8) { p = { code: a.c, status: "pending", amount: 28, client_name: (BRANDS[key] || BRANDS.salon).clients[0], note: db.services[0].name, tip_ok: true, tip: 0 }; db.payments.push(p); } // demo: any scanned code works
+        return p ? [{ url: null, status: p.status, amount: p.amount, first_name: String(p.client_name || "").split(" ")[0], note: p.note, tip_ok: !!p.tip_ok && c.tips_on, tip_options: c.tip_options, tip: p.tip }] : []; },
+      loyalty_for: function (a) { return loyalty(a.p_key); },
+      my_bookings: function (a) {
+        if (a.t !== "demo") return null;
+        var nm = (BRANDS[key] || BRANDS.salon).clients[0], c = db.settings[0], now = iso(new Date());
+        var mine = db.bookings.filter(function (b) { return b.name === nm; }), k = mine[0] ? mine[0].client_key : "";
+        var row = function (b) { return { service: b.service_name, service_id: b.service_id, date: b.date, start_min: b.start_min, end_min: b.end_min, price: b.price, staff: staffName(b.staff_id), staff_id: b.staff_id, token: b.cancel_token, confirmed: !!b.confirmed_at, status: b.status }; };
+        return { email: nm.split(" ")[0].toLowerCase() + "@example.com", name: nm, cutoff_hours: c.cancel_cutoff_hours,
+          upcoming: mine.filter(function (b) { return b.status === "booked" && b.date >= now; }).sort(function (x, y) { return (x.date + x.start_min) > (y.date + y.start_min) ? 1 : -1; }).slice(0, 2).map(row),
+          past: mine.filter(function (b) { return b.status === "done" || b.status === "no_show"; }).sort(function (x, y) { return x.date < y.date ? 1 : -1; }).filter(function (b, i, all) { return all.findIndex(function (z) { return z.service_id === b.service_id; }) === i; }).slice(0, 3).map(row),
+          favs: db.client_favs.slice(), loyalty: loyalty(k) };
+      },
+      my_fav: function (a) { db.client_favs = db.client_favs.filter(function (x) { return x !== a.p_service; }); if (a.p_on) db.client_favs.push(a.p_service); return true; },
+      my_signout: function () { return true; },
+      my_confirm: function (a) { db.bookings.forEach(function (b) { if (b.cancel_token === a.b) b.confirmed_at = new Date().toISOString(); }); return true; },
+      my_birthday: function () { return true; },
       site_feature: function (a) { var f = db.site_config[0].features; return !a || f[a.k] !== false; },
       extras_public: function () { var f = db.site_config[0].features; return { vouchers: f.vouchers !== false, packages: f.vouchers !== false, online: f.payments !== false, waitlist: f.waitlist !== false, voucher_amounts: "25,50,75,100", voucher_months: 12, packages_list: db.packages.filter(function (p) { return p.active; }).map(function (p) { return { id: p.id, name: p.name, sessions: p.sessions, price: p.price, description: p.description, online: p.online, service: (db.services.filter(function (s) { return s.id === p.service_id; })[0] || {}).name }; }), patch_services: [], patch_test_service: null }; },
       forms_for_booking: function (a) { var b = db.bookings.filter(function (x) { return x.cancel_token === a.t; })[0]; if (!b) { b = db.bookings.filter(function (x) { return x.service_id === "s0" && x.status === "booked"; })[0]; if (!b) return null; b = Object.assign({}, b, { client_key: "demo-new" }); a.t = b.cancel_token; } return { booking: { name: b.name.split(" ")[0], service: b.service_name, date: b.date, start_min: b.start_min, status: b.status }, business: db.settings[0].business_name, forms: db.form_templates.filter(function (f) { return f.active && f.service_ids.indexOf(b.service_id) >= 0 && !db.form_responses.some(function (r) { return r.template_id === f.id && r.client_key === b.client_key; }); }) }; },
@@ -179,25 +244,55 @@ window.BKDemo = (function () {
       set_staff_hours: function (a) { var p = db.staff.filter(function (x) { return x.id === a.p_staff; })[0]; if (p) { p.work_hours = a.p_hours; p.breaks = a.p_breaks || []; p.outside_hours = !!a.p_outside; } return !!p; },
       booking_calendar: function (a) { var b = db.bookings.filter(function (x) { return x.cancel_token === a.t; })[0], c = db.settings[0]; return b ? [{ service_name: b.service_name, date: b.date, start_min: b.start_min, end_min: b.end_min, status: b.status, staff_name: staffName(b.staff_id), business_name: c.business_name, address: c.address, phone: c.phone }] : []; }
     };
+    function loyalty(k) {
+      var c = db.settings[0]; if (!c.loyalty_on || !k) return null;
+      var n = db.bookings.filter(function (b) { return b.client_key === k && b.status === "done" && b.date >= c.loyalty_since && b.price >= (c.loyalty_min || 0); }).length;
+      var used = db.loyalty_rewards.filter(function (r) { return r.client_key === k; }).length, every = c.loyalty_every, ready = Math.max(Math.floor(n / every) - used, 0);
+      return { every: every, reward: c.loyalty_reward, visits: n, ready: ready, stamps: ready ? every : n % every };
+    }
+    // Pretend card payments: the client "pays" a few seconds after the QR code or card machine starts
+    function payFn(b) {
+      var find = function (id) { return db.payments.filter(function (x) { return x.id === id; })[0]; };
+      if (b.action === "noshow_charge") { var nb = db.bookings.filter(function (x) { return x.id === b.booking_id; })[0]; if (!nb || nb.card_status !== "saved") return [400, { error: "There's no saved card for this booking." }]; nb.card_status = "charged"; var fee = Math.round(nb.price * db.settings[0].noshow_pct) / 100; db.payments.push({ id: uid(), booking_id: nb.id, booking_date: nb.date, amount: fee, tip: 0, method: "card", kind: "noshow", status: "paid", note: "No-show fee", paid_at: new Date().toISOString(), staff_id: nb.staff_id }); return [200, { ok: true, amount: fee }]; }
+      if (b.action === "readers") return [200, { ok: true, readers: [{ id: "tmr_demo", label: "Front desk", status: "online", device: "Stripe Reader S700" }] }];
+      if (b.action === "reader_add") return [400, { error: "In the demo the card machine is pretend. On your site, type the pairing code from your Stripe reader here." }];
+      if (b.action === "checkout") { var q = db.payments.filter(function (x) { return x.code === b.code; })[0]; if (!q || q.status !== "pending") return [400, { error: "This link isn't active." }]; q.status = "paid"; q.tip = +b.tip || 0; q.paid_at = new Date().toISOString(); return [200, { ok: true, url: "paid.html" }]; }
+      if (b.action === "status" || b.action === "reader_check") {
+        var p = find(b.id); if (!p) return [404, { error: "Not found" }];
+        if (p.status === "pending" && p.method !== "link" && Date.now() - p._t > (b.action === "reader_check" ? 5000 : 9000)) { p.status = "paid"; p.paid_at = new Date().toISOString(); p.tip = db.settings[0].tips_on ? Math.round(p.amount * 10) / 100 : 0; }
+        return [200, { ok: true, status: p.status, amount: p.amount, tip: p.tip }];
+      }
+      if (b.action === "cancel" || b.action === "reader_cancel") { var c = find(b.id); if (c && c.status === "pending") { c.status = "cancelled"; if (c.reward) db.loyalty_rewards = db.loyalty_rewards.filter(function (r) { return r.booking_id !== c.booking_id; }); } return [200, { ok: true }]; }
+      var bk = db.bookings.filter(function (x) { return x.id === b.booking_id; })[0]; if (!bk) return [404, { error: "Booking not found." }];
+      if (!(+b.amount >= 0.3)) return [400, { error: "Enter an amount between £0.30 and £5,000." }];
+      if (+b.reward > 0) db.loyalty_rewards.push({ id: uid(), client_key: bk.client_key, booking_id: bk.id, amount: +b.reward });
+      var code = Math.random().toString(36).slice(2, 10).toUpperCase(), np = { id: uid(), booking_id: bk.id, booking_date: bk.date, amount: +b.amount, tip: 0, reward: +b.reward || 0, method: b.action === "reader_pay" ? "reader" : b.send_sms ? "link" : "qr", tip_ok: true, staff_id: bk.staff_id, status: "pending", code: code, client_name: bk.name, note: bk.service_name, created_at: new Date().toISOString(), _t: Date.now() };
+      db.payments.push(np);
+      return [200, { ok: true, id: np.id, code: code, url: location.origin + "/pay.html?c=" + code, texted: false }];
+    }
     function hm(m) { return String(Math.floor(m / 60)).padStart(2, "0") + ":" + String(m % 60).padStart(2, "0"); }
     var FN = {
       book: function (b) {
         var s = db.services.filter(function (x) { return x.id === b.service_id; })[0]; if (!s) return [400, { error: "Pick a service" }];
+        var mv = b.move ? db.bookings.filter(function (x) { return x.cancel_token === b.move && x.status === "booked"; })[0] : null;
+        if (mv) mv.status = "cancelled";
         var st = +b.start_min, en = st + (+s.mins), sid = b.staff_id && b.staff_id !== "any" ? b.staff_id : null;
         var can = db.staff.filter(function (p) { return p.takes_bookings && (!p.service_ids || p.service_ids.indexOf(s.id) >= 0); });
         var free = function (p) { return !db.bookings.some(function (x) { return x.status === "booked" && x.date === b.date && x.staff_id === p.id && x.start_min < en && x.end_min > st; }); };
         var who = sid ? can.filter(function (p) { return p.id === sid && free(p); })[0] : can.filter(free)[0];
-        if (!who) return [409, { error: "Sorry, that time's just been taken. Pick another." }];
+        if (!who) { if (mv) mv.status = "booked"; return [409, { error: "Sorry, that time's just been taken. Pick another." }]; }
         var tok = 'xxxxxxxx-xxxx-4xxx-8xxx-xxxxxxxxxxxx'.replace(/x/g, function () { return (Math.random() * 16 | 0).toString(16); });
         db.bookings.push({ id: uid(), service_id: s.id, service_name: s.name, mins: s.mins, price: s.price, date: b.date, start_min: st, end_min: en, name: b.name, phone: b.phone, email: b.email || null, notes: b.notes || null, status: "booked", source: "online", created_at: new Date().toISOString(), staff_id: who.id, overlap_ok: false, cancel_token: tok });
         var last = db.bookings[db.bookings.length - 1]; last.client_key = ckey(b.phone, b.name); var fr = RPC.forms_for_booking({ t: tok }); if (b.offers) db.client_profiles.forEach(function (p) { if (p.key === last.client_key) p.marketing = true; });
-        return [200, { ok: true, texted: false, booking: { service: s.name, staff: who.name, time: hm(st), token: tok, forms: fr ? fr.forms.length : 0 } }];
+        return [200, { ok: true, texted: false, booking: { service: s.name, staff: who.name, time: hm(st), token: tok, forms: fr ? fr.forms.length : 0, moved: !!mv }, my_token: "demo" }];
       },
       cancel: function (b) { var x = db.bookings.filter(function (y) { return y.id === b.id || (b.token && y.cancel_token === b.token); })[0]; if (x) { x.status = "cancelled"; x.cancelled_at = new Date().toISOString(); } return [200, { ok: true, texted: false }]; },
-      "payment-request": function () { return [200, { ok: true, url: "#demo", texted: false }]; },
+      "payment-request": payFn,
+      push: function (b) { return [200, { ok: true, key: b.action === "key" ? "demo" : undefined }]; },
+      "my-bookings": function () { return [200, { ok: true, demo_token: "demo" }]; },
       "staff-admin": function () { return [400, { error: "Logins can't be changed in the demo" }]; },
       calendar: function () { return [200, {}]; },
-      offers: function (b) { var yes = db.client_profiles.filter(function (p) { return p.marketing; }).length; if (b.action === "preview") return [200, { total: yes, emails: b.channel === "text" ? 0 : Math.round(yes * 0.6), texts: b.channel === "email" ? 0 : b.channel === "both" ? Math.round(yes * 0.4) : yes, can_email: true }]; db.offers.unshift({ id: uid(), subject: b.subject, body: b.body, channel: b.channel, emailed: b.channel === "text" ? 0 : Math.round(yes * 0.6), texted: b.channel === "email" ? 0 : Math.round(yes * 0.4), created_at: new Date().toISOString() }); return [200, { ok: true, emailed: db.offers[0].emailed, texted: db.offers[0].texted }]; },
+      offers: function (b) { if (b.action === "gap") { var wl = db.waitlist.filter(function (w) { return w.date === b.date; }).length; return [200, { ok: true, waitlist: wl, later: b.wait_only ? 0 : db.client_profiles.filter(function (p) { return p.marketing; }).length, delay: wl ? 30 : 0 }]; } var yes = db.client_profiles.filter(function (p) { return p.marketing; }).length; if (b.action === "preview") return [200, { total: yes, emails: b.channel === "text" ? 0 : Math.round(yes * 0.6), texts: b.channel === "email" ? 0 : b.channel === "both" ? Math.round(yes * 0.4) : yes, can_email: true }]; db.offers.unshift({ id: uid(), subject: b.subject, body: b.body, channel: b.channel, emailed: b.channel === "text" ? 0 : Math.round(yes * 0.6), texted: b.channel === "email" ? 0 : Math.round(yes * 0.4), created_at: new Date().toISOString() }); return [200, { ok: true, emailed: db.offers[0].emailed, texted: db.offers[0].texted }]; },
       shop: function () { return [400, { error: "In the demo, nothing is charged. On a real site this opens a secure card payment page." }]; }
     };
     return {
@@ -214,32 +309,63 @@ window.BKDemo = (function () {
     };
   }
 
-  // Demo banner
-  function btn(on) { return "font:600 12.5px/1 Inter,system-ui,sans-serif;padding:6px 10px;border-radius:99px;cursor:pointer;border:1px solid #7c8cff;" + (on ? "background:#7c8cff;color:#07080c" : "background:transparent;color:#e8ecf6"); }
+  // Demo strip, sign-in screen and the floating Plans button
+  var JE_LOGO = '<svg viewBox="0 0 2946 1510" width="44" height="22" aria-hidden="true"><path fill="#eef0f7" d="M586 1510C931 1510 1124 1335 1124 1022V0H726V1030C726 1142 676 1196 586 1196C495 1196 444 1142 444 1032V931H40V1024C40 1336 236 1510 586 1510ZM1234 1490H2304V1164H1638V896H2252V578H1638V326H2308V0H1234Z"/><rect x="2536" y="1080" width="410" height="410" fill="#7c8cff"/></svg>';
+  var ROLE_TXT = { owner: "Everything, including staff, settings and payments", manager: "All bookings, clients and services. No staff or settings", staff: "Just their own diary and clients" };
+  function css() {
+    if (document.getElementById("demoCss")) return;
+    var st = document.createElement("style"); st.id = "demoCss";
+    st.textContent = '#demoStrip{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:center;justify-content:center;padding:8px 14px;background:#07080c;color:#e8ecf6;font:500 13px/1.4 Inter,system-ui,sans-serif;text-align:center}#demoStrip b{color:#9aa6ff}#demoStrip a,#demoStrip button{color:#e8ecf6;font:inherit;background:none;border:0;padding:0;text-decoration:underline;cursor:pointer}'
+      + '#demoFab{position:fixed;right:14px;bottom:14px;z-index:10000;display:flex;align-items:center;gap:10px;padding:9px 14px 9px 12px;border-radius:999px;background:#07080c;color:#eef0f7;border:1px solid #2a2f45;font:700 14px/1 Inter,system-ui,sans-serif;cursor:pointer;box-shadow:0 10px 30px -8px rgba(7,8,12,.6)}#demoFab .up{display:inline-flex;align-items:center;gap:6px;color:#9aa6ff}'
+      + '#demoSheet{position:fixed;right:14px;bottom:70px;z-index:10001;width:min(340px,calc(100vw - 28px));background:#0c0e15;color:#e8ecf6;border:1px solid #2a2f45;border-radius:18px;padding:14px;box-shadow:0 20px 50px rgba(0,0,0,.45);font:500 14px/1.4 Inter,system-ui,sans-serif}#demoSheet h4{margin:2px 4px 10px;font:700 13px Inter,system-ui,sans-serif;color:#9aa6ff;text-transform:uppercase;letter-spacing:.08em}'
+      + '#demoSheet a{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:11px 12px;border-radius:12px;color:#e8ecf6;text-decoration:none}#demoSheet a:hover{background:#171a26}#demoSheet a.on{background:#171a26;outline:1px solid #7c8cff}#demoSheet a small{color:#9aa3bd}#demoSheet hr{border:0;border-top:1px solid #222638;margin:8px 4px}#demoSheet .dm-note{margin:2px 6px 8px;font-size:12.5px;color:#9aa3bd}#demoSheet .dm-trial{display:flex;flex-direction:column;gap:4px;margin:0 0 8px;padding:10px;border-radius:12px;background:#171a26;outline:1px solid #7c8cff}#demoSheet .dm-trial>span{font-size:12.5px;color:#9aa3bd;margin:0 2px 4px}#demoSheet .dm-trial a{padding:8px}'
+      + '#dmEnded{position:fixed;inset:0;z-index:10002;background:rgba(7,8,12,.78);display:grid;place-items:center;padding:20px;font:500 15px/1.5 Inter,system-ui,sans-serif}#dmEnded>div{max-width:440px;background:#0c0e15;color:#e8ecf6;border:1px solid #2a2f45;border-radius:20px;padding:28px;display:flex;flex-direction:column;gap:12px;text-align:center}#dmEnded h2{margin:0;font-size:24px}#dmEnded p{margin:0;color:#b9c0d6}#dmEnded a{display:block;padding:13px;border-radius:99px;text-decoration:none;font-weight:700}#dmEnded .dm-b1{background:#7c8cff;color:#07080c}#dmEnded .dm-b2{border:1px solid #2a2f45;color:#e8ecf6}#dmEnded .dm-b3{color:#9aa3bd;font-weight:500;font-size:13px}'
+      + '.demo-who{display:grid;gap:10px;margin:6px 0 4px}.demo-who button{display:flex;align-items:center;gap:14px;text-align:left;padding:14px;border-radius:14px;border:1.5px solid var(--line);background:var(--card,#fff);color:inherit;font:inherit;cursor:pointer}.demo-who button:hover{border-color:var(--accent-strong,#7c8cff)}.demo-who .av{flex:none;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:var(--accent,#ddd);color:var(--accent-ink,#111);font-weight:700;font-size:18px}.demo-who b{display:block}.demo-who span.r{font-size:13px;opacity:.75}'
+      + '@media(max-width:600px){#demoStrip .x{display:none}#demoFab{right:10px;bottom:10px;padding:7px 12px 7px 10px;font-size:13px}#demoFab svg{width:34px;height:17px}}@media print{#demoStrip,#demoFab,#demoSheet{display:none!important}}';
+    document.head.appendChild(st);
+  }
   function banner() {
-    if (document.getElementById("demoBar")) return;
-    var b = document.createElement("div"); b.id = "demoBar";
-    b.setAttribute("role", "note");
-    b.style.cssText = "position:fixed;left:12px;right:12px;bottom:12px;z-index:9999;display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:center;padding:10px 16px;border-radius:14px;background:#07080c;color:#e8ecf6;font:500 13.5px/1.4 Inter,system-ui,sans-serif;box-shadow:0 10px 30px rgba(0,0,0,.3)";
-    var admin = /admin\.html$/.test(location.pathname), key = demoKey(), pl = PLAN[key] || "pro", P = PLANS[pl], as = "owner";
-    try { as = sessionStorage.getItem("demo-as") || "owner"; } catch (e) {}
-    var others = ["starter", "plus", "pro"].filter(function (x) { return x !== pl; }).map(function (x) { return '<a href="' + DEMO_URL[x] + (admin ? "/admin.html" : "") + '" style="color:#e8ecf6">' + PLANS[x].name + "</a>"; }).join(" · ");
-    var team = (BRANDS[key] || BRANDS.salon).staff.length > 1;
-    b.innerHTML = '<span><b style="color:#7c8cff">Demo · ' + P.name + ' plan</b> £' + P.price + '/month · pretend data, resets when you refresh</span>' +
-      (admin ? (team ? '<span>Viewing as: <button type="button" data-as="owner" style="' + btn(as !== "staff") + '">Owner</button> <button type="button" data-as="staff" style="' + btn(as === "staff") + '">Staff member</button></span>' : "") :
-        '<a href="admin.html" style="color:#7c8cff;font-weight:700">See the owner\'s side →</a>') +
-      '<span>Other plans: ' + others + '</span>' +
-      '<a href="https://je-design.co.uk/call.html" style="color:#e8ecf6;text-decoration:underline">Get one for your business</a>';
-    b.addEventListener("click", function (e) { var t = e.target.closest("[data-as]"); if (!t) return; try { sessionStorage.setItem("demo-as", t.getAttribute("data-as")); sessionStorage.removeItem("demo-out"); } catch (x) {} location.reload(); });
-    document.body.appendChild(b);
-    // Floating "back" button, bottom right, sits just above the demo bar
-    var back = document.createElement("a"); back.id = "demoBack"; back.href = "https://je-design.co.uk/#demos";
-    back.innerHTML = '<span aria-hidden="true" style="font-size:16px">←</span> Back to JE Design';
-    back.style.cssText = "position:fixed;right:16px;z-index:10000;display:inline-flex;align-items:center;gap:8px;padding:12px 18px;border-radius:999px;background:#7c8cff;color:#07080c;font:700 14px/1 Inter,system-ui,sans-serif;text-decoration:none;box-shadow:0 10px 30px -8px rgba(124,140,255,.7)";
-    document.body.appendChild(back);
-    var place = function () { back.style.bottom = (b.offsetHeight + 24) + "px"; document.body.style.paddingBottom = (b.offsetHeight + back.offsetHeight + 40) + "px"; };
-    place(); window.addEventListener("resize", place);
-
+    if (document.getElementById("demoFab")) return;
+    css();
+    document.body.classList.add("has-demo");
+    var admin = /admin\.html$/.test(location.pathname), key = demoKey(), pl = PLAN[key] || "pro", P = PLANS[pl], B = BRANDS[key] || BRANDS.salon;
+    var signedIn = false, as = "owner"; try { signedIn = !!sessionStorage.getItem("demo-session"); as = sessionStorage.getItem("demo-as") || "owner"; } catch (e) {}
+    var db0 = seed(key), me = who(db0, as);
+    // No strip along the top any more: who's signed in and the owner's-side link live in the Plans sheet
+    var lvlName = { owner: "Owner", manager: "Manager", staff: "Staff" }[me.role] || me.role;
+    // Sign-in screen: pick a person instead of typing an email and password
+    if (admin && !signedIn) {
+      var people = [db0.staff[0]].concat(db0.staff.filter(function (p) { return p.role === "manager"; }).slice(0, 1), db0.staff.filter(function (p) { return p.role === "staff"; }).slice(0, 1));
+      if (!P.f.staff_accounts) people = people.slice(0, 1);
+      var drawLogin = function () {
+        var f = document.getElementById("loginForm"); if (!f) return false;
+        f.innerHTML = '<div class="card-h">Try the diary</div><p class="small" style="margin:0 0 6px">' + (people.length > 1 ? 'Pick who to sign in as. Each person only sees what their level allows, so you can try the permissions.' : 'The ' + P.name + ' plan has one login, for the owner. Team logins come with Plus and Pro.') + '</p>'
+          + '<div class="demo-who">' + people.map(function (p) { var lv = p.role === "owner" ? "owner" : p.role === "manager" ? "manager" : "staff"; return '<button type="button" data-who="' + lv + '"><span class="av">' + p.name.charAt(0) + '</span><span><b>Sign in as ' + p.name + ' (' + (lv === "staff" ? p.bio.split(" ·")[0].split(" &")[0] : lv.charAt(0).toUpperCase() + lv.slice(1)) + ')</b><span class="r">' + ROLE_TXT[lv] + '</span></span></button>'; }).join("") + '</div>';
+        f.addEventListener("click", function (e) { var t = e.target.closest("[data-who]"); if (!t) return; try { sessionStorage.setItem("demo-as", t.getAttribute("data-who")); sessionStorage.removeItem("demo-out"); sessionStorage.setItem("demo-session", JSON.stringify({ access_token: "demo", user: { id: "demo-user", email: "demo@demo" }, expires_at: 9999999999 })); } catch (x) {} location.reload(); });
+        return true;
+      };
+      if (!drawLogin()) setTimeout(drawLogin, 300);
+    }
+    // Floating JE Design button with the other plans
+    var fab = document.createElement("button"); fab.type = "button"; fab.id = "demoFab"; fab.setAttribute("aria-expanded", "false"); fab.setAttribute("aria-label", "JE Design: other plans and back to JE Design");
+    fab.innerHTML = JE_LOGO + '<span class="up"><span aria-hidden="true">▲</span> ' + (TRIAL ? "Trial · " + Math.max(0, TRIAL.left) + "d" : "Plans") + '</span>';
+    var sheet = document.createElement("div"); sheet.id = "demoSheet"; sheet.hidden = true;
+    var trialHtml = TRIAL ? '<div class="dm-trial"><b>Your free trial: ' + Math.max(0, TRIAL.left) + ' day' + (TRIAL.left === 1 ? '' : 's') + ' left</b><span>This is ' + TRIAL.name + ' with your own treatments. Bookings are pretend and saved in this browser only.</span><a href="https://je-design.co.uk/login.html?new=1"><b>Keep it: make it real</b><span aria-hidden="true">→</span></a><a href="#" id="dmEndTrial"><small>End the trial and go back to the demo</small></a></div>' : '';
+    sheet.innerHTML = trialHtml + (TRIAL ? '' : '<p class="dm-note">Demo with pretend data. It resets when you refresh.</p>')
+      + (admin ? (signedIn ? '<a href="#" id="demoSwitch"><span>Signed in as <b>' + me.name + '</b> (' + lvlName + ')</span><small>Switch person</small></a>' : '') + '<a href="index.html"><span>View the website</span><span aria-hidden="true">→</span></a>' : '<a href="admin.html"><span><b>See the owner’s side</b></span><span aria-hidden="true">→</span></a>')
+      + '<hr><h4>Try each plan</h4>' + ["starter", "plus", "pro"].map(function (x) { return '<a href="' + DEMO_URL[x] + (admin ? "/admin.html" : "") + '"' + (x === pl ? ' class="on" aria-current="page"' : '') + '><span><b>' + PLANS[x].name + '</b> <small>' + BRANDS[{ starter: "nails", plus: "barber", pro: "salon" }[x]].name + '</small></span><small>£' + PLANS[x].price + '/mo' + (x === pl ? ' · you’re here' : '') + '</small></a>'; }).join("")
+      + '<hr><a href="https://je-design.co.uk/#demos"><span>← Back to JE Design</span></a><a href="https://je-design.co.uk/call.html"><span><b>Get one for your business</b></span><span aria-hidden="true">→</span></a>';
+    sheet.addEventListener("click", function (e) { if (e.target.closest("#dmEndTrial")) { e.preventDefault(); try { localStorage.removeItem("je-trial"); } catch (x) {} location.reload(); } });
+    if (TRIAL && TRIAL.left <= 0) {
+      var ov = document.createElement("div"); ov.id = "dmEnded"; ov.setAttribute("role", "dialog"); ov.setAttribute("aria-modal", "true");
+      ov.innerHTML = '<div><h2>Your free trial has ended</h2><p>We hope you enjoyed trying ' + TRIAL.name + '. Make it real: your own website on your own address, set up for you, with your clients moved over.</p><a class="dm-b1" href="https://je-design.co.uk/login.html?new=1">Make it real</a><a class="dm-b2" href="https://je-design.co.uk/call.html">Book a free call</a><a class="dm-b3" href="#" id="dmEndTrial2">Go back to the demo</a></div>';
+      document.body.appendChild(ov); ov.addEventListener("click", function (e) { if (e.target.closest("#dmEndTrial2")) { e.preventDefault(); try { localStorage.removeItem("je-trial"); } catch (x) {} location.reload(); } });
+    }
+    sheet.addEventListener("click", function (e) { if (e.target.closest("#demoSwitch")) { e.preventDefault(); try { sessionStorage.removeItem("demo-session"); } catch (x) {} location.reload(); } });
+    fab.addEventListener("click", function () { sheet.hidden = !sheet.hidden; fab.setAttribute("aria-expanded", String(!sheet.hidden)); });
+    document.addEventListener("click", function (e) { if (!sheet.hidden && !sheet.contains(e.target) && !fab.contains(e.target)) { sheet.hidden = true; fab.setAttribute("aria-expanded", "false"); } });
+    document.body.appendChild(sheet); document.body.appendChild(fab);
+    document.body.style.paddingBottom = "70px";
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", banner); else banner();
   return { client: client };

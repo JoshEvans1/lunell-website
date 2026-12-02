@@ -3,15 +3,40 @@
   "name": "Lunell Beauty",
   "short_name": "Lunell",
   "description": "Book hair extensions, brows, lashes and spray tans with Lunell Beauty",
-  "start_url": "/book.html",
+  "start_url": "/my.html",
   "scope": "/",
   "display": "standalone",
   "orientation": "any",
   "background_color": "#fbf7f3",
   "theme_color": "#ead9cc",
   "icons": [
-    { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
-    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
-    { "src": "/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+    {
+      "src": "/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Book now",
+      "url": "/book.html"
+    },
+    {
+      "name": "My bookings",
+      "url": "/my.html"
+    }
   ]
 }

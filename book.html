@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<script src="theme.js?v=20261202b"></script>
+<script src="theme.js?v=20261203b"></script>
 <link rel="manifest" href="app-site.webmanifest">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Lunell">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<script src="app.js?v=20261202b" defer></script>
+<script src="app.js?v=20261203b" defer></script>
 <title>Book online – Lunell Beauty</title>
 <meta name="description" content="Book your appointment online.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -20,7 +20,7 @@
 <meta name="theme-color" content="#ead9cc" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#6a5249" media="(prefers-color-scheme: dark)">
 <meta name="color-scheme" content="light dark">
-<link rel="stylesheet" href="style.css?v=20261202b">
+<link rel="stylesheet" href="style.css?v=20261203b">
 <script>
 /* Shows any loading problem on the page (helps with older browsers) */
 (function(){
@@ -47,7 +47,8 @@
 <main>
   <section id="vBook" class="band wrap">
     <div>
-      <div class="step"><h2><span class="n">1</span>Choose a service</h2><div id="svcList"><p class="empty">Loading services…</p></div></div>
+      <p class="note movenote" id="moveNote" hidden></p>
+      <div class="step"><h2><span class="n">1</span>Choose a service</h2><div id="svcList"><div class="skel" role="status" aria-label="Loading"><span class="sk-row"><i></i><i></i></span><span class="sk-row"><i></i><i></i></span><span class="sk-row"><i></i><i></i></span></div></div></div>
       <div class="step" id="whoStep" hidden><h2><span class="n">2</span>Who with?</h2><div id="whoList"></div></div>
       <div class="step"><h2><span class="n" id="nDay">2</span>Pick a day</h2>
         <div class="strip-wrap"><button class="arrow" type="button" data-scroll="-1" aria-label="Earlier days">‹</button><div id="dateStrip" class="strip"></div><button class="arrow" type="button" data-scroll="1" aria-label="Later days">›</button></div>
@@ -60,11 +61,12 @@
       <form id="bookForm" novalidate>
         <label>Name<input name="cname" autocomplete="name" required maxlength="80"></label>
         <label>Mobile number<input name="cphone" type="tel" autocomplete="tel" inputmode="tel" required placeholder="07700 900123"></label>
-        <label><span>Email <span class="opt">optional</span></span><input name="cemail" type="email" autocomplete="email" maxlength="120"></label>
+        <label><span>Email <span class="opt">for your confirmation</span></span><input name="cemail" type="email" autocomplete="email" maxlength="120" required placeholder="you@example.com"></label>
         <label><span>Notes <span class="opt">optional</span></span><textarea name="cnotes" rows="2" maxlength="500"></textarea></label>
         <label class="hp" aria-hidden="true">Website<input name="website" tabindex="-1" autocomplete="off"></label>
         <p class="note ptnote" id="ptNote" hidden></p>
         <label class="chkline" id="offersOpt" hidden><input type="checkbox" name="coffers"> Send me offers and news now and then <span class="opt">you can stop any time</span></label>
+        <p class="small cardnote" id="cardNote" hidden></p>
         <button class="primary" id="bookBtn" disabled>Confirm booking</button>
         <p class="small" style="margin:0" id="txtNote">We'll text you a confirmation and a reminder before your appointment. <a href="privacy.html">Privacy</a></p>
         <p id="bookMsg" class="msg" role="status"></p>
@@ -75,8 +77,8 @@
 </main>
 <footer class="foot"><a href="vouchers.html">Gift vouchers</a> · <a href="privacy.html">Privacy</a> · <a href="admin.html">Owner login</a></footer>
 
-<script src="config.js?v=20261202b"></script>
-<script src="common.js?v=20261202b"></script>
+<script src="config.js?v=20261203b"></script>
+<script src="common.js?v=20261203b"></script>
 <script>
 (function(){
 "use strict";
@@ -158,6 +160,10 @@ function renderSum(){
   const rows=[['Service',s?s.name:'–']].concat(staffMode()&&s&&ableFor(s).length>1?[['With',whoName()]]:[]).concat([['Length',s?dur(s.mins):'–'],['Day',sel.date?longDate(sel.date):'–'],['Time',s&&t!=null?hm(t)+' – '+hm(t+(+s.mins)):'–'],['Price',s?price(s.price,s.price_from):'–']]);
   $('#sum').innerHTML=rows.map(([k,v])=>`<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join('');
   $('#bookBtn').disabled=!(s&&sel.date&&t!=null);
+  // No-show protection: say up front that a card is needed, and what it could cost
+  const c=S.cfg||{},m=c.noshow_mode,cn=$('#cardNote'),need=s&&m&&m!=='off'&&BK.feat('noshow')&&BK.feat('payments')&&(m==='all'||m==='new'||(m==='services'&&(c.noshow_services||[]).indexOf(s.id)>=0));
+  if(cn){cn.hidden=!need;if(need){const fee=Math.round((+s.price||0)*(+c.noshow_pct||50))/100;cn.innerHTML=BK.icon('shield',16)+'<span>'+(m==='new'?'First visit? ':'')+'You’ll save a card to hold this booking. It’s <b>not charged</b> unless you miss it or cancel less than '+esc(c.cancel_cutoff_hours)+' hours before'+(fee?' (then '+esc(BK.money(fee))+')':'')+'.</span>'}
+    $('#bookBtn').textContent=need&&m!=='new'?'Continue – save card':'Confirm booking'}
 }
 function renderWho(){
   const svc=curSvc(),able=staffMode()&&svc?ableFor(svc):[];
@@ -188,21 +194,36 @@ async function load(){
   if(qs&&S.services.some(x=>x.id===qs)){sel.svc=qs;sel.cat=catOf(S.services.find(x=>x.id===qs))}
   if(qd&&/^\d{4}-\d{2}-\d{2}$/.test(qd))sel.date=qd;
   if(qp)sel.who=qp;
+  S.move=Q.get('m')||'';if(S.move){const mv=$('#moveNote');if(mv){mv.hidden=false;mv.innerHTML='<b>Moving your appointment.</b> Pick a new time – your old one is cancelled once the new one is booked.'}}
   note('');render();await loadBusy();
+  // Back from saving a card (no-show protection)
+  const cs=Q.get('card'),ct=Q.get('t');
+  if(cs&&ct){history.replaceState(null,'',location.pathname);
+    if(cs==='ok'){const r=await sb.rpc('booking_by_token',{t:ct}),b=r.data&&r.data[0];
+      if(b){$('#bookForm').hidden=true;$('#sum').hidden=true;$('#done').hidden=false;
+        $('#done').innerHTML=`<p class="ok">You're booked in.</p><p>${esc(b.service_name)}<br><b>${esc(longDate(b.date))}, ${hm(b.start_min)}–${hm(b.end_min)}</b></p><p class="small">${BK.icon('shield',16)} Card saved to hold your booking. We'll send your confirmation in a moment.</p><div id="appPromo" hidden></div><div class="done-acts"><a class="btn" href="my.html">See my bookings</a><a class="btn ghost" href="cancel.html?t=${esc(ct)}">Add to calendar</a></div>`;
+        if(window.LBApp&&LBApp.promo)LBApp.promo($('#appPromo'))}}
+    else{try{await call('cancel',{token:ct})}catch(e){}loadBusy();note('Your card wasn’t saved, so that time hasn’t been booked. Pick a time to try again.')}}
 }
 
 async function book(f){
   const svc=curSvc(),msg=$('#bookMsg'),btn=$('#bookBtn');if(!svc||!sel.date||sel.time==null)return;
   const name=f.cname.value.trim(),phone=f.cphone.value.trim();
-  if(!name||!phone){msg.textContent='Please add your name and mobile number.';return}
+  const em=f.cemail.value.trim();
+  if(!name||!phone||!em){msg.textContent='Please add your name, mobile number and email.';return}
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)){msg.textContent='That email doesn’t look right – e.g. you@example.com.';return}
   if(!BK.ukPhone(phone)){msg.textContent='That mobile number doesn’t look right – e.g. 07700 900123.';return}
   btn.disabled=true;msg.textContent='Booking…';
   try{
-    const r=await call('book',{service_id:svc.id,staff_id:staffMode()?(sel.who||'any'):'',date:sel.date,start_min:sel.time,name,phone,email:f.cemail.value.trim(),notes:f.cnotes.value.trim(),website:f.website.value,offers:!!(f.coffers&&f.coffers.checked&&!$('#offersOpt').hidden)});
+    const r=await call('book',{service_id:svc.id,staff_id:staffMode()?(sel.who||'any'):'',date:sel.date,start_min:sel.time,name,phone,email:f.cemail.value.trim(),notes:f.cnotes.value.trim(),website:f.website.value,offers:!!(f.coffers&&f.coffers.checked&&!$('#offersOpt').hidden),move:S.move||undefined});
+    if(r.my_token){try{localStorage.setItem('bk-my',r.my_token)}catch(e){}}
+    if(r.card_url){try{localStorage.setItem('bk-me',JSON.stringify({name,phone,email:f.cemail.value.trim()}))}catch(e){}msg.textContent='Taking you to save your card securely…';location.href=r.card_url;return}
     const b=r.booking||{};
+    const moved=!!(b.moved);S.move='';const mv=$('#moveNote');if(mv)mv.hidden=true;
     try{localStorage.setItem('bk-me',JSON.stringify({name,phone,email:f.cemail.value.trim()}))}catch(e){}
     f.cnotes.value='';msg.textContent='';
-    $('#done').innerHTML=`<p class="ok">You're booked in.</p><p>${esc(b.service||svc.name)}${b.staff?' with '+esc(b.staff):''}<br><b>${esc(longDate(sel.date))}, ${hm(sel.time)}–${hm(sel.time+(+svc.mins))}</b><br>${esc(price(svc.price,svc.price_from))}</p><p class="small">${r.texted?'We’ve texted you a confirmation with a link to cancel if you need to.':'Your booking is saved. If you need to change it, please get in touch.'}</p>`+BK.calButtons({title:(b.service||svc.name)+' – '+(S.cfg.business_name||''),date:sel.date,start_min:sel.time,end_min:sel.time+(+svc.mins),tz:S.cfg.timezone,location:S.cfg.address||'',details:b.staff?'With '+b.staff:'',token:b.token,manage:b.token?location.origin+'/cancel.html?t='+b.token:''})+(r.booking&&r.booking.forms?`<div class="note formnote"><span><b>One more thing:</b> please fill in your consultation form before your visit.</span><a class="btn primary" href="form.html?t=${esc(b.token)}">Fill in my form</a></div>`:'')+`<button type="button" class="ghost" id="again">Book another</button>`;
+    $('#done').innerHTML=`<p class="ok">${moved?'Appointment moved.':'You\'re booked in.'}</p><p>${esc(b.service||svc.name)}${b.staff?' with '+esc(b.staff):''}<br><b>${esc(longDate(sel.date))}, ${hm(sel.time)}–${hm(sel.time+(+svc.mins))}</b><br>${esc(price(svc.price,svc.price_from))}</p><p class="small">${r.texted?'We’ve texted you a confirmation with a link to cancel if you need to.':'Your booking is saved. If you need to change it, please get in touch.'}</p>`+BK.calButtons({title:(b.service||svc.name)+' – '+(S.cfg.business_name||''),date:sel.date,start_min:sel.time,end_min:sel.time+(+svc.mins),tz:S.cfg.timezone,location:S.cfg.address||'',details:b.staff?'With '+b.staff:'',token:b.token,manage:b.token?location.origin+'/cancel.html?t='+b.token:''})+(r.booking&&r.booking.forms?`<div class="note formnote"><span><b>One more thing:</b> please fill in your consultation form before your visit.</span><a class="btn primary" href="form.html?t=${esc(b.token)}">Fill in my form</a></div>`:'')+`<div id="appPromo" hidden></div><div class="done-acts">${r.my_token?'<a class="btn" href="my.html">See my bookings</a>':''}<button type="button" class="ghost" id="again">Book another</button></div>`;
+    if(window.LBApp&&LBApp.promo)LBApp.promo($('#appPromo'));
     f.hidden=true;$('#sum').hidden=true;$('#done').hidden=false;sel.time=null;loadBusy();
   }catch(err){msg.textContent=err.message;if(err.status===409){sel.time=null;loadBusy()}}
   finally{renderSum()}

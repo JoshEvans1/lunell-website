@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<script src="theme.js?v=20261203b"></script>
+<link rel="manifest" href="app-site.webmanifest">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Lunell">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<script src="app.js?v=20261203b" defer></script>
+<title>My bookings</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Jost:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link rel="icon" href="favicon.png" type="image/png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#ead9cc" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#6a5249" media="(prefers-color-scheme: dark)">
+<meta name="color-scheme" content="light dark">
+<link rel="stylesheet" href="style.css?v=20261203b">
+</head>
+<body class="home mypage">
+<header class="top band">
+  <div class="wrap">
+    <div class="bar"><h1 class="adminbrand homebrand"><img class="lg-l" src="logo.png" alt="Lunell Beauty" width="900" height="795"><img class="lg-d" src="logo-light.png" alt="" width="900" height="795"><span class="lbl tagl" id="bizTag">Hair&nbsp;extensions&nbsp;· Brows&nbsp;· Lashes&nbsp;· Spray&nbsp;tans</span></h1></div>
+    <nav class="tabs" aria-label="Pages"><a href="index.html">Home</a><a href="services.html">Services</a><a href="gallery.html">Gallery</a><a href="about.html">About me</a><a class="tab-book" href="book.html">Book online</a></nav>
+  </div>
+</header>
+<p id="note" class="note" role="status" hidden></p>
+<main class="band wrap">
+  <div id="my"><div class="skel" role="status" aria-label="Loading"><span class="sk-row"><i></i><i></i></span><span class="sk-row"><i></i><i></i></span><span class="sk-row"><i></i><i></i></span></div></div>
+</main>
+<footer class="foot"><a href="book.html">Book online</a> · <a href="vouchers.html">Gift vouchers</a> · <a href="privacy.html">Privacy</a> · <a href="admin.html">Owner login</a></footer>
+<script src="config.js?v=20261203b"></script>
+<script src="common.js?v=20261203b"></script>
+<script>
+(function(){
+"use strict";
+var BK=window.BK,$=BK.$,esc=BK.esc,sb=BK.sb;
+var T='';try{T=localStorage.getItem('bk-my')||''}catch(e){}
+var m=location.hash.match(/t=([0-9a-f-]{36})/i);if(m){T=m[1];try{localStorage.setItem('bk-my',T)}catch(e){}history.replaceState(null,'',location.pathname)}
+var S={cfg:{},svcs:[],me:null};
+var hm=function(n){return String(Math.floor(n/60)).padStart(2,'0')+':'+String(n%60).padStart(2,'0')};
+var day=function(d){return new Date(d+'T12:00:00Z').toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',timeZone:'UTC'})};
+var short=function(d){var o={day:'numeric',month:'short',timeZone:'UTC'};if(d.slice(0,4)!==String(new Date().getFullYear()))o.year='numeric';return new Date(d+'T12:00:00Z').toLocaleDateString('en-GB',o)};
+var biz=function(){return S.cfg.business_name||BK.bizName||'us'};
+function show(h){$('#my').innerHTML=h;var p=$('#appPromo');if(p&&window.LBApp&&LBApp.promo)LBApp.promo(p)}
+function signIn(msg){
+  show('<div class="card login my-in"><h2 class="sec">My bookings</h2><p>See your appointments, rebook in one tap, and keep track of your stamp card. We’ll email you a link – no password needed.</p>'+
+    (msg?'<p class="ok">'+msg+'</p>':'')+
+    '<form id="myForm" class="myform"><label>Your email<input name="email" type="email" required autocomplete="email" placeholder="you@example.com"></label><button class="btn primary">Email me a link</button><p class="msg" id="myMsg" role="status"></p></form>'+
+    '<p class="small">Use the email you booked with. New here? <a href="book.html">Book your first appointment</a> and you’ll be signed in automatically.</p></div>'+
+    '<p class="my-staff small">Work here? <a href="admin.html">Sign in to the diary →</a></p>');
+  try{var me=JSON.parse(localStorage.getItem('bk-me')||'{}');if(me.email)$('#myForm').email.value=me.email}catch(e){}
+}
+function stampCard(l){
+  if(!l)return '';var d='';for(var i=0;i<l.every;i++)d+='<i class="'+(i<l.stamps?'on':'')+'">'+(i===l.every-1?'🎁':'')+'</i>';
+  return '<section class="my-card my-loy"><div class="lc-card big"><span>'+esc(biz())+' stamp card</span><span class="lc-dots" aria-label="'+l.stamps+' of '+l.every+' stamps">'+d+'</span><small>'+(l.ready?'<b>Your reward is ready:</b> '+esc(BK.money(l.reward))+' off your next visit. Just mention it when you pay.':(l.every-l.stamps)+' more visit'+(l.every-l.stamps===1?'':'s')+' to '+esc(BK.money(l.reward))+' off')+'</small></div></section>';
+}
+function svcName(id){var s=S.svcs.filter(function(x){return x.id===id})[0];return s?s.name:''}
+function render(){
+  var d=S.me,favs=d.favs||[],up=d.upcoming||[],past=d.past||[],first=String(d.name||'').split(' ')[0];
+  var cut=+d.cutoff_hours||0,canChange=function(b){return (Date.parse(b.date+'T00:00:00Z')+b.start_min*6e4)-Date.now()>cut*36e5+3.6e6*0};
+  var rebook=[];past.forEach(function(b){if(b.service_id&&!rebook.some(function(x){return x.service_id===b.service_id})&&S.svcs.some(function(s){return s.id===b.service_id}))rebook.push(b)});
+  var book=function(b,lab,cls){return '<a class="btn '+(cls||'')+'" href="book.html?s='+encodeURIComponent(b.service_id)+(b.staff_id?'&p='+encodeURIComponent(b.staff_id):'')+'">'+lab+'</a>'};
+  var heart=function(id){var on=favs.indexOf(id)>=0;return '<button type="button" class="my-fav'+(on?' on':'')+'" data-fav="'+esc(id)+'" aria-pressed="'+on+'" aria-label="'+(on?'Remove from':'Add to')+' favourites">'+(on?'♥':'♡')+'</button>'};
+  show('<div class="my-top"><div><h2 class="sec">'+(first?'Hi '+esc(first):'My bookings')+'</h2><p class="small">Signed in as '+esc(d.email)+' · <button type="button" class="linkbtn" id="myOut">Sign out</button></p></div><a class="btn primary" href="book.html">Book now</a></div>'+
+    '<div id="appPromo" hidden></div><div id="pushBox" hidden></div>'+
+    stampCard(d.loyalty)+
+    '<section class="my-card"><h3>Coming up</h3>'+(up.length?up.map(function(b){return '<div class="my-b"><div class="my-bt"><b>'+esc(b.service)+'</b><span>'+esc(day(b.date))+', '+hm(b.start_min)+'–'+hm(b.end_min)+(b.staff?' with '+esc(b.staff):'')+'</span>'+(b.confirmed?'<span class="my-ok">'+BK.icon('check',16)+' Confirmed</span>':(Date.parse(b.date+'T00:00:00Z')-Date.now()<3*864e5?'<button type="button" class="btn primary my-cf" data-confirm="'+esc(b.token)+'">'+BK.icon('check',16)+' I’ll be there</button>':''))+'</div><div class="my-ba">'+
+      (canChange(b)?'<a class="btn" href="book.html?s='+encodeURIComponent(b.service_id||'')+(b.staff_id?'&p='+encodeURIComponent(b.staff_id):'')+'&m='+encodeURIComponent(b.token)+'">Move</a><a class="btn ghost" href="cancel.html?t='+encodeURIComponent(b.token)+'">Cancel</a>':'<span class="small">Need to change it? Call '+esc(S.cfg.phone||'us')+'.</span>')+
+      '<a class="linkbtn" href="cancel.html?t='+encodeURIComponent(b.token)+'">Add to calendar</a></div></div>'}).join(''):'<p class="empty">Nothing booked yet. <a href="book.html">Book an appointment →</a></p>')+'</section>'+
+    (rebook.length?'<section class="my-card"><h3>Book again</h3><p class="small">One tap books the same treatment'+(rebook.some(function(b){return b.staff})?' with the same person':'')+'. You just pick a time.</p><div class="my-re">'+rebook.slice(0,6).map(function(b){return '<div class="my-r">'+heart(b.service_id)+'<div class="my-bt"><b>'+esc(b.service)+'</b><span>'+(b.staff?'With '+esc(b.staff)+' · ':'')+'last time '+esc(short(b.date))+'</span></div>'+book(b,'Rebook','primary')+'</div>'}).join('')+'</div></section>':'')+
+    (favs.length?'<section class="my-card"><h3>Your favourites</h3><div class="my-re">'+favs.filter(svcName).map(function(id){return '<div class="my-r">'+heart(id)+'<div class="my-bt"><b>'+esc(svcName(id))+'</b></div>'+book({service_id:id},'Book')+'</div>'}).join('')+'</div></section>':'')+
+    (S.cfg.birthday_on?'<section class="my-card my-bd"><h3>'+BK.icon('gift',22)+' Birthday treat</h3><p class="small">Add your birthday and we’ll send you something nice on the day.</p><form id="bdForm" class="bdform"><input type="date" name="bd" max="'+new Date().toISOString().slice(0,10)+'" aria-label="Your birthday" required><button class="btn">Save</button><span class="msg"></span></form></section>':'')+
+    (past.length?'<details class="my-card my-past"><summary><h3>Past visits</h3></summary>'+past.map(function(b){return '<div class="my-p"><span>'+esc(short(b.date))+'</span><b>'+esc(b.service)+'</b><span>'+(b.staff?esc(b.staff):'')+(b.status==='no_show'?' · missed':'')+'</span></div>'}).join('')+'</details>':''));
+}
+async function load(){
+  var r=await Promise.all([sb.from('settings').select('*').eq('id',1).single(),sb.from('services').select('id,name,active').eq('active',true)]);
+  S.cfg=r[0].data||{};S.svcs=r[1].data||[];if(r[0].data)BK.header(S.cfg);document.title='My bookings – '+biz();
+  if(!T)return signIn();
+  var x=await sb.rpc('my_bookings',{t:T});
+  if(x.error||!x.data){try{localStorage.removeItem('bk-my')}catch(e){}T='';return signIn(x.error?'':'That link has expired – pop your email in for a new one.')}
+  S.me=x.data;var ll=document.querySelector('.loginlink');if(ll)ll.textContent='My bookings';try{var me=JSON.parse(localStorage.getItem('bk-me')||'{}');if(!me.email){me.email=S.me.email;me.name=me.name||S.me.name;localStorage.setItem('bk-me',JSON.stringify(me))}}catch(e){}
+  render();pushSetup();
+}
+// Free notifications: reminders and last-minute spaces straight to their phone
+function b64u(s){s=s.replace(/-/g,'+').replace(/_/g,'/');while(s.length%4)s+='=';var r=atob(s),a=new Uint8Array(r.length);for(var i=0;i<r.length;i++)a[i]=r.charCodeAt(i);return a}
+async function pushSetup(){
+  var box=$('#pushBox');if(!box||!('serviceWorker' in navigator)||!('PushManager' in window)||!window.Notification)return;
+  var ios=window.LBApp&&LBApp.ios,inst=window.LBApp&&LBApp.standalone;if(ios&&!inst)return; // iPhone: only once it's on the home screen
+  var k;try{k=(await BK.call('push',{action:'key'})).key}catch(e){return}if(!k)return;
+  if(k==='demo'){var dOn=sessionStorage.getItem('demo-push')==='1';box.hidden=false;box.className='my-card my-push';box.innerHTML='<div class="my-pt">'+BK.icon('bell',22)+'<div><b>'+(dOn?'Notifications are on':'Get reminders on your phone')+'</b><span>'+(dOn?'Reminders and last-minute spaces come straight to this phone.':'Free reminders, plus first dibs on last-minute spaces.')+'</span></div></div>'+(dOn?'<button type="button" class="linkbtn" id="dPush">Turn off</button>':'<button type="button" class="btn primary" id="dPush">Turn on</button>');$('#dPush').addEventListener('click',function(){sessionStorage.setItem('demo-push',dOn?'0':'1');pushSetup()});return}
+  var reg=await navigator.serviceWorker.ready,cur=await reg.pushManager.getSubscription();
+  box.hidden=false;box.className='my-card my-push';
+  box.innerHTML=cur&&Notification.permission==='granted'?'<div class="my-pt">'+BK.icon('bell',22)+'<div><b>Notifications are on</b><span>Reminders and last-minute spaces come straight to this phone.</span></div></div><button type="button" class="linkbtn" id="pushOff">Turn off</button>'
+    :'<div class="my-pt">'+BK.icon('bell',22)+'<div><b>Get reminders on your phone</b><span>Free reminders, plus first dibs on last-minute spaces.</span></div></div><button type="button" class="btn primary" id="pushOn">Turn on</button>';
+  var on=$('#pushOn'),off=$('#pushOff');
+  if(on)on.addEventListener('click',async function(){on.disabled=true;try{if(await Notification.requestPermission()!=='granted')throw new Error('blocked');var sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64u(k)});await BK.call('push',{action:'subscribe',t:T,sub:sub.toJSON()});pushSetup()}catch(e){box.innerHTML='<p class="small">Notifications are blocked for this site. You can allow them in your phone’s settings.</p>'}});
+  if(off)off.addEventListener('click',async function(){try{await BK.call('push',{action:'unsubscribe',endpoint:cur.endpoint});await cur.unsubscribe()}catch(e){}pushSetup()});
+}
+document.addEventListener('submit',async function(e){
+  if(e.target.id==='bdForm'){e.preventDefault();var bm=e.target.querySelector('.msg');var r=await sb.rpc('my_birthday',{t:T,d:e.target.bd.value});bm.textContent=r.data?'Saved – happy early birthday!':'Couldn’t save that date.';return}
+  if(e.target.id!=='myForm')return;e.preventDefault();var f=e.target,m=$('#myMsg'),b=f.querySelector('button');
+  m.textContent='Sending…';b.disabled=true;
+  try{var rr=await BK.call('my-bookings',{email:f.email.value.trim()});if(rr&&rr.demo_token){T=rr.demo_token;try{localStorage.setItem('bk-my',T)}catch(x){}load();return}signIn('Check your email. If you’ve booked with us using '+esc(f.email.value.trim())+', a sign-in link is on its way.')}
+  catch(err){m.textContent=err.message;b.disabled=false}
+});
+document.addEventListener('click',async function(e){
+  var t=e.target.closest('button');if(!t)return;
+  if(t.id==='myOut'){try{await sb.rpc('my_signout',{t:T})}catch(x){}try{localStorage.removeItem('bk-my')}catch(x){}T='';signIn();return}
+  if(t.dataset.confirm){t.disabled=true;var c=await sb.rpc('my_confirm',{t:T,b:t.dataset.confirm});if(!c.error){(S.me.upcoming||[]).forEach(function(b){if(b.token===t.dataset.confirm)b.confirmed=true});render();pushSetup()}return}
+  if(t.dataset.fav){var id=t.dataset.fav,on=(S.me.favs||[]).indexOf(id)<0;var r=await sb.rpc('my_fav',{t:T,p_service:id,p_on:on});if(!r.error){S.me.favs=on?(S.me.favs||[]).concat([id]):S.me.favs.filter(function(x){return x!==id});render()}}
+});
+if(!sb)BK.notConfigured();else load().catch(function(){show('<p class="empty">Something went wrong – please try again.</p>')});
+})();
+</script>
+</body>
+</html>

@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<script src="theme.js?v=20261202b"></script>
+<script src="theme.js?v=20261203b"></script>
 <link rel="manifest" href="app-site.webmanifest">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Lunell">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<script src="app.js?v=20261202b" defer></script>
+<script src="app.js?v=20261203b" defer></script>
 <title>Lunell Beauty – hair extensions, brows, lashes &amp; spray tans</title>
 <meta name="description" content="Lunell Beauty – hair extensions, brows, lashes and spray tans. Book your appointment online.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -20,7 +20,7 @@
 <meta name="theme-color" content="#ead9cc" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#6a5249" media="(prefers-color-scheme: dark)">
 <meta name="color-scheme" content="light dark">
-<link rel="stylesheet" href="style.css?v=20261202b">
+<link rel="stylesheet" href="style.css?v=20261203b">
 </head>
 <body class="home">
 <header class="top band">
@@ -67,8 +67,8 @@
 </main>
 <footer class="foot"><a href="book.html">Book online</a> · <a href="vouchers.html">Gift vouchers</a> · <a href="privacy.html">Privacy</a> · <a href="admin.html">Owner login</a></footer>
 
-<script src="config.js?v=20261202b"></script>
-<script src="common.js?v=20261202b"></script>
+<script src="config.js?v=20261203b"></script>
+<script src="common.js?v=20261203b"></script>
 <script>
 (function(){
 "use strict";
@@ -111,7 +111,7 @@ function renderInfo(cfg){
   if(cfg.email)rows.push(['Email','<a href="mailto:'+esc(cfg.email)+'">'+esc(cfg.email)+'</a>']);
   if(cfg.instagram){var h=String(cfg.instagram).replace(/^https?:\/\/(www\.)?instagram\.com\//i,'').replace(/^@/,'').replace(/\/.*$/,'');
     if(h)rows.push(['Instagram','<a href="https://instagram.com/'+encodeURIComponent(h)+'" target="_blank" rel="noopener">@'+esc(h)+'</a>'])}
-  if(cfg.facebook&&/^https:\/\//.test(cfg.facebook))rows.push(['Facebook','<a href="'+esc(cfg.facebook)+'" target="_blank" rel="noopener">Lunell Beauty on Facebook</a>']);
+  if(cfg.facebook&&/^https:\/\//.test(cfg.facebook))rows.push(['Facebook','<a href="'+esc(cfg.facebook)+'" target="_blank" rel="noopener">'+esc(cfg.business_name||'Us')+' on Facebook</a>']);
   rows.push(['Bookings','<a href="book.html">Book online any time</a>']);
   $('#visit').innerHTML=rows.map(function(r){return '<div><dt>'+r[0]+'</dt><dd>'+r[1]+'</dd></div>'}).join('');
   var order=[1,2,3,4,5,6,0];

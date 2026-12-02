@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<script src="theme.js?v=20261202b"></script>
+<script src="theme.js?v=20261203b"></script>
 <link rel="manifest" href="app-diary.webmanifest">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Lunell">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<script src="app.js?v=20261202b" defer></script>
+<script src="app.js?v=20261203b" defer></script>
 <meta name="robots" content="noindex">
 <title>Diary – owner</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -20,7 +20,7 @@
 <meta name="theme-color" content="#ead9cc" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#6a5249" media="(prefers-color-scheme: dark)">
 <meta name="color-scheme" content="light dark">
-<link rel="stylesheet" href="style.css?v=20261202b">
+<link rel="stylesheet" href="style.css?v=20261203b">
 <script>
 /* Shows any loading problem on the page (helps with older browsers) */
 (function(){
@@ -82,6 +82,7 @@
       <div class="acts"><button class="primary">Save booking</button><button type="button" class="ghost" id="addCancel">Close</button><span class="msg" id="addMsg"></span></div>
       <p class="small w" style="margin:0">Bookings you add here get the reminder text, but no confirmation text.</p>
     </form>
+    <div id="takeBox" class="takebox" hidden></div>
     <form id="payForm" class="addf payf" hidden>
       <div class="w payhead" id="payHead"></div>
       <label>Amount (£)<input name="amount" type="number" min="0.30" step="0.01" required inputmode="decimal"></label>
@@ -93,7 +94,7 @@
     <div id="dStats" class="dstats"></div>
     <div id="dWho" class="dwho" hidden></div>
     <div id="dFil" class="subtabs dfil" role="group" aria-label="Show"></div>
-    <div id="dList"></div>
+    <div id="dList"><div class="skel" role="status" aria-label="Loading"><span class="sk-row"><i></i><i></i></span><span class="sk-row"><i></i><i></i></span><span class="sk-row"><i></i><i></i></span></div></div>
   </section>
 
   <section id="vClients" class="band wrap view" hidden>
@@ -141,12 +142,15 @@
 
   <section id="vSettings" class="band wrap view" hidden>
     <form id="setForm"></form>
+    <details class="sset" data-sec="imp" id="setImpSec"><summary><span class="ss-ic" aria-hidden="true">⇪</span><span class="ss-t">Import clients<span class="ss-h">Moving from another booking app? Bring your client list over</span></span><span class="ss-ar" aria-hidden="true"></span></summary><div class="ss-b" id="setImp"><p class="empty">Loading…</p></div></details>
   </section>
 </main>
 
-<script src="config.js?v=20261202b"></script>
-<script src="common.js?v=20261202b"></script>
-<script src="extras.js?v=20261202b" defer></script>
+<script src="config.js?v=20261203b"></script>
+<script src="common.js?v=20261203b"></script>
+<script src="extras.js?v=20261203b" defer></script>
+<script src="qr.js?v=20261203b" defer></script>
+<script src="pay.js?v=20261203b" defer></script>
 <script>
 (function(){
 "use strict";
@@ -204,13 +208,13 @@ $('#signOut').addEventListener('click',async()=>{await sb.auth.signOut();showLog
 /* ---------- data ---------- */
 async function loadBase(){
   const [c,s]=await Promise.all([sb.from('settings').select('*').eq('id',1).single(),sb.from('services').select('*').order('sort').order('name')]);
-  if(c.data){S.cfg=c.data;$('#bizName').textContent=(S.cfg.business_name||'Diary')+' – diary'}
+  if(c.data){S.cfg=c.data;BK.bizName=S.cfg.business_name||'';$('#bizName').textContent=(S.cfg.business_name||'Diary')+' – diary'}
   S.services=s.data||[];
 }
 async function loadDay(){
   const [r,p]=await Promise.all([sb.from('bookings').select('*').eq('date',diaryDate).order('start_min'),sb.from('payments').select('*').eq('booking_date',diaryDate).order('created_at')]);
   if(r.error){note('Couldn’t load bookings: '+(r.error.message||r.error.code));return}
-  note('');S.day=r.data||[];S.pay=p.error?[]:(p.data||[]);await loadRatings(S.day.map(b=>b.id));if(window.LBX)await LBX.loadFor(S.day);renderDiary();
+  note('');S.day=r.data||[];S.pay=p.error?[]:(p.data||[]);await loadRatings(S.day.map(b=>b.id));if(window.LBX)await LBX.loadFor(S.day);if(window.LBP)await LBP.loadFor(S.day);renderDiary();
 }
 // Which bookings have a rating (needs 10_staff.sql; skipped quietly before then)
 async function loadRatings(ids){S.revBk=S.revBk||{};if(!S.staffOn||!ids.length)return;for(let i=0;i<ids.length;i+=80){const r=await sb.from('reviews').select('booking_id,rating,comment').in('booking_id',ids.slice(i,i+80));if(r.error)return;(r.data||[]).forEach(x=>{S.revBk[x.booking_id]=x})}}
@@ -221,7 +225,7 @@ const paysFor=id=>S.pay.filter(p=>p.booking_id===id&&p.status!=='cancelled');
 function payCell(b){
   const ps=paysFor(b.id);if(!ps.length)return'';
   return ps.map(p=>p.status==='paid'
-    ?`<div class="pay paid">Paid ${esc(money(p.amount))} ✓</div>`
+    ?`<div class="pay paid">Paid ${esc(money(p.amount))}${+p.tip?` + ${esc(money(p.tip))} tip`:''} ✓${p.method&&p.method!=='link'?` <span class="pm">${esc({qr:'QR',reader:'card machine',cash:'cash',card:'card'}[p.method]||'')}</span>`:''}</div>`
     :`<div class="pay due">${esc(money(p.amount))} requested · unpaid${p.url?` <button type="button" class="linkbtn" data-copy="${esc(p.code?location.origin+'/pay.html?c='+p.code:p.url)}">Copy link</button> <button type="button" class="linkbtn warn" data-paycancel="${esc(p.id)}">Cancel</button>`:''}</div>`).join('');
 }
 function renderDiary(){
@@ -236,7 +240,14 @@ function renderDiary(){
   const cancelled=day.filter(b=>b.status==='cancelled');
   const takings=live.filter(b=>b.status!=='no_show').reduce((t,b)=>t+(+b.price||0),0);
   const bookedMins=live.reduce((t,b)=>t+(b.end_min-b.start_min),0);
-  const openMins=h?h[1]-h[0]:0;
+  // Hours each person is actually working that day (their own hours, minus breaks and time off)
+  const wd=new Date(diaryDate+'T12:00:00Z').getUTCDay();
+  const availFor=p=>{if(!p||p.active===false)return 0;if((S.timeOff||[]).some(t=>t.staff_id===p.id&&t.from_date<=diaryDate&&t.to_date>=diaryDate))return 0;
+    const own=p.work_hours&&typeof p.work_hours==='object',w=own?p.work_hours[wd]:(S.cfg.hours||{})[wd];if(!Array.isArray(w)||w.length<2)return 0;
+    let m=Math.max(0,+w[1]-+w[0]);(Array.isArray(p.breaks)?p.breaks:[]).forEach(b=>{if(b.day!==null&&b.day!==undefined&&b.day!==''&&+b.day!==wd)return;m-=Math.max(0,Math.min(+b.end,+w[1])-Math.max(+b.start,+w[0]))});return Math.max(0,m)};
+  const crew=multi?S.team.filter(p=>p.active&&p.takes_bookings!==false&&p.role!=='developer'):[];
+  const perStaff=crew.map(p=>({p,a:availFor(p),b:S.day.filter(x=>x.staff_id===p.id&&x.status!=='cancelled').reduce((t,x)=>t+(x.end_min-x.start_min),0)})).filter(x=>x.a||x.b);
+  const openMins=multi?(allView?perStaff.reduce((t,x)=>t+x.a,0):((perStaff.filter(x=>x.p.id===S.dStaff)[0]||{}).a||0)):(h?h[1]-h[0]:0);
   const today=localNow(S.cfg.timezone).date,isToday=diaryDate===today;
   $('#dTitle').textContent=longDate(diaryDate)+(diaryDate.slice(0,4)!==today.slice(0,4)?' '+diaryDate.slice(0,4):'');
   $('#dOpen').innerHTML=h?`Open <b>${hm(h[0])}–${hm(h[1])}</b>`:'<b>Closed</b>';
@@ -244,8 +255,9 @@ function renderDiary(){
   const pct=openMins?Math.min(100,Math.round(bookedMins/openMins*100)):0;
   const paidOn=S.pay.filter(p=>p.status==='paid').reduce((t,p)=>t+(+p.amount||0),0),owed=S.pay.filter(p=>p.status==='pending').reduce((t,p)=>t+(+p.amount||0),0);
   $('#dStats').innerHTML=`<div class="dh-st"><b>${live.length}</b><span>appointment${live.length===1?'':'s'}</span></div>
-    <div class="dh-st dh-fill"><b>${esc(dur(bookedMins)||'0 min')}${openMins?` <i>of ${esc(dur(openMins))}</i>`:''}</b><span class="dh-bar" aria-hidden="true"><span style="width:${pct}%"></span></span><span>${openMins?pct+'% booked':'booked'}</span></div>
+    <div class="dh-st dh-fill"><b>${esc(dur(bookedMins)||'0 min')}${openMins?` <i>of ${esc(dur(openMins))}</i>`:''}</b><span class="dh-bar" aria-hidden="true"><span style="width:${pct}%"></span></span><span>${openMins?pct+'% booked':'booked'}${multi?(allView?' · team hours':' · their hours'):''}</span></div>
     <div class="dh-st"><b>${esc(money(takings))}</b><span>takings</span></div>
+    ${allView&&perStaff.length>1?`<div class="dh-team">${perStaff.map(x=>{const q=x.a?Math.min(100,Math.round(x.b/x.a*100)):0,c=!x.a?'':q>=75?' hi':q>=40?' md':' lo';return `<button type="button" class="dh-p${c}" data-dstaff="${esc(x.p.id)}" title="Show ${esc(x.p.name)}’s diary"><span class="dh-pn">${esc(x.p.name)}</span><span class="dh-pv">${esc(dur(x.b)||'0 min')} <i>of ${x.a?esc(dur(x.a)):'not working'}</i></span><span class="dh-bar" aria-hidden="true"><span style="width:${q}%"></span></span></button>`}).join('')}</div>`:''}
     ${S.pay.some(p=>p.status!=='cancelled')?`<div class="dh-st"><b class="pd">${esc(money(paidOn))}</b><span>paid online</span></div><div class="dh-st"><b${owed?' class="du"':''}>${esc(money(owed))}</b><span>awaiting payment</span></div>`:''}`;
   const dlab={all:'All',booked:'Booked',done:'Done',no_show:'No-show',cancelled:'Cancelled'};
   const cnt=k=>k==='all'?day.length:day.filter(b=>b.status===k).length;
@@ -263,18 +275,18 @@ function renderDiary(){
   const label={booked:'Booked',done:'Done',no_show:'No-show'};
   const body=shownRows.map(r=>{
     if(!r.b){const free=r.to-r.from;if(free<5)return'';
-      return `<tr class="free"><td class="t" data-l="Time">${hm(r.from)}–${hm(r.to)}</td><td colspan="5" class="fr">Free · ${esc(dur(free))}</td><td class="act">${free>=step?`<button type="button" class="ghost sm" data-addat="${r.from}">+ Add</button>`:''}</td></tr>`}
+      return `<tr class="free"><td class="t" data-l="Time">${hm(r.from)}–${hm(r.to)}</td><td colspan="5" class="fr">Free · ${esc(dur(free))}</td><td class="act">${free>=step?`<button type="button" class="ghost sm" data-addat="${r.from}">+ Add</button>${window.LBP&&BK.feat('offers')&&'gap_discount' in S.cfg&&can('admin')&&diaryDate>=localNow(S.cfg.timezone).date?` <button type="button" class="ghost sm gapbtn" data-gapoffer="${r.from}-${r.to}">Offer</button>`:''}`:''}</td></tr>`}
     const b=r.b;
     const id=esc(b.id);
-    const reqBtn=BK.feat('payments')?`<button type="button" class="ab ab-pay" data-pay="${id}"><span class="ai" aria-hidden="true">£</span>Request</button>`:'';
+    const reqBtn=window.LBP&&'tips_on' in S.cfg?`<button type="button" class="ab ab-pay" data-take="${id}"><span class="ai" aria-hidden="true">£</span>Take payment</button>`:BK.feat('payments')?`<button type="button" class="ab ab-pay" data-pay="${id}"><span class="ai" aria-hidden="true">£</span>Request</button>`:'';
     const acts=`<div class="abar">`+(b.status==='booked'
-      ?`${reqBtn}<button type="button" class="ab ab-done" data-st="done" data-id="${id}"><span class="ai" aria-hidden="true">✓</span>Done</button><button type="button" class="ab ab-ns" data-st="no_show" data-id="${id}">No-show</button><button type="button" class="ab ab-cx" data-cancel="${id}"><span class="ai" aria-hidden="true">✕</span>Cancel</button>`
+      ?`${reqBtn}<button type="button" class="ab ab-done" data-st="done" data-id="${id}"><span class="ai" aria-hidden="true">✓</span>Done</button><button type="button" class="ab ab-ns ab-2" data-st="no_show" data-id="${id}">No-show</button><button type="button" class="ab ab-cx ab-2" data-cancel="${id}"><span class="ai" aria-hidden="true">✕</span>Cancel</button><button type="button" class="ab ab-more" data-abmore aria-label="More actions" aria-expanded="false">⋯</button>`
       :`${b.status==='done'?reqBtn:''}<button type="button" class="ab ab-ns" data-st="booked" data-id="${id}"><span class="ai" aria-hidden="true">↺</span>Undo</button>`)+`</div>`;
     const rid='dx-'+b.id;
     return `<tr class="bk ${esc(b.status)}">
       <td class="t" data-l="Time">${tgBtn(rid)}${hm(b.start_min)}–${hm(b.end_min)}</td>
-      <td data-l="Client"><b>${esc(b.name)}</b>${window.LBX?LBX.badge(b):''}${allView&&b.staff_id?`<div class="sub">${chip(b.staff_id)}</div>`:''}${b.overlap_ok?'<div class="sub ovl">Double booking</div>':''}${b.notes?`<div class="nt">“${esc(b.notes)}”</div>`:''}</td>
-      <td data-l="Service">${esc(b.service_name)}<div class="sub">${esc(dur(b.end_min-b.start_min))}${b.source==='admin'?' · added by you':''}</div></td>
+      <td data-l="Client"><b>${esc(b.name)}</b>${window.LBX?LBX.badge(b):''}${window.LBP?LBP.badge(b):''}${allView&&b.staff_id?`<div class="sub">${chip(b.staff_id)}</div>`:''}${b.overlap_ok?'<div class="sub ovl">Double booking</div>':''}${b.notes?`<div class="nt">“${esc(b.notes)}”</div>`:''}</td>
+      <td data-l="Service">${esc(b.service_name)}<div class="sub">${esc(dur(b.end_min-b.start_min))}${b.source==='admin'?' · added by you':''}${b.confirmed_at?' · <span class="cfm" title="They replied Y to their reminder">✓ Confirmed by text</span>':''}</div></td>
       <td data-l="Phone"><a href="tel:${esc(b.phone)}">${esc(b.phone)}</a>${b.email?`<div class="sub">${esc(b.email)}</div>`:''}</td>
       <td data-l="Price" class="num">${esc(price(b.price,svcFrom(b.service_id)))}</td>
       <td data-l="Status"><span class="st st-${esc(b.status)}">${label[b.status]||esc(b.status)}</span><div class="sub">${b.confirmation_sent_at?'Texted':'Not texted'}${b.reminder_sent_at?' · reminded':''}</div></td>
@@ -283,7 +295,7 @@ function renderDiary(){
     :shownRows.length?`<table class="dtable"><thead><tr><th>Time</th><th>Client</th><th>Service</th><th>Phone</th><th class="num">Price</th><th>Status</th><th></th></tr></thead><tbody>${body}</tbody></table>`
     :dFilter==='all'?`<p class="empty">Closed this day, nothing booked.</p>`:`<p class="empty">No ${esc(dlab[dFilter].toLowerCase())} appointments this day.</p>`;
   const showCx=dFilter==='all'||dFilter==='cancelled';
-  const cxHtml=showCx&&cancelled.length?`<h3 class="ch">Cancelled (${cancelled.length})</h3><table class="dtable cx"><tbody>${cancelled.map(b=>{const rid='dx-'+b.id;return `<tr class="cxr"><td class="t" data-l="Time">${tgBtn(rid)}<s>${hm(b.start_min)}–${hm(b.end_min)}</s></td><td data-l="Client"><s>${esc(b.name)}</s></td><td data-l="Service"><s>${esc(b.service_name)}</s></td><td data-l="Phone"><s>${esc(b.phone)}</s></td></tr>`+detailRow(b,payAll(b.id),'Cancelled',4,rid)}).join('')}</tbody></table>`
+  const cxHtml=showCx&&cancelled.length?`<h3 class="ch">Cancelled (${cancelled.length})</h3><table class="dtable cx"><tbody>${cancelled.map(b=>{const rid='dx-'+b.id;return `<tr class="cxr"><td class="t" data-l="Time">${tgBtn(rid)}<s>${hm(b.start_min)}–${hm(b.end_min)}</s></td><td data-l="Client"><s>${esc(b.name)}</s>${window.LBP?LBP.badge(b):''}</td><td data-l="Service"><s>${esc(b.service_name)}</s></td><td data-l="Phone"><s>${esc(b.phone)}</s></td></tr>`+detailRow(b,payAll(b.id),'Cancelled',4,rid)}).join('')}</tbody></table>`
     :dFilter==='cancelled'?`<p class="empty">No cancellations this day.</p>`:'';
   const keep=[].slice.call(document.querySelectorAll('#dList .cx-tg[aria-expanded="true"]')).map(x=>x.getAttribute('aria-controls'));
   $('#dList').innerHTML=main+cxHtml;
@@ -420,7 +432,11 @@ function renderSettings(){
     ${locked?'<p class="small full" style="margin:-4px 0 0">The business name and tagline are locked – ask your website provider to change them.</p>':''}
     <label><span>Phone <span class="opt">shown to clients</span></span><input name="phone" value="${esc(c.phone)}"></label>
     <label><span>Email <span class="opt">shown on home page</span></span><input name="email" type="email" value="${esc(c.email||'')}"></label>
-    <label class="full">Address<input name="address" value="${esc(c.address)}"></label></div>`)
+    ${'addr_street' in c?`<label class="full">Street address<input name="addr_street" value="${esc(c.addr_street||c.address||'')}" autocomplete="address-line1" placeholder="e.g. 12 High Street"></label>
+    <label><span>Area <span class="opt">optional</span></span><input name="addr_area" value="${esc(c.addr_area||'')}" autocomplete="address-line2"></label>
+    <label>Town or city<input name="addr_town" value="${esc(c.addr_town||'')}" autocomplete="address-level2"></label>
+    <label><span>County <span class="opt">optional</span></span><input name="addr_county" value="${esc(c.addr_county||'')}" autocomplete="address-level1"></label>
+    <label>Postcode<input name="addr_postcode" value="${esc(c.addr_postcode||'')}" autocomplete="postal-code" style="text-transform:uppercase" maxlength="10"></label>`:`<label class="full">Address<input name="address" value="${esc(c.address)}"></label>`}</div>`)
   +sec('home','❝','About '+(c.business_name||'the business')+' (home page)',c.about?(c.about.length>60?c.about.slice(0,60)+'…':c.about):'Not written yet',`
     ${'home_photo' in c?`<div class="stf-ph">${c.home_photo?`<img class="ab-ph" src="${esc(c.home_photo)}" alt="">`:'<span class="ab-ph stf-in">✦</span>'}<div><label class="ab ab-ns upl">Upload photo<input type="file" accept="image/*" data-sphoto="home_photo" hidden></label>${c.home_photo?'<button type="button" class="ab ab-cx" data-sphotorm="home_photo">Remove photo</button>':''}<p class="small" style="margin:6px 0 0">Shown next to “About ${esc(c.business_name||'us')}” on the home page – your salon, your work, or your logo.</p></div></div>`:''}
     <label><span>About the business <span class="opt">what you do and where – leave a blank line between paragraphs</span></span><textarea name="about" rows="7" maxlength="3000">${esc(c.about||'')}</textarea></label>
@@ -431,7 +447,16 @@ function renderSettings(){
     ${'qualifications' in c?`<label style="margin-top:12px"><span>Qualifications <span class="opt">one per line, e.g. Level 3 Lash Technician</span></span><textarea name="quals" rows="5" maxlength="2000">${esc(quals.join('\n'))}</textarea></label>`:''}
     <p class="msg" id="abMsg"></p>`):'')
   +('services_intro' in c?sec('svcp','✂','Services page',c.services_intro?(c.services_intro.length>60?c.services_intro.slice(0,60)+'…':c.services_intro):'Your treatment menu shows automatically',`
-    <label><span>Intro text <span class="opt">optional – shown above your treatment menu. Prices and times come from the Services tab.</span></span><textarea name="services_intro" rows="5" maxlength="3000">${esc(c.services_intro||'')}</textarea></label>`):'')
+    <label><span>Intro text <span class="opt">optional – shown above your treatment menu. Prices and times come from the Services tab.</span></span><textarea name="services_intro" rows="5" maxlength="3000">${esc(c.services_intro||'')}</textarea></label>
+    ${'show_prices' in c?`<label class="dv-tg"><input type="checkbox" name="show_prices"${c.show_prices!==false?' checked':''}><span class="dv-sw" aria-hidden="true"></span> Show prices on the services page <span class="opt">turn off to show treatments and times only</span></label>`:''}`):'')
+  +(BK.site&&BK.site.plan==='starter'&&!(BK.site.features||{}).no_badge&&!window.BOOKING_CONFIG.DEMO?sec('badge','✦','Website badge','“Powered by JE Design” shows in the corner of your website',`<p class="small" style="margin:0 0 12px">On the Starter plan a small “Powered by JE Design” badge sits in the bottom corner of your website. You can remove it for £3 a month, added to your monthly bill. It goes straight away.</p><a class="ab ab-pay" href="https://je-design.co.uk/account.html?add=nobadge#plan" target="_blank" rel="noopener">Remove the badge</a>`):'')
+  +sec('links','🔗','Booking buttons','Instagram, Facebook and Google: let clients book in one tap',(()=>{const o=location.origin,L=(S.services||S.svcs||[]).filter(x=>x.active!==false);
+    const cp=(u,l)=>`<div class="lnk"><code>${esc(u)}</code><button type="button" class="ab ab-ns" data-copy="${esc(u)}">${l||'Copy'}</button></div>`;
+    return `<p class="small" style="margin:0 0 10px">Your booking link: put it anywhere clients find you.</p>${cp(o+'/book.html','Copy link')}
+    <div class="lnk-how"><div><b>Instagram</b><ol><li>Profile → <b>Edit profile</b> → <b>Links</b> → <b>Add external link</b>.</li><li>Paste your booking link and call it “Book now”.</li><li>In Stories, add a <b>Link</b> sticker with the same link.</li></ol></div>
+    <div><b>Facebook</b><ol><li>On your Page, tap <b>Edit</b> next to the blue action button (or <b>Add action button</b>).</li><li>Choose <b>Book now</b> → <b>Link to website</b>.</li><li>Paste your booking link and save.</li></ol></div>
+    <div><b>Google</b><ol><li>Search your business name on Google while signed in, then <b>Edit profile</b>.</li><li>Find <b>Bookings</b> (or “Appointment links”) and add your booking link.</li><li>Clients get a <b>Book</b> button on Google Search and Maps.</li></ol></div></div>
+    ${L.length?`<details class="lnk-svc"><summary>Links straight to one treatment</summary>${L.map(x=>`<div class="lnk"><span>${esc(x.name)}</span><button type="button" class="ab ab-ns" data-copy="${esc(o+'/book.html?s='+x.id)}">Copy link</button></div>`).join('')}</details>`:''}`})())
   +('seo_title' in c?sec('seo','⌕','Google',(BK.site&&BK.site.search_visible)?'Showing on Google':'Not on Google yet',`
     <p class="small" style="margin:0 0 12px">${(BK.site&&BK.site.search_visible)?'Your website can be found on Google.':'Your website is hidden from Google for now – your website provider will switch it on when you’re ready.'} Everything below is filled in automatically from your business details – only change it if you want to.</p>
     <div class="grid2">
@@ -440,7 +465,7 @@ function renderSettings(){
     <label class="full"><span>Description on Google <span class="opt">about 150 characters, leave blank for automatic</span></span><textarea name="seo_description" rows="3" maxlength="300">${esc(c.seo_description||'')}</textarea></label>
     <label class="full"><span>What people search for <span class="opt">comma separated, e.g. hair extensions, lash lift</span></span><input name="seo_keywords" value="${esc(c.seo_keywords||'')}" maxlength="300"></label></div>`):'')
   +sec('soc','◎','Socials & gallery',socials.length?socials.join(' · ')+' linked':'Nothing linked yet',`<div class="grid2">
-    <label><span>Instagram <span class="opt">e.g. @lunellbeauty</span></span><input name="instagram" value="${esc(c.instagram||'')}"></label>
+    <label><span>Instagram <span class="opt">e.g. @yourbusiness</span></span><input name="instagram" value="${esc(c.instagram||'')}"></label>
     <label>Facebook page link<input name="facebook" type="url" placeholder="https://facebook.com/…" value="${esc(c.facebook||'')}"></label>
     <label class="full"><span>Instagram feed link <span class="opt">from Behold, fills the Gallery page</span></span><input name="instagram_feed" type="url" placeholder="https://feeds.behold.so/…" value="${esc(c.instagram_feed||'')}"></label></div>`)
   +sec('hrs','◷','Opening hours',openDays.length?openDays.length+' day'+(openDays.length===1?'':'s')+' a week · '+openDays.map(d=>FULL[d].slice(0,3)).join(', '):'Closed every day',`<div class="hours">${[1,2,3,4,5,6,0].map(d=>{const h=c.hours&&c.hours[d];const o=Array.isArray(h);return `<div class="hrow"><label class="chk"><input type="checkbox" name="open${d}"${o?' checked':''}> ${FULL[d]}</label><input type="time" name="from${d}" value="${hm(o?h[0]:540)}" aria-label="${FULL[d]} opens"><span>to</span><input type="time" name="to${d}" value="${hm(o?h[1]:1020)}" aria-label="${FULL[d]} closes"></div>`}).join('')}</div>`)
@@ -449,7 +474,7 @@ function renderSettings(){
     <label>Take bookings up to<select name="booking_window_days">${opt([7,14,28,42,60,90,180],c.booking_window_days,v=>v+' days ahead')}</select></label>
     <label>Minimum notice<select name="min_notice_mins">${opt([0,30,60,120,240,720,1440],c.min_notice_mins,v=>v===0?'None':v<60?v+' minutes':v===60?'1 hour':v/60+' hours')}</select></label>
     <label>Clients can cancel online until<select name="cancel_cutoff_hours">${opt([0,2,6,12,24,48],c.cancel_cutoff_hours,v=>v===0?'The start time':v+' hours before')}</select></label></div>`)
-  +(!(BK.feat('colours')&&window.LBTheme&&can('admin'))?'':sec('col','◐','Colours',(((BK.site&&BK.site.theme)||{}).preset&&LBTheme.PRESETS[BK.site.theme.preset]?LBTheme.PRESETS[BK.site.theme.preset].name:'Your colours')+' · tap one to try it',`<div class="swgrid">${Object.keys(LBTheme.PRESETS).map(k=>{const P=LBTheme.PRESETS[k],on=((BK.site&&BK.site.theme)||{}).preset===k;return `<button type="button" class="swb${on?' on':''}" data-theme="${esc(k)}" aria-pressed="${on}"><span class="sws">${P.sw.map(c=>`<i style="background:${esc(c)}"></i>`).join('')}</span>${esc(P.name)}</button>`}).join('')}</div>
+  +(!(BK.feat('colours')&&window.LBTheme&&can('admin'))?'':sec('col','◐','Colours',(((BK.site&&BK.site.theme)||{}).preset&&LBTheme.PRESETS[BK.site.theme.preset]?LBTheme.PRESETS[BK.site.theme.preset].name:'Your colours')+' · tap one to try it',`<div class="swgrid">${(LBTheme.allowed?LBTheme.allowed(BK.site&&BK.site.plan):Object.keys(LBTheme.PRESETS)).map(k=>{const P=LBTheme.PRESETS[k],on=((BK.site&&BK.site.theme)||{}).preset===k;return `<button type="button" class="swb${on?' on':''}" data-theme="${esc(k)}" aria-pressed="${on}"><span class="sws">${P.sw.map(c=>`<i style="background:${esc(c)}"></i>`).join('')}</span>${esc(P.name)}</button>`}).join('')}</div>
     <p class="small" style="margin:10px 0 0">Your website and diary change straight away. Want a colour that isn't here, or your exact brand colours? Ask JE Design.</p>`))
   +(!BK.feat('texts')?'':sec('sms','✉','Text messages','Reminder '+c.reminder_hours+' hours before'+('staff_texts' in c?(c.staff_texts?' · staff alerts on':' · staff alerts off'):''),`<div class="grid2">
     <label>Send reminder text<select name="reminder_hours">${opt([2,4,12,24,48],c.reminder_hours,v=>v+' hours before')}</select></label></div>
@@ -458,15 +483,18 @@ function renderSettings(){
     ${'staff_texts' in c?`<h4 class="stf-h">Text alerts to you and your team</h4><p class="small" style="margin:0 0 6px">Every text counts towards your monthly allowance, so only switch on what you need.</p>
     <label class="chkline"><input type="checkbox" name="owner_texts"${c.owner_texts===true?' checked':''}> Text me about new bookings, cancellations and payments</label>
     ${S.staffOn?`<label class="chkline"><input type="checkbox" name="staff_texts"${c.staff_texts?' checked':''}> Text each team member about their own new bookings and cancellations <span class="opt">off by default, can use a lot of texts</span></label>`:''}`:''}`))
+  +(window.LBP?LBP.settings(sec):'')
   +`<div class="savebar"><button class="primary">Save settings</button><p class="msg" id="setMsg" role="status"></p></div>`;
   $$('#setForm details').forEach(d=>d.addEventListener('toggle',()=>{S.openSec=S.openSec||{};S.openSec[d.dataset.sec]=d.open}));
+  if(window.LBX&&LBX.importBox)LBX.importBox();else setTimeout(()=>{if(window.LBX)LBX.importBox()},800);
 }
 $('#setForm').addEventListener('submit',async e=>{
   e.preventDefault();const f=e.target,m=$('#setMsg'),hours={};
   for(let d=0;d<7;d++){const a=toMin(f['from'+d].value),b=toMin(f['to'+d].value);
     if(f['open'+d].checked){if(b<=a){m.textContent=FULL[d]+': closing time must be after opening.';return}hours[d]=[a,b]}else hours[d]=null}
-  const row=Object.assign({business_name:f.business_name.value.trim()||'My Business',tagline:f.tagline.value.trim(),phone:f.phone.value.trim(),address:f.address.value.trim(),email:f.email.value.trim(),instagram:f.instagram.value.trim(),facebook:f.facebook.value.trim(),instagram_feed:f.instagram_feed.value.trim(),about:f.about.value.trim(),
-    slot_step:+f.slot_step.value,booking_window_days:+f.booking_window_days.value,min_notice_mins:+f.min_notice_mins.value,cancel_cutoff_hours:+f.cancel_cutoff_hours.value,reminder_hours:f.reminder_hours?+f.reminder_hours.value:S.cfg.reminder_hours,hours},f.about_me?{about_me:f.about_me.value.trim()}:{},f.services_intro?{services_intro:f.services_intro.value.trim()}:{},f.seo_title?{seo_title:f.seo_title.value.trim(),seo_description:f.seo_description.value.trim(),seo_area:f.seo_area.value.trim(),seo_keywords:f.seo_keywords.value.trim()}:{},f.quals?{qualifications:f.quals.value.split('\n').map(x=>x.trim()).filter(Boolean).slice(0,30)}:{},f.review_texts?{review_texts:f.review_texts.checked}:{},f.owner_texts?{owner_texts:f.owner_texts.checked}:{},f.staff_texts?{staff_texts:f.staff_texts.checked}:{},f.reminder_hours?{}:{});
+  const row=Object.assign({business_name:f.business_name.value.trim()||'My Business',tagline:f.tagline.value.trim(),phone:f.phone.value.trim(),address:f.addr_street?[f.addr_street.value,f.addr_area.value,f.addr_town.value,f.addr_county.value,f.addr_postcode.value.toUpperCase()].map(x=>x.trim()).filter(Boolean).join(', '):f.address.value.trim(),email:f.email.value.trim(),instagram:f.instagram.value.trim(),facebook:f.facebook.value.trim(),instagram_feed:f.instagram_feed.value.trim(),about:f.about.value.trim(),
+    slot_step:+f.slot_step.value,booking_window_days:+f.booking_window_days.value,min_notice_mins:+f.min_notice_mins.value,cancel_cutoff_hours:+f.cancel_cutoff_hours.value,reminder_hours:f.reminder_hours?+f.reminder_hours.value:S.cfg.reminder_hours,hours},f.about_me?{about_me:f.about_me.value.trim()}:{},f.services_intro?{services_intro:f.services_intro.value.trim()}:{},f.seo_title?{seo_title:f.seo_title.value.trim(),seo_description:f.seo_description.value.trim(),seo_area:f.seo_area.value.trim(),seo_keywords:f.seo_keywords.value.trim()}:{},f.quals?{qualifications:f.quals.value.split('\n').map(x=>x.trim()).filter(Boolean).slice(0,30)}:{},f.review_texts?{review_texts:f.review_texts.checked}:{},f.owner_texts?{owner_texts:f.owner_texts.checked}:{},f.staff_texts?{staff_texts:f.staff_texts.checked}:{},f.show_prices?{show_prices:f.show_prices.checked}:{},f.addr_street?{addr_street:f.addr_street.value.trim(),addr_area:f.addr_area.value.trim(),addr_town:f.addr_town.value.trim(),addr_county:f.addr_county.value.trim(),addr_postcode:f.addr_postcode.value.trim().toUpperCase()}:{},f.reminder_hours?{}:{});
+  if(window.LBP)Object.assign(row,LBP.settingsRow(f));
   m.textContent='Saving…';
   const {data,error}=await sb.from('settings').update(row).eq('id',1).select().single();
   if(error){m.textContent='Couldn’t save: '+error.message;return}
@@ -552,7 +580,7 @@ function detailRow(b,ps,st,cols,rid){
   const tel=String(b.phone||'').replace(/[^\d+]/g,'');
   const paid=ps.filter(p=>p.status==='paid').reduce((t,p)=>t+(+p.amount||0),0);
   const owed=ps.filter(p=>p.status==='pending').reduce((t,p)=>t+(+p.amount||0),0);
-  const payRows=ps.length?ps.map(p=>kv(esc(p.note||'Payment'),`${esc(money(p.amount))} <span class="bd-pill ${p.status==='paid'?'ok':p.status==='pending'?'due':'off'}">${p.status==='paid'?'Paid':p.status==='pending'?'Unpaid':'Cancelled'}</span>${p.status==='paid'&&p.paid_at?`<div class="bd-sm">${esc(stamp(p.paid_at))}</div>`:''}${p.status==='pending'&&p.url?`<div class="bd-pa"><button type="button" class="bd-btn sm" data-copy="${esc(p.code?location.origin+'/pay.html?c='+p.code:p.url)}">Copy pay link</button><button type="button" class="bd-btn sm warn" data-paycancel="${esc(p.id)}">Cancel request</button></div>`:''}`)).join(''):kv('Payments','<span class="bd-mu">None taken</span>');
+  const payRows=ps.length?ps.map(p=>kv(esc(p.note||'Payment'),`${esc(money(p.amount))}${+p.tip?` + ${esc(money(p.tip))} tip`:''}${+p.reward?` <span class="bd-mu">(${esc(money(p.reward))} stamp-card reward)</span>`:''} <span class="bd-pill ${p.status==='paid'?'ok':p.status==='pending'?'due':'off'}">${p.status==='paid'?'Paid':p.status==='pending'?'Unpaid':'Cancelled'}</span>${p.status==='paid'&&p.paid_at?`<div class="bd-sm">${esc(stamp(p.paid_at))}</div>`:''}${p.status==='pending'&&p.url?`<div class="bd-pa"><button type="button" class="bd-btn sm" data-copy="${esc(p.code?location.origin+'/pay.html?c='+p.code:p.url)}">Copy pay link</button><button type="button" class="bd-btn sm warn" data-paycancel="${esc(p.id)}">Cancel request</button></div>`:''}`)).join(''):kv('Payments','<span class="bd-mu">None taken</span>');
   const texts=[`<span class="${b.confirmation_sent_at?'t-ok':'t-no'}">${b.confirmation_sent_at?'✓':'–'} Confirmation${b.confirmation_sent_at?' · '+esc(stamp(b.confirmation_sent_at)):''}</span>`,`<span class="${b.reminder_sent_at?'t-ok':'t-no'}">${b.reminder_sent_at?'✓':'–'} Reminder${b.reminder_sent_at?' · '+esc(stamp(b.reminder_sent_at)):''}</span>`].join('');
   return `<tr class="cx-more" id="${esc(rid)}" hidden><td colspan="${cols}"><div class="bd${isCx?' bd-cx':''}">
     ${window.LBX?LBX.detail(b):''}
@@ -564,6 +592,7 @@ function detailRow(b,ps,st,cols,rid){
       </dl><div class="bd-acts"><a class="bd-btn" href="tel:${esc(tel)}">Call</a><a class="bd-btn" href="sms:${esc(tel)}">Text</a>${b.email?`<a class="bd-btn" href="mailto:${esc(b.email)}">Email</a>`:''}</div></section>
       <section class="bd-g"><h4>Appointment</h4><dl>
         ${kv('Service',esc(b.service_name))}
+        ${b.confirmed_at?kv('Confirmed','<span class="cfm">✓ Replied Y by text</span> '+esc(stamp(b.confirmed_at))):''}${b.confirmed_via==='text-cancel'?kv('Cancelled','Replied N by text'):''}
         ${b.staff_id&&person(b.staff_id)?kv('With',chip(b.staff_id)):''}
         ${S.staffOn&&can('admin')&&b.status==='booked'&&workers().length>1?kv('Move to',`<span class="mv"><select data-mvsel="${esc(b.id)}">${workers().filter(p=>p.id!==b.staff_id).map(p=>`<option value="${esc(p.id)}">${esc(p.name)}</option>`).join('')}</select><button type="button" class="bd-btn sm" data-mv="${esc(b.id)}">Move</button></span><span class="bd-sm mvmsg"></span>`):''}
         ${kv('When',`${esc(shortDate(b.date))}<div class="bd-sm">${hm(b.start_min)}–${hm(b.end_min)} · ${esc(dur(b.end_min-b.start_min))}</div>`)}
@@ -697,6 +726,7 @@ async function loadStaffTab(){
   S.staffAll=a.data||[];S.reviews=r.error?[]:(r.data||[]);
   const [to,rq]=await Promise.all([sb.from('staff_time_off').select('*').order('from_date'),sb.from('staff_requests').select('*').eq('status','pending').order('created_at')]);
   S.timeOff=to.error?null:(to.data||[]);S.requests=rq.error?[]:(rq.data||[]);
+  try{const mo=localNow(S.cfg.timezone).date.slice(0,7)+'-01';const sb2=await sb.from('bookings').select('staff_id,price,status,date').gte('date',mo).limit(5000);S.stfSales={};(sb2.data||[]).forEach(b=>{if(b.status==='cancelled')return;const k=b.staff_id||'-';S.stfSales[k]=S.stfSales[k]||{n:0,v:0};S.stfSales[k].n++;S.stfSales[k].v+=+b.price||0})}catch(x){S.stfSales=null}
   renderStaff();
 }
 /* ---------- Working hours, breaks and time off (owners + managers) ---------- */
@@ -758,6 +788,14 @@ document.addEventListener('submit',async e=>{
     if(r.error){m.textContent='Couldn’t add: '+(r.error.message||r.error.code);return}
     S.openSec['stf-'+f.dataset.id]=true;await loadStaffTab();return}
 });
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-stfonly]');if(!b)return;S.stfOnly=b.dataset.stfonly;if(S.stfOnly)S.openSec['stf-'+S.stfOnly]=true;renderStaff()});
+document.addEventListener('submit',async e=>{if(e.target.id!=='stfNewForm')return;e.preventDefault();const f=e.target,m=$('.msg',f),btn=$('button',f);
+  const name=f.name.value.trim();if(!name){m.textContent='Add their name.';return}
+  btn.disabled=true;m.textContent='Adding…';const sort=(S.staffAll||[]).reduce((x,p)=>Math.max(x,+p.sort||0),0)+1;
+  const {data,error}=await sb.from('staff').insert({name,role:f.role.value,phone:f.phone.value.trim(),bio:f.bio.value.trim(),takes_bookings:f.takes_bookings.checked,sort}).select().single();
+  if(error){m.textContent='Couldn’t add: '+(error.message||error.code);btn.disabled=false;return}
+  S.openSec.stfnew=false;S.openSec['stf-'+data.id]=true;S.stfOnly='';await loadStaffTab();await afterStaffChange();
+  const c=document.querySelector('details[data-sec="stf-'+data.id+'"]');if(c)c.scrollIntoView({behavior:'smooth',block:'start'})});
 function renderStaff(){
   S.openSec=S.openSec||{};
   const cats=BK.cats(S.cfg).map(c=>[c.id,c.name]).concat([['','Other']]);
@@ -767,12 +805,24 @@ function renderStaff(){
       return `<details class="sset stf" data-sec="${esc(key)}"${S.openSec[key]?' open':''}><summary>${face(p,'ss-ic stf-ic')}<span class="ss-t">${esc(p.name)}<span class="ss-h">${esc(ROLE[p.role]||p.role)}</span></span><span class="ss-ar" aria-hidden="true"></span></summary><div class="ss-b">${hoursBlock(p)}</div></details>`}).join('');
     $$('#stfList details.sset').forEach(d=>d.addEventListener('toggle',()=>{S.openSec[d.dataset.sec]=d.open}));return;
   }
-  $('#stfList').innerHTML=requestsBlock()+S.staffAll.map(p=>{
+  const capN=BK.site&&BK.site.max_staff,usedN=(S.staffAll||[]).filter(x=>x.active).length,full=capN&&usedN>=capN;
+  const people=S.staffAll.filter(p=>p.role!=='developer'||can('developer'));
+  if(S.stfOnly&&!people.some(p=>p.id===S.stfOnly))S.stfOnly='';
+  const chips=people.length>1?`<div class="subtabs stfchips" role="group" aria-label="Show"><button type="button" data-stfonly="" aria-pressed="${!S.stfOnly}">Everyone</button>${people.map(p=>`<button type="button" data-stfonly="${esc(p.id)}" aria-pressed="${S.stfOnly===p.id}">${esc(p.name)}</button>`).join('')}</div>`:'';
+  const addBox=full?'':`<details class="sset stfnew" data-sec="stfnew"${S.openSec.stfnew?' open':''}><summary><span class="ss-ic" aria-hidden="true">+</span><span class="ss-t">Add a team member<span class="ss-h">${capN?usedN+' of '+capN+' on your plan':'Name, level and whether clients can book them'}</span></span><span class="ss-ar" aria-hidden="true"></span></summary><div class="ss-b"><form id="stfNewForm" class="grid2">
+      <label>Name<input name="name" maxlength="60" required placeholder="e.g. Jess"></label>
+      <label>Level<select name="role"><option value="staff">Staff</option><option value="manager">Manager</option>${can('owner')?'<option value="owner">Owner</option>':''}</select></label>
+      <label><span>Mobile <span class="opt">optional</span></span><input name="phone" type="tel"></label>
+      <label><span>Short bio <span class="opt">optional</span></span><input name="bio" maxlength="140" placeholder="e.g. Lash & brow specialist"></label>
+      <label class="chkline full"><input type="checkbox" name="takes_bookings" checked> Clients can book them online</label>
+      <div class="full savebar"><button class="primary">Add to the team</button><span class="msg"></span></div></form></div></details>`;
+  $('#stfList').innerHTML=addBox+(window.LBP?LBP.teamPayBox():'')+chips+requestsBlock()+S.staffAll.filter(p=>!S.stfOnly||p.id===S.stfOnly).map(p=>{
     const mine=!!S.me.id&&p.id===S.me.id;
     if(p.role==='developer'&&!can('developer'))return `<details class="sset stf locked"><summary>${face(p,'ss-ic stf-ic')}<span class="ss-t">${esc(p.name)} <span class="lockb">Developer</span><span class="ss-h">Builds and looks after this website · can’t be changed or removed here</span></span></summary></details>`;
     const list=S.reviews.filter(x=>x.staff_id===p.id),shown=list.filter(x=>!x.hidden);
     const avg=shown.length?shown.reduce((t,x)=>t+x.rating,0)/shown.length:0;
-    const hint=[ROLE[p.role]||p.role,!p.active?'Inactive':p.takes_bookings?'Takes bookings online':'Not bookable online',p.user_id?'Has a login':'No login yet'].join(' · ');
+    const sl=S.stfSales&&S.stfSales[p.id];
+    const hint=[ROLE[p.role]||p.role,!p.active?'Inactive':p.takes_bookings?'Takes bookings online':'Not bookable online',p.user_id?'Has a login':'No login yet'].concat(S.stfSales&&p.takes_bookings?[(sl?sl.n:0)+' booked this month · '+money(sl?sl.v:0)]:[]).join(' · ');
     const key='stf-'+p.id,all=!p.service_ids||!p.service_ids.length;
     const svcBoxes=cats.map(c=>{const l=S.services.filter(x=>(x.category||'')===c[0]||(c[0]===''&&!cats.some(k=>k[0]&&k[0]===x.category)));return l.length?`<div class="stf-sg"><span>${esc(c[1])}</span>${l.map(x=>`<label class="chkline"><input type="checkbox" name="svc" value="${esc(x.id)}"${all||p.service_ids.indexOf(x.id)>=0?' checked':''}${all?' disabled':''}> ${esc(x.name)}${x.active?'':' <span class="opt">(hidden)</span>'}</label>`).join('')}</div>`:''}).join('');
     const login=p.user_id
@@ -782,7 +832,7 @@ function renderStaff(){
         <div class="stf-pw"><input type="email" placeholder="Their email" autocomplete="off" data-newemail="${esc(p.id)}" value="${esc(p.email||'')}"><input type="text" placeholder="Starter password (8+ characters)" autocomplete="off" data-newpw="${esc(p.id)}"><button type="button" class="ab ab-pay" data-mklogin="${esc(p.id)}">Create login</button></div>`;
     return `<details class="sset stf" data-sec="${esc(key)}"${S.openSec[key]?' open':''}><summary>${face(p,'ss-ic stf-ic')}<span class="ss-t">${esc(p.name)}${mine?' <span class="opt">(you)</span>':''}${shown.length?` <span class="stars">★ ${avg.toFixed(1)} <span>(${shown.length})</span></span>`:''}<span class="ss-h">${esc(hint)}</span></span><span class="ss-ar" aria-hidden="true"></span></summary>
       <div class="ss-b">
-      <form class="stfm" data-id="${esc(p.id)}">
+      <form class="stfm" id="stfm-${esc(p.id)}" data-id="${esc(p.id)}">
         <div class="stf-ph">${face(p,'stf-big')}<div><label class="ab ab-ns upl">Upload photo<input type="file" accept="image/*" data-photo="${esc(p.id)}" hidden></label>${p.photo_url?`<button type="button" class="ab ab-cx" data-photorm="${esc(p.id)}">Remove photo</button>`:''}<p class="small" style="margin:6px 0 0">Shown on the booking page. Square photos look best.</p></div></div>
         <div class="grid2">
           <label>Name<input name="name" value="${esc(p.name)}" maxlength="60" required></label>
@@ -799,40 +849,44 @@ function renderStaff(){
         <label class="chkline"><input type="checkbox" name="takes_bookings"${p.takes_bookings?' checked':''}> Clients can book ${esc(p.name)} online</label>
         <label class="chkline"><input type="checkbox" name="svc_all"${all?' checked':''}> Does every treatment</label>
         <div class="stf-svcs">${svcBoxes||'<p class="small">Add services on the Services tab first.</p>'}</div></div></details>
-        <div class="savebar"><button class="primary">Save</button><span class="msg"></span></div>
+        ${window.LBP?LBP.staffFields(p):''}
       </form>
       <details class="stsec" data-st="hrs-${esc(p.id)}"${S.openSt&&S.openSt['hrs-'+p.id]?' open':''}><summary><b>Working hours, breaks &amp; time off</b><span class="small">${p.work_hours?'Own hours':'Same as the shop'}${(p.breaks||[]).length?' · '+(p.breaks||[]).length+' break'+((p.breaks||[]).length===1?'':'s'):''}</span></summary><div class="stsec-b">${hoursBlock(p)}</div></details>
       <details class="stsec" data-st="log-${esc(p.id)}"${S.openSt&&S.openSt['log-'+p.id]?' open':''}><summary><b>Login</b><span class="small">${p.user_id?'Has a login':'No login yet'}</span></summary><div class="stsec-b"><div class="stf-login">${login}<p class="msg stf-lmsg"></p></div></div></details>
+      <div class="savebar stf-save"><button class="primary" form="stfm-${esc(p.id)}">Save ${esc(p.name)}</button><span class="msg" data-stfmsg="${esc(p.id)}"></span></div>
       <p class="small" style="margin:10px 0 0"><b>Reviews:</b> ${shown.length?`★ ${avg.toFixed(1)} from ${shown.length} review${shown.length===1?'':'s'}. `:'No reviews yet. '}<a href="#reviews" data-rvgo="${esc(p.id)}">See ${esc(p.name)}’s reviews →</a></p>
       ${mine?'':`<div class="stf-del"><button type="button" class="ab ab-cx" data-stfdel="${esc(p.id)}"><span class="ai" aria-hidden="true">✕</span>Delete ${esc(p.name)}</button><span class="small">Removes them and their login. Past appointments and ratings are kept.</span><p class="msg stf-dmsg"></p></div>`}
       </div></details>`;
   }).join('')+(()=>{const cap=BK.site&&BK.site.max_staff,used=(S.staffAll||[]).filter(x=>x.active).length;
     if(cap&&used>=cap){const pl=BK.site&&BK.site.plan,nx=pl==='starter'?'Plus includes up to 3 team members':pl==='plus'?'Pro includes up to 20 team members':'';
       return `<p class="note">Your plan includes ${cap} team member${cap===1?'':'s'} and you're using ${used}. You can untick <b>Active team member</b> on someone who's left to free up a space.${nx?` Growing the team? ${nx}. <a href="https://je-design.co.uk/${window.BOOKING_CONFIG&&window.BOOKING_CONFIG.DEMO?'pricing.html':'account.html#plan'}" target="_blank" rel="noopener">See plans</a>`:` Growing the team? <a href="https://je-design.co.uk/account.html#messages" target="_blank" rel="noopener">Ask us about a custom plan</a>`}</p>`;}
-    return (cap?`<p class="small" style="margin:6px 0">${used} of ${cap} team members on your plan.</p>`:'')+`<button type="button" class="ab ab-ns catadd" id="stfAdd"><span class="ai" aria-hidden="true">+</span>Add a team member</button>`})();
+    return ''})();
   $$('#stfList details.sset').forEach(d=>d.addEventListener('toggle',()=>{S.openSec[d.dataset.sec]=d.open}));
+  if(S.openSec.tpay&&window.LBP)LBP.teamPay();
 }
+document.addEventListener('lb-staff-redraw',()=>renderStaff());
 async function afterStaffChange(){await loadTeam();const r=S.me.id&&(S.staffAll||[]).find(p=>p.id===S.me.id);if(r){S.me.name=r.name;S.me.photo=r.photo_url||'';const mb=$('#meBtn');mb.innerHTML=`${S.me.photo?`<img src="${esc(S.me.photo)}" alt="">`:`<span>${esc(S.me.name.charAt(0))}</span>`}<b>${esc(S.me.name)}</b>`}}
 document.addEventListener('submit',async e=>{
   const f=e.target;if(!f.classList.contains('stfm'))return;e.preventDefault();
-  const m=$('.savebar .msg',f),id=f.dataset.id,old=S.staffAll.find(p=>p.id===id);
+  const m=document.querySelector('[data-stfmsg="'+f.dataset.id+'"]'),id=f.dataset.id,old=S.staffAll.find(p=>p.id===id);
   const role=f.role.value,owners=S.staffAll.filter(p=>p.active&&isTop(p.role)&&p.id!==id).length;
   if(isTop(old.role)&&(!isTop(role)||!f.active.checked)&&!owners){m.textContent='There must always be at least one active owner.';return}
   const picked=$$('input[name=svc]',f).filter(x=>x.checked).map(x=>x.value);
   const row={name:f.name.value.trim()||'Team member',phone:f.phone.value.trim(),bio:f.bio.value.trim(),role,see_all:role==='staff'&&f.see_all.checked,active:f.active.checked,takes_bookings:f.takes_bookings.checked,service_ids:f.svc_all.checked?null:picked};
+  if(window.LBP)Object.assign(row,LBP.staffRow(f));
   if(!f.svc_all.checked&&!picked.length&&row.takes_bookings){m.textContent='Tick at least one treatment, or “Does every treatment”.';return}
   m.textContent='Saving…';
   const {error}=await sb.from('staff').update(row).eq('id',id);
   if(error){m.textContent='Couldn’t save: '+(error.message||error.code);return}
   Object.assign(old,row);S.openSec['stf-'+id]=true;renderStaff();await afterStaffChange();
-  const nm=document.querySelector('.stfm[data-id="'+id+'"] .savebar .msg');if(nm)nm.textContent='Saved ✓';
+  const nm=document.querySelector('[data-stfmsg="'+id+'"]');if(nm)nm.textContent='Saved ✓';
 });
 document.addEventListener('change',async e=>{
   const t=e.target;
   if(t.name==='svc_all'&&t.form&&t.form.classList.contains('stfm')){$$('input[name=svc]',t.form).forEach(x=>{x.disabled=t.checked;if(t.checked)x.checked=true});return}
   if(t.name==='role'&&t.form&&t.form.classList.contains('stfm')){const l=t.form.see_all.closest('label');l.hidden=t.value!=='staff';const d=$('.stf-lv',t.form);d.innerHTML=t.value==='developer'?'<b>Developer:</b> everything an owner can do, and owners can’t change or remove this account.':t.value==='owner'?'<b>Owner:</b> everything, including Staff, Settings and payments.':t.value==='manager'?'<b>Manager:</b> all bookings, clients and services. No Staff or Settings tabs.':'<b>Staff:</b> their own bookings and clients only, unless you tick below.';return}
   if(t.dataset&&t.dataset.photo&&t.files&&t.files[0]){
-    const id=t.dataset.photo,f=t.closest('.stfm'),m=$('.savebar .msg',f);m.textContent='Uploading photo…';
+    const id=t.dataset.photo,f=t.closest('.stfm'),m=document.querySelector('[data-stfmsg="'+id+'"]');m.textContent='Uploading photo…';
     try{
       const blob=await shrinkPhoto(t.files[0]);const path=id+'/'+Date.now()+'.jpg';
       const up=await sb.storage.upload('staff-photos',path,blob,'image/jpeg');
@@ -919,7 +973,7 @@ document.addEventListener('click',async e=>{
 const DEV_FEATS=[['Pages',[['page_gallery','Gallery page'],['page_about','About page'],['page_services','Services page'],['home_reviews','Reviews on the home page']]],
   ['Admin tabs',[['tab_clients','Clients tab'],['tab_reviews','Reviews tab'],['tab_services','Services tab']]],
   ['Features',[['payments','Online payments (Stripe links)'],['staff_accounts','Staff accounts (team, roles, Staff tab, “Who with?”)'],['phone_calendar','Phone calendar sync'],['app','Home-screen app']]]];
-DEV_FEATS.push(['Extras',[['colours','Owner can change colours'],['forms','Consultation forms & patch tests'],['rebooking','“Time to rebook” reminders'],['waitlist','Waiting list'],['vouchers','Gift vouchers & packages'],['offers','Offers to clients']]]);
+DEV_FEATS.push(['Extras',[['colours','Owner can change colours'],['forms','Consultation forms & patch tests'],['rebooking','“Time to rebook” reminders'],['waitlist','Waiting list'],['vouchers','Gift vouchers'],['packages','Packages'],['reports','Accountant reports (£5 add-on)'],['offers','Offers to clients'],['loyalty','Stamp card'],['noshow','No-show protection (saved card)'],['staff_pay','Team pay (commission, wages, tips, chair rent)']]]);
 const DEV_TEXTS=[['text_rebook','“Time to rebook” texts'],['text_waitlist','Waiting list texts'],['text_offer','Offer texts'],['text_confirm','Booking confirmations & cancellations'],['text_reminder','Appointment reminders'],['text_review','Rating requests'],['text_alerts','Alerts to owner & staff'],['text_payment','Payment links']];
 const planKeys=()=>DEV_FEATS.reduce((a,g)=>a.concat(g[1].map(x=>x[0])),[]);
 async function loadDev(){
@@ -952,7 +1006,7 @@ function renderDev(){
     <div class="dv-row"><label>Monthly limit<input type="number" id="dvCap" min="0" step="10" value="${cap}"></label><p class="small" style="margin:0">0 = no limit. ${used!=null?`<b>${used}</b> sent so far this month${cap?` (${Math.round(used/cap*100)}% of the limit)`:''}.`:''} Texts stop for the rest of the month once the limit is reached.</p></div>
     <h4 class="stf-h">Which texts</h4><div class="dv-tgs">${DEV_TEXTS.map(x=>tg(x[0],x[1],!on('texts'))).join('')}</div>`)
   +sec('dvth','◐','Colours & fonts',(th.preset==='custom'?'Custom colours':(T[th.preset]||T.nude).name)+' · '+(LBTheme.FONTS[d.font]||LBTheme.FONTS.elegant).name.split(' (')[0],`
-    <div class="dv-pre">${Object.keys(T).map(k=>`<button type="button" class="dv-p${th.preset===k?' on':''}" data-preset="${k}"><span class="dv-sws">${T[k].sw.map(c=>`<i style="background:${c}"></i>`).join('')}</span>${esc(T[k].name)}</button>`).join('')}
+    <p class="small" style="margin:0 0 8px">Starter: the first six. Plus: all standard. <b>Pro</b>: premium too. This site is on <b>${esc((BK.site&&BK.site.plan_name)||(BK.site&&BK.site.plan)||'–')}</b>.</p><div class="dv-pre">${Object.keys(T).map(k=>{const ok=!LBTheme.allowed||LBTheme.allowed(BK.site&&BK.site.plan).indexOf(k)>=0;return `<button type="button" class="dv-p${th.preset===k?' on':''}${ok?'':' dv-lock'}" data-preset="${k}" title="${ok?'':'Not on this plan'}"><span class="dv-sws">${T[k].sw.map(c=>`<i style="background:${c}"></i>`).join('')}</span>${esc(T[k].name)}${T[k].t==='x'?' <span class="opt">Pro</span>':T[k].t==='p'?' <span class="opt">Plus</span>':''}</button>`}).join('')}
       <button type="button" class="dv-p${th.preset==='custom'?' on':''}" data-preset="custom"><span class="dv-sws"><i style="background:${esc(cpal.light.soft2)}"></i><i style="background:${esc(th.accent||'#d9bcaa')}"></i><i style="background:${esc(th.ink||'#4a3a2f')}"></i></span>Custom</button></div>
     <div class="dv-cols"${th.preset==='custom'?'':' hidden'}>
       <label>Main colour<input type="color" data-col="accent" value="${esc(th.accent||'#d9bcaa')}"></label>
@@ -961,7 +1015,7 @@ function renderDev(){
       <p class="small">Dark mode colours are worked out automatically.</p></div>
     <label style="margin-top:14px">Fonts<select id="dvFont">${Object.keys(LBTheme.FONTS).map(k=>`<option value="${k}"${(d.font||'elegant')===k?' selected':''}>${esc(LBTheme.FONTS[k].name)}</option>`).join('')}</select></label>
     <p class="small">Changes preview straight away on this page. Click <b>Save</b> to put them live.</p>`)
-  +sec('dvbr','✎','Logo & name',d.logo_url?'Custom logo':'Lunell logo',`
+  +sec('dvbr','✎','Logo & name',d.logo_url?'Custom logo':'Built-in logo',`
     <div class="dv-logos">
       <div class="dv-lg"><span class="opt">Logo (light backgrounds)</span><div class="dv-lgb">${d.logo_url?`<img src="${esc(d.logo_url)}" alt="">`:'<img src="logo.png" alt="">'}</div><label class="ab ab-ns upl">Upload<input type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml" data-logo="logo_url" hidden></label>${d.logo_url?'<button type="button" class="linkbtn" data-logorm="logo_url">Use Lunell logo</button>':''}</div>
       <div class="dv-lg dark"><span class="opt">Logo (dark mode) – optional</span><div class="dv-lgb">${d.logo_dark_url?`<img src="${esc(d.logo_dark_url)}" alt="">`:d.logo_url?`<img src="${esc(d.logo_url)}" alt="">`:'<img src="logo-light.png" alt="">'}</div><label class="ab ab-ns upl">Upload<input type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml" data-logo="logo_dark_url" hidden></label>${d.logo_dark_url?'<button type="button" class="linkbtn" data-logorm="logo_dark_url">Remove</button>':''}</div>
@@ -1018,6 +1072,7 @@ async function renderCalBox(){
   if(!S.staffOn||!S.me.id){box.innerHTML='<p class="small">Available once staff accounts are set up (10_staff.sql).</p>';return}
   const r=await sb.rpc('my_calendar');const c=Array.isArray(r.data)?r.data[0]:r.data;
   if(r.error||!c){box.innerHTML='<p class="small">One-off setup needed: run <b>12_calendar.sql</b> in Supabase, and add the <b>calendar</b> function.</p>';return}
+  if(window.BOOKING_CONFIG.DEMO){box.innerHTML='<p class="small" style="margin:0">On your own site, one tap adds every booking to your iPhone or Google calendar, with alerts before each appointment, and it keeps itself up to date. It’s switched off in the demo so nothing gets added to your real calendar.</p>';return}
   const base=String(window.BOOKING_CONFIG.SUPABASE_URL).replace(/\/+$/,'')+'/functions/v1/calendar?t='+c.token,webcal=base.replace(/^https:/,'webcal:');
   const opt=(v,l,cur)=>`<option value="${v}"${String(cur)===String(v)?' selected':''}>${l}</option>`;
   box.innerHTML=`<p class="small" style="margin:0 0 12px">Your bookings show up in your phone’s own calendar and update by themselves. Each one shows the client’s name and treatment – no phone numbers.</p>
@@ -1053,7 +1108,7 @@ async function renderAccount(){
   <div class="acct-grid">
     ${BK.feat('phone_calendar')||BK.feat('app')?`<div class="acct-box">
       ${BK.feat('phone_calendar')?'<h4 class="stf-h first">Phone calendar</h4><div id="calBox"><p class="small">Loading…</p></div>':''}
-      ${BK.feat('app')?`<h4 class="stf-h${BK.feat('phone_calendar')?'':' first'}">Lunell app</h4><div id="appBox"></div>`:''}
+      ${BK.feat('app')?`<h4 class="stf-h${BK.feat('phone_calendar')?'':' first'}">${esc(S.cfg.business_name||'Your')} app</h4><div id="appBox"></div>`:''}
     </div>`:''}
     <div class="acct-box">
       <h4 class="stf-h first">Change your password</h4>

@@ -111,7 +111,7 @@ function clientPanel(c) {
       <div class="savebar"><button class="primary">Save</button><span class="msg"></span></div>
     </form>
     ${feat('forms') ? `<h4 class="stf-h">Forms</h4>${rs.length ? `<ul class="xlist">${rs.map(r => `<li><button type="button" class="linkbtn" data-xform="${esc(r.id)}">${esc(r.template_name)}</button>${r.flagged ? ' <span class="xb xb-warn">check answers</span>' : ''} <span class="small">${esc(stamp(r.created_at))}</span></li>`).join('')}</ul>` : '<p class="small">No forms filled in yet.</p>'}` : ''}
-    ${feat('vouchers') ? `<h4 class="stf-h">Packages</h4>${pk.length ? `<ul class="xlist">${pk.map(x => `<li><b>${esc(x.name)}</b> · ${x.sessions_left} of ${x.sessions_total} left${x.expires_on ? ' · until ' + esc(shortDate(x.expires_on)) : ''} <span class="xb${x.status === 'active' ? ' xb-ok' : ''}">${esc(x.status === 'active' ? 'Active' : 'Used up')}</span>${x.status === 'active' ? ` <button type="button" class="ab ab-ns" data-xusepkg="${esc(x.id)}">Use a session</button>` : ''}</li>`).join('')}</ul>` : '<p class="small">No packages.</p>'}
+    ${feat('packages') && feat('vouchers') ? `<h4 class="stf-h">Packages</h4>${pk.length ? `<ul class="xlist">${pk.map(x => `<li><b>${esc(x.name)}</b> · ${x.sessions_left} of ${x.sessions_total} left${x.expires_on ? ' · until ' + esc(shortDate(x.expires_on)) : ''} <span class="xb${x.status === 'active' ? ' xb-ok' : ''}">${esc(x.status === 'active' ? 'Active' : 'Used up')}</span>${x.status === 'active' ? ` <button type="button" class="ab ab-ns" data-xusepkg="${esc(x.id)}">Use a session</button>` : ''}</li>`).join('')}</ul>` : '<p class="small">No packages.</p>'}
       ${pkgOpts ? `<div class="xrow"><select data-xsellsel="${esc(k)}" aria-label="Package to sell">${pkgOpts}</select><button type="button" class="ab ab-pay" data-xsell="${esc(k)}">Sell a package (paid in the salon)</button></div>` : ''}` : ''}
     <h4 class="stf-h">Photos</h4><div class="xphotos" data-xph="${esc(k)}"><button type="button" class="ab ab-ns" data-xphload="${esc(k)}">Show photos</button></div>
     <label class="ab ab-ns upl">Add a photo<input type="file" accept="image/*" data-xphup="${esc(k)}" hidden></label>
@@ -211,17 +211,24 @@ document.addEventListener('submit', async e => {
 function refreshAfter() { if (!$('#vDiary').hidden) A.loadDay(); else if (!$('#vClients').hidden) A.searchClients(); else if (!$('#vExtras').hidden) extras(); }
 
 // ================= Extras tab =================
-const TABS = [['vouchers', 'Gift vouchers', 'vouchers'], ['packages', 'Packages', 'vouchers'], ['offers', 'Offers', 'offers'], ['forms', 'Forms', 'forms'], ['waitlist', 'Waiting list', 'waitlist'], ['import', 'Import clients', null], ['google', 'Google reviews', null]];
+const TABS = [['vouchers', 'Gift vouchers', 'vouchers'], ['packages', 'Packages', 'packages'], ['offers', 'Offers', 'offers'], ['forms', 'Forms', 'forms'], ['waitlist', 'Waiting list', 'waitlist'], ['google', 'Google reviews', null]];
+const GROUPS = [['sell', 'Sell', ['vouchers', 'packages', 'offers']], ['clients', 'Clients', ['forms', 'waitlist', 'google']]];
 async function extras() {
   const box = $('#xBox');
   if (!(await ready())) { box.innerHTML = '<p class="empty">These extras need a one-off database update (17_extras.sql). Ask JE Design to switch them on.</p>'; return; }
-  const tabs = TABS.filter(t => !t[2] || feat(t[2]));
+  const tabs = TABS.filter(t => (!t[2] || feat(t[2])) && (t[0] !== 'packages' || feat('vouchers')));
+  const groups = GROUPS.map(g => [g[0], g[1], tabs.filter(t => g[2].indexOf(t[0]) >= 0)]).filter(g => g[2].length);
   if (!tabs.some(t => t[0] === X.tab)) X.tab = tabs[0][0];
-  box.innerHTML = `<div class="subtabs xtabs" role="group" aria-label="Extras">${tabs.map(t => `<button type="button" data-xtab="${t[0]}" aria-pressed="${X.tab === t[0]}">${t[1]}</button>`).join('')}</div><div id="xIn"><p class="empty">Loading…</p></div>`;
+  const cur = groups.filter(g => g[2].some(t => t[0] === X.tab))[0] || groups[0];
+  box.innerHTML = (groups.length > 1 ? `<div class="xgroups" role="group" aria-label="Extras">${groups.map(g => `<button type="button" data-xgrp="${g[0]}" aria-pressed="${g === cur}"><b>${g[1]}</b><span>${g[2].map(t => t[1]).join(' · ')}</span></button>`).join('')}</div>` : '')
+    + `<div class="subtabs xtabs" role="group" aria-label="${esc(cur[1])}">${cur[2].map(t => `<button type="button" data-xtab="${t[0]}" aria-pressed="${X.tab === t[0]}">${t[1]}</button>`).join('')}</div><div id="xIn"><p class="empty">Loading…</p></div>`;
   const fn = { vouchers: xVouchers, packages: xPackages, offers: xOffers, forms: xForms, waitlist: xWaitlist, import: xImport, google: xGoogle }[X.tab];
   $('#xIn').innerHTML = await fn();
   if (X.tab === 'offers') offerPreview();
 }
+document.addEventListener('click', e => { const g = e.target.closest && e.target.closest('[data-xgrp]'); if (!g) return; const grp = GROUPS.filter(x => x[0] === g.dataset.xgrp)[0]; const first = TABS.filter(t => grp[2].indexOf(t[0]) >= 0 && (!t[2] || feat(t[2])))[0]; if (first) { X.tab = first[0]; extras(); } });
+// Import clients lives in Settings now
+async function importBox() { const el = document.getElementById('setImp'); if (!el) return; if (!(await ready())) { el.innerHTML = ''; return; } el.innerHTML = xImport(); }
 const fld = (label, inner, cls) => `<label${cls ? ' class="' + cls + '"' : ''}>${label}${inner}</label>`;
 
 async function xVouchers() {
@@ -418,46 +425,99 @@ async function xSubmit(f) {
   }
 }
 
-// ================= Reports tab =================
+// ================= Reports tab (accountant pack – a £5/month add-on) =================
+function periodOpts(now) {
+  const o = [], d = new Date(now.slice(0, 7) + '-01T12:00:00Z');
+  for (let i = 0; i < 24; i++) { const v = d.toISOString().slice(0, 7); o.push(['m:' + v, d.toLocaleDateString('en-GB', { month: 'long', year: 'numeric', timeZone: 'UTC' })]); d.setUTCMonth(d.getUTCMonth() - 1); }
+  const q = [], y = +now.slice(0, 4), m = +now.slice(5, 7);
+  for (let i = 0; i < 8; i++) { let qq = Math.ceil(m / 3) - i, yy = y; while (qq < 1) { qq += 4; yy--; } q.push(['q:' + yy + '-' + qq, 'Q' + qq + ' ' + yy + ' (' + ['Jan–Mar', 'Apr–Jun', 'Jul–Sep', 'Oct–Dec'][qq - 1] + ')']); }
+  const ty = [], start = (m > 4 || (m === 4 && +now.slice(8, 10) >= 6)) ? y : y - 1;
+  for (let i = 0; i < 4; i++) ty.push(['t:' + (start - i), 'Tax year ' + (start - i) + '/' + String(start - i + 1).slice(2) + ' (6 Apr – 5 Apr)']);
+  return { m: o, q, t: ty };
+}
+function periodRange(v) {
+  const k = v.slice(0, 1), x = v.slice(2);
+  if (k === 'm') { const e = new Date(x + '-01T12:00:00Z'); e.setUTCMonth(e.getUTCMonth() + 1); e.setUTCDate(0); return [x + '-01', e.toISOString().slice(0, 10)]; }
+  if (k === 'q') { const y = x.slice(0, 4), q = +x.slice(5), sm = (q - 1) * 3 + 1, e = new Date(Date.UTC(+y, sm + 2, 0, 12)); return [y + '-' + String(sm).padStart(2, '0') + '-01', e.toISOString().slice(0, 10)]; }
+  return [x + '-04-06', (+x + 1) + '-04-05'];
+}
 async function reports() {
   const box = $('#rpBox');
-  const now = A.localNow(S.cfg.timezone).date, ym = X.month || now.slice(0, 7);
-  const opts = []; { let d = new Date(now.slice(0, 7) + '-01T12:00:00Z'); for (let i = 0; i < 24; i++) { const v = d.toISOString().slice(0, 7); opts.push(`<option value="${v}"${v === ym ? ' selected' : ''}>${d.toLocaleDateString('en-GB', { month: 'long', year: 'numeric', timeZone: 'UTC' })}</option>`); d.setUTCMonth(d.getUTCMonth() - 1); } }
-  box.innerHTML = `<div class="xrow"><label>Month <select id="rpMonth">${opts.join('')}</select></label><button type="button" class="ab ab-pay" id="rpCsv">Download for your accountant (CSV)</button></div><div id="rpOut"><p class="empty">Working it out…</p></div>`;
-  const from = ym + '-01', endD = new Date(from + 'T12:00:00Z'); endD.setUTCMonth(endD.getUTCMonth() + 1); endD.setUTCDate(0);
-  const to = endD.toISOString().slice(0, 10);
-  const [bk, pay, vs, pk] = await Promise.all([
-    sb.from('bookings').select('*').gte('date', from).lte('date', to).order('date').order('start_min').limit(10000),
-    sb.from('payments').select('*').gte('booking_date', from).lte('booking_date', to).limit(5000),
-    X.ok ? sb.from('vouchers').select('*').gte('created_at', from + 'T00:00:00Z').lte('created_at', to + 'T23:59:59Z').limit(2000) : Promise.resolve({ data: [] }),
-    X.ok ? sb.from('client_packages').select('*').gte('created_at', from + 'T00:00:00Z').lte('created_at', to + 'T23:59:59Z').limit(2000) : Promise.resolve({ data: [] })]);
+  if (!feat('reports')) {
+    const demo = !!(window.BOOKING_CONFIG || {}).DEMO;
+    box.innerHTML = `<div class="xcard rp-offer"><h3>Accountant reports <span class="xb">Add-on · £5/month</span></h3>
+      <p>Everything your accountant asks for, ready in one click: takings by month, quarter or tax year, what was paid online and in the salon, vouchers sold and used, packages, refunds and no-shows, broken down by treatment and by team member.</p>
+      <ul class="rp-list"><li>Download a full accountant pack (CSV, opens in Excel)</li><li>Print or save a tidy summary as a PDF</li><li>Tax year and VAT-quarter totals worked out for you</li></ul>
+      <a class="btn primary" href="https://je-design.co.uk/${demo ? 'pricing.html' : 'account.html?add=reports#plan'}" target="_blank" rel="noopener">${demo ? 'See pricing' : 'Add reports to my plan'}</a>
+      <p class="small">${demo ? 'In the Pro demo you can try it out.' : 'Added to your monthly bill. Cancel any time.'}</p></div>`;
+    return;
+  }
+  const now = A.localNow(S.cfg.timezone).date, P = periodOpts(now);
+  X.period = X.period || 'm:' + now.slice(0, 7);
+  const grp = (lbl, L) => `<optgroup label="${lbl}">${L.map(o => `<option value="${o[0]}"${o[0] === X.period ? ' selected' : ''}>${esc(o[1])}</option>`).join('')}</optgroup>`;
+  box.innerHTML = `<div class="xrow rp-bar"><label>Period <select id="rpMonth">${grp('Months', P.m)}${grp('Quarters', P.q)}${grp('Tax years', P.t)}</select></label><button type="button" class="ab ab-pay" id="rpCsv">Download accountant pack (CSV)</button><button type="button" class="ab ab-ns" id="rpPrint">Print / save as PDF</button></div><div id="rpOut"><p class="empty">Working it out…</p></div>`;
+  const [from, to] = periodRange(X.period), lbl = ([].concat(P.m, P.q, P.t).filter(o => o[0] === X.period)[0] || [0, X.period])[1];
+  const [bk, pay, vs, pk, vu] = await Promise.all([
+    sb.from('bookings').select('*').gte('date', from).lte('date', to).order('date').order('start_min').limit(20000),
+    sb.from('payments').select('*').gte('booking_date', from).lte('booking_date', to).limit(10000),
+    X.ok ? sb.from('vouchers').select('*').gte('created_at', from + 'T00:00:00Z').lte('created_at', to + 'T23:59:59Z').limit(5000) : Promise.resolve({ data: [] }),
+    X.ok ? sb.from('client_packages').select('*').gte('created_at', from + 'T00:00:00Z').lte('created_at', to + 'T23:59:59Z').limit(5000) : Promise.resolve({ data: [] }),
+    X.ok ? sb.from('voucher_uses').select('*').gte('created_at', from + 'T00:00:00Z').lte('created_at', to + 'T23:59:59Z').limit(5000) : Promise.resolve({ data: [] })]);
   if (bk.error) { $('#rpOut').innerHTML = `<p class="empty">Couldn’t load: ${esc(errMsg(bk.error))}</p>`; return; }
   const B = bk.data || [], done = B.filter(b => b.status === 'done' || (b.status === 'booked' && b.date < now));
   const sum = (L, f) => L.reduce((t, x) => t + (+f(x) || 0), 0);
   const staffName = id => ((S.team || []).filter(p => p.id === id)[0] || {}).name || 'Unassigned';
   const group = (L, key) => { const m = {}; L.forEach(b => { const k = key(b); m[k] = m[k] || { n: 0, v: 0 }; m[k].n++; m[k].v += +b.price || 0; }); return Object.keys(m).map(k => [k, m[k].n, m[k].v]).sort((a, b) => b[2] - a[2]); };
+  const takings = sum(done, b => b.price), paid = (pay.data || []).filter(p => p.status === 'paid'), paidOnline = sum(paid, p => p.amount);
+  const vSold = (vs.data || []).filter(v => v.status !== 'pending' && v.status !== 'cancelled'), pSold = (pk.data || []).filter(p => p.status !== 'pending' && p.status !== 'cancelled'), vUsed = vu.data || [];
+  const vIn = sum(vSold, v => v.amount), vOut = sum(vUsed, v => v.amount), pIn = sum(pSold, p => p.price);
+  const inSalon = Math.max(0, takings - paidOnline - vOut);
+  const cx = B.filter(b => b.status === 'cancelled').length, ns = B.filter(b => b.status === 'no_show');
+  const byMonth = group(done, b => b.date.slice(0, 7)).sort((a, b) => a[0] < b[0] ? -1 : 1).map(r => [new Date(r[0] + '-01T12:00:00Z').toLocaleDateString('en-GB', { month: 'long', year: 'numeric', timeZone: 'UTC' }), r[1], r[2]]);
   const bySvc = group(done, b => b.service_name), byStaff = S.staffOn ? group(done, b => staffName(b.staff_id)) : [];
-  const paidOnline = sum((pay.data || []).filter(p => p.status === 'paid'), p => p.amount);
-  const vSold = (vs.data || []).filter(v => v.status !== 'pending' && v.status !== 'cancelled'), pSold = (pk.data || []).filter(p => p.status !== 'pending' && p.status !== 'cancelled');
-  const cx = B.filter(b => b.status === 'cancelled').length, ns = B.filter(b => b.status === 'no_show').length;
+  // Team performance: rebooking within 8 weeks, average spend, no-shows
+  const endP = new Date(to + 'T12:00:00Z'); endP.setUTCDate(endP.getUTCDate() + 56);
+  const later = await sb.from('bookings').select('client_key,date,status').gte('date', (() => { const d = new Date(to + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() + 1); return d.toISOString().slice(0, 10); })()).lte('date', endP.toISOString().slice(0, 10)).neq('status', 'cancelled').limit(20000);
+  const visits = {}; B.concat((later && later.data) || []).forEach(b => { if (b.status === 'cancelled' || !b.client_key) return; (visits[b.client_key] = visits[b.client_key] || []).push(b.date); });
+  const rebooked = b => { const d0 = new Date(b.date + 'T12:00:00Z'), lim = new Date(d0); lim.setUTCDate(lim.getUTCDate() + 56); return (visits[b.client_key] || []).some(d => d > b.date && new Date(d + 'T12:00:00Z') <= lim); };
+  const kpi = L => { const d = L.filter(b => b.status === 'done' || (b.status === 'booked' && b.date < now)), t = sum(d, b => b.price), rb = d.filter(b => b.client_key && rebooked(b)).length;
+    return { n: d.length, t, avg: d.length ? t / d.length : 0, rb: d.length ? Math.round(rb / d.length * 100) : 0, ns: L.filter(b => b.status === 'no_show').length, cx: L.filter(b => b.status === 'cancelled').length, cl: Object.keys(d.reduce((m, b) => { if (b.client_key) m[b.client_key] = 1; return m; }, {})).length }; };
+  const teamIds = S.staffOn ? Object.keys(B.reduce((m, b) => { m[b.staff_id || '-'] = 1; return m; }, {})) : [];
+  const team = teamIds.map(id => [staffName(id === '-' ? null : id), kpi(B.filter(b => (b.staff_id || '-') === id))]).sort((a, b) => b[1].t - a[1].t);
+  const all = kpi(B);
   const tbl = (h, rows) => rows.length ? `<div class="xtable"><table class="ctable"><thead><tr><th>${h}</th><th class="num">Appointments</th><th class="num">Takings</th></tr></thead><tbody>${rows.map(r => `<tr><td>${esc(r[0])}</td><td class="num">${r[1]}</td><td class="num">${esc(money(r[2]))}</td></tr>`).join('')}</tbody></table></div>` : '<p class="small">Nothing yet.</p>';
-  $('#rpOut').innerHTML = `<div class="rp-stats"><div><b>${esc(money(sum(done, b => b.price)))}</b><span>takings from ${done.length} appointment${done.length === 1 ? '' : 's'}</span></div><div><b>${esc(money(paidOnline))}</b><span>paid online</span></div><div><b>${esc(money(sum(vSold, v => v.amount)))}</b><span>${vSold.length} voucher${vSold.length === 1 ? '' : 's'} sold</span></div><div><b>${esc(money(sum(pSold, p => p.price)))}</b><span>${pSold.length} package${pSold.length === 1 ? '' : 's'} sold</span></div><div><b>${cx}</b><span>cancelled</span></div><div><b>${ns}</b><span>no-shows</span></div></div>
-    <p class="small">Takings are the treatment prices of completed appointments. Starting prices (“from £40”) count at the starting price.</p>
-    <div class="xcard"><h3>By treatment</h3>${tbl('Treatment', bySvc)}</div>${byStaff.length > 1 ? `<div class="xcard"><h3>By team member</h3>${tbl('Team member', byStaff)}</div>` : ''}`;
-  X.csv = [['Date', 'Time', 'Client', 'Treatment', 'Team member', 'Status', 'Price']].concat(B.map(b => [b.date, A.hm(b.start_min), b.name, b.service_name, S.staffOn ? staffName(b.staff_id) : '', b.status, (+b.price || 0).toFixed(2)]))
-    .concat([[], ['Vouchers sold'], ['Date', 'Code', 'Bought by', 'Amount', 'Source']]).concat(vSold.map(v => [String(v.created_at).slice(0, 10), v.code, v.buyer_name, (+v.amount).toFixed(2), v.source]))
-    .concat([[], ['Packages sold'], ['Date', 'Package', 'Client', 'Price', 'Source']]).concat(pSold.map(p => [String(p.created_at).slice(0, 10), p.name, p.client_name, (+p.price).toFixed(2), p.source]));
-  X.csvName = (S.cfg.business_name || 'sales').replace(/[^a-z0-9]+/gi, '-') + '-' + ym + '.csv';
+  const stat = (v, l) => `<div><b>${esc(v)}</b><span>${l}</span></div>`;
+  $('#rpOut').innerHTML = `<h3 class="rp-title">${esc(S.cfg.business_name || '')} · ${esc(lbl)}</h3><p class="small rp-dates">${esc(from)} to ${esc(to)}</p>
+    <div class="rp-stats">${stat(money(takings), 'treatment takings · ' + done.length + ' appointments')}${stat(money(paidOnline), 'paid online (deposits & payments)')}${stat(money(inSalon), 'paid in the salon (cash or card)')}${stat(money(vIn), vSold.length + ' voucher' + (vSold.length === 1 ? '' : 's') + ' sold')}${stat(money(vOut), 'paid with vouchers')}${stat(money(pIn), pSold.length + ' package' + (pSold.length === 1 ? '' : 's') + ' sold')}${stat(String(cx), 'cancellations')}${stat(String(ns.length), 'no-shows (' + money(sum(ns, b => b.price)) + ' missed)')}</div>
+    <p class="small">Takings are the prices of completed appointments (“from £40” counts as £40). Voucher sales are money in, but they only become takings when they're spent: your accountant will treat them separately. “Paid in the salon” is takings minus online payments and vouchers.</p>
+    <div class="xcard"><h3>Team performance</h3><p class="small" style="margin:0 0 8px">Rebooked = clients who booked again within 8 weeks. A good salon aims for 60%+.</p><div class="xtable"><table class="ctable"><thead><tr><th>${team.length > 1 ? 'Team member' : ''}</th><th class="num">Appointments</th><th class="num">Clients</th><th class="num">Takings</th><th class="num">Average spend</th><th class="num">Rebooked</th><th class="num">No-shows</th></tr></thead><tbody>${(team.length > 1 ? team : [['Everyone', all]]).map(r => `<tr><td>${esc(r[0])}</td><td class="num">${r[1].n}</td><td class="num">${r[1].cl}</td><td class="num">${esc(money(r[1].t))}</td><td class="num">${esc(money(Math.round(r[1].avg * 100) / 100))}</td><td class="num"><span class="kpi ${r[1].rb >= 60 ? 'ok' : r[1].rb >= 40 ? 'md' : 'lo'}">${r[1].rb}%</span></td><td class="num">${r[1].ns}</td></tr>`).join('')}${team.length > 1 ? `<tr class="tot"><td><b>Everyone</b></td><td class="num">${all.n}</td><td class="num">${all.cl}</td><td class="num">${esc(money(all.t))}</td><td class="num">${esc(money(Math.round(all.avg * 100) / 100))}</td><td class="num">${all.rb}%</td><td class="num">${all.ns}</td></tr>` : ''}</tbody></table></div></div>
+    ${byMonth.length > 1 ? `<div class="xcard"><h3>By month</h3>${tbl('Month', byMonth)}</div>` : ''}
+    <div class="xcard"><h3>By treatment</h3>${tbl('Treatment', bySvc)}</div>`;
+  const R = [];
+  R.push([S.cfg.business_name || '', 'Accountant pack', lbl], ['From', from, 'To', to], []);
+  R.push(['SUMMARY'], ['Treatment takings', takings.toFixed(2)], ['Paid online', paidOnline.toFixed(2)], ['Paid in the salon', inSalon.toFixed(2)], ['Vouchers sold', vIn.toFixed(2)], ['Paid with vouchers', vOut.toFixed(2)], ['Packages sold', pIn.toFixed(2)], ['Cancellations', cx], ['No-shows', ns.length], []);
+  if (byMonth.length > 1) R.push(['BY MONTH'], ['Month', 'Appointments', 'Takings']), byMonth.forEach(r => R.push([r[0], r[1], r[2].toFixed(2)])), R.push([]);
+  R.push(['TEAM PERFORMANCE'], ['Team member', 'Appointments', 'Clients', 'Takings', 'Average spend', 'Rebooked within 8 weeks %', 'No-shows']); (team.length > 1 ? team : []).concat([['Everyone', all]]).forEach(r => R.push([r[0], r[1].n, r[1].cl, r[1].t.toFixed(2), r[1].avg.toFixed(2), r[1].rb, r[1].ns])); R.push([]);
+  R.push(['BY TREATMENT'], ['Treatment', 'Appointments', 'Takings']); bySvc.forEach(r => R.push([r[0], r[1], r[2].toFixed(2)])); R.push([]);
+  if (byStaff.length > 1) { R.push(['BY TEAM MEMBER'], ['Team member', 'Appointments', 'Takings']); byStaff.forEach(r => R.push([r[0], r[1], r[2].toFixed(2)])); R.push([]); }
+  R.push(['APPOINTMENTS'], ['Date', 'Time', 'Client', 'Treatment', 'Team member', 'Status', 'Price']); B.forEach(b => R.push([b.date, A.hm(b.start_min), b.name, b.service_name, S.staffOn ? staffName(b.staff_id) : '', b.status, (+b.price || 0).toFixed(2)])); R.push([]);
+  R.push(['ONLINE PAYMENTS'], ['Paid on', 'Appointment date', 'Client', 'Note', 'Amount']); paid.forEach(p => R.push([String(p.paid_at || p.created_at).slice(0, 10), p.booking_date || '', p.client_name || '', p.note || '', (+p.amount).toFixed(2)])); R.push([]);
+  R.push(['VOUCHERS SOLD'], ['Date', 'Code', 'Bought by', 'Amount', 'Source']); vSold.forEach(v => R.push([String(v.created_at).slice(0, 10), v.code, v.buyer_name, (+v.amount).toFixed(2), v.source])); R.push([]);
+  R.push(['VOUCHERS USED'], ['Date', 'Amount', 'Note']); vUsed.forEach(v => R.push([String(v.created_at).slice(0, 10), (+v.amount).toFixed(2), v.note || ''])); R.push([]);
+  R.push(['PACKAGES SOLD'], ['Date', 'Package', 'Client', 'Price', 'Source']); pSold.forEach(p => R.push([String(p.created_at).slice(0, 10), p.name, p.client_name, (+p.price).toFixed(2), p.source]));
+  X.csv = R;
+  X.csvName = (S.cfg.business_name || 'sales').replace(/[^a-z0-9]+/gi, '-') + '-accounts-' + X.period.slice(2) + '.csv';
 }
-document.addEventListener('change', e => { if (e.target.id === 'rpMonth') { X.month = e.target.value; reports(); } });
+document.addEventListener('change', e => { if (e.target.id === 'rpMonth') { X.period = e.target.value; reports(); } });
 document.addEventListener('click', e => {
+  if (e.target.closest && e.target.closest('#rpPrint')) { document.body.classList.add('rp-printing'); window.print(); setTimeout(() => document.body.classList.remove('rp-printing'), 500); return; }
   if (!e.target.closest('#rpCsv') || !X.csv) return;
   const q = v => { const s = String(v == null ? '' : v); return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
   const blob = new Blob(['﻿' + X.csv.map(r => r.map(q).join(',')).join('\r\n')], { type: 'text/csv' });
   const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = X.csvName; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
 });
 
-window.LBX = { loadFor, badge, detail, loadClients, clientPanel, extras, reports };
+window.LBX = { loadFor, badge, detail, loadClients, clientPanel, extras, reports, importBox };
 // Packages list for the "Sell a package" button on client records
 ready().then(ok => { if (ok) sb.from('packages').select('*').order('sort').then(r => { X.pkgList = r.data || []; }); });
 // The admin may already be showing a tab that needs us

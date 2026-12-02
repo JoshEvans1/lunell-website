@@ -167,6 +167,7 @@ window.BK = (() => {
     return data;
   }
   function header(cfg) {
+    if (cfg && cfg.business_name) { window.BK.bizName = cfg.business_name; Array.prototype.forEach.call(document.querySelectorAll('img.lg-l[alt]'), function (i) { if (i.alt) i.alt = cfg.business_name; }); }
     const n = $("#bizName"); if (n) n.textContent = cfg.business_name || "Book an appointment";
     const t = $("#bizTag"); if (t) { const parts = String(cfg.tagline || "").split("·").map((x) => x.trim()).filter(Boolean); t.textContent = parts.length > 1 ? parts.map((x) => x.replace(/ /g, "\u00a0")).join("\u00a0· ") : (parts[0] || ""); }
     const c = $("#bizContact"); if (c) c.textContent = [cfg.address, cfg.phone].filter(Boolean).join("\u00a0· ");
@@ -222,6 +223,47 @@ window.BK = (() => {
   var cached = window.LBTheme ? window.LBTheme.cached() : null;
   BK.site = cached;
   BK.feat = function (k) { var f = BK.site && BK.site.features; return !f || f[k] !== false; };
+  // ---- Line icons (one style everywhere): BK.icon("card") ----
+  var ICONS = {
+    home: '<path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/>',
+    calendar: '<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/>',
+    plus: '<path d="M12 5v14M5 12h14"/>',
+    user: '<circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/>',
+    users: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c1-3.5 3.5-5.5 6.5-5.5s5.5 2 6.5 5.5"/><path d="M16 4.5a3.5 3.5 0 010 7M18 14.5c2 .8 3.2 2.6 3.8 5.5"/>',
+    more: '<circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/>',
+    menu: '<path d="M4 7h16M4 12h16M4 17h16"/>',
+    card: '<rect x="2.5" y="5" width="19" height="14" rx="3"/><path d="M2.5 10h19M6.5 15h4"/>',
+    reader: '<rect x="6" y="2.5" width="12" height="19" rx="3"/><rect x="8.5" y="5.5" width="7" height="5" rx="1"/><path d="M9 14h.01M12 14h.01M15 14h.01M9 17h.01M12 17h.01M15 17h.01"/>',
+    qr: '<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><path d="M14 14h3v3M21 14v.01M17 21h4v-4M14 18v3"/>',
+    message: '<path d="M4 5h16a1 1 0 011 1v10a1 1 0 01-1 1H9l-5 4V6a1 1 0 011-1z"/>',
+    cash: '<rect x="2.5" y="6" width="19" height="12" rx="2.5"/><circle cx="12" cy="12" r="2.8"/><path d="M6 9.5v.01M18 14.5v.01"/>',
+    pound: '<path d="M16 6.5A4 4 0 009 8.5V18M6 12.5h7M6 18h11"/>',
+    gift: '<rect x="3" y="9" width="18" height="12" rx="2"/><path d="M3 13h18M12 9v12"/><path d="M12 9c-2.5 0-5-1-5-3a2 2 0 014-.5L12 9l1-3.5a2 2 0 014 .5c0 2-2.5 3-5 3z"/>',
+    check: '<path d="M5 12.5l4.5 4.5L19 7.5"/>',
+    x: '<path d="M6 6l12 12M18 6L6 18"/>',
+    undo: '<path d="M9 6L4 11l5 5"/><path d="M4 11h10a5 5 0 010 10h-3"/>',
+    clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/>',
+    list: '<path d="M9 6h11M9 12h11M9 18h11"/><path d="M4.5 6h.01M4.5 12h.01M4.5 18h.01"/>',
+    palette: '<path d="M12 3a9 9 0 100 18c1.2 0 1.8-.8 1.8-1.7 0-1.4-1.3-1.6-1.3-2.8 0-1 .8-1.5 1.8-1.5H17a4 4 0 004-4c0-4.4-4-8-9-8z"/><circle cx="7.5" cy="11" r="1.2"/><circle cx="10.5" cy="7" r="1.2"/><circle cx="15.5" cy="7.5" r="1.2"/>',
+    link: '<path d="M10 14a4.5 4.5 0 006.4 0l3-3a4.5 4.5 0 00-6.4-6.4l-1 1"/><path d="M14 10a4.5 4.5 0 00-6.4 0l-3 3a4.5 4.5 0 006.4 6.4l1-1"/>',
+    search: '<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>',
+    image: '<rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-9 9"/>',
+    scissors: '<circle cx="6" cy="7" r="3"/><circle cx="6" cy="17" r="3"/><path d="M8.5 8.5L20 19M8.5 15.5L20 5"/>',
+    store: '<path d="M4 9l1.5-5h13L20 9"/><path d="M4 9a2.7 2.7 0 005.3 0 2.7 2.7 0 005.4 0 2.7 2.7 0 005.3 0"/><path d="M5 11v9h14v-9M10 20v-5h4v5"/>',
+    quote: '<path d="M7 11h3v6H5v-5c0-3 1.5-5 4-6M16 11h3v6h-5v-5c0-3 1.5-5 4-6"/>',
+    smile: '<circle cx="12" cy="12" r="9"/><path d="M8.5 14.5c1 1.3 2.1 2 3.5 2s2.5-.7 3.5-2M9 9.5h.01M15 9.5h.01"/>',
+    bell: '<path d="M6 16V11a6 6 0 0112 0v5l2 2H4l2-2z"/><path d="M10 20a2 2 0 004 0"/>',
+    shield: '<path d="M12 3l8 3v6c0 4.5-3.4 8-8 9-4.6-1-8-4.5-8-9V6l8-3z"/><path d="M8.5 12l2.5 2.5 4.5-5"/>',
+    star: '<path d="M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.8L12 16.8l-5.2 2.8 1-5.8L3.5 9.7l5.9-.8z"/>',
+    sparkle: '<path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="M19 16l.7 2 2 .7-2 .7-.7 2-.7-2-2-.7 2-.7z"/>',
+    heart: '<path d="M12 20s-7.5-4.6-9-9.5C2 7 4.3 4.5 7.2 4.5c2 0 3.6 1.2 4.8 3 1.2-1.8 2.8-3 4.8-3C19.7 4.5 22 7 21 10.5 19.5 15.4 12 20 12 20z"/>',
+    zap: '<path d="M13 2.5L4.5 13.5H12l-1 8 8.5-11H12z"/>',
+    badge: '<circle cx="12" cy="9" r="6"/><path d="M8.5 14l-1.5 7 5-3 5 3-1.5-7"/>',
+    chev: '<path d="M9 6l6 6-6 6"/>'
+  };
+  BK.icon = function (n, size) { var p = ICONS[n]; if (!p) return ""; return '<svg class="ico" viewBox="0 0 24 24" width="' + (size || 20) + '" height="' + (size || 20) + '" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + p + "</svg>"; };
+  BK.skel = function (rows) { var h = ""; for (var i = 0; i < (rows || 3); i++) h += '<span class="sk-row"><i></i><i></i></span>'; return '<div class="skel" aria-label="Loading" role="status">' + h + "</div>"; };
+
   function each(sel, fn) { Array.prototype.forEach.call(document.querySelectorAll(sel), fn); }
   function applyPage(s) {
     if (!s) return;
@@ -246,6 +288,38 @@ window.BK = (() => {
     each('a[href="gallery.html"]', function (a) { if (!a.closest(".tab-book")) a.hidden = !on("page_gallery"); });
     each('a[href="services.html"]', function (a) { a.hidden = !on("page_services"); });
     each('a[href="vouchers.html"]', function (a) { a.hidden = !on("vouchers"); });
+    // Public pages: logo goes home, a Gift vouchers tab and a small Log in link in the header
+    var pubNav = document.querySelector("nav.tabs:not(#tabs)");
+    if (pubNav) {
+      each("h1.homebrand", function (h) { if (h.parentNode.tagName !== "A") { var a = document.createElement("a"); a.href = "index.html"; a.className = "brandlink"; a.setAttribute("aria-label", "Home"); h.parentNode.insertBefore(a, h); a.appendChild(h); } });
+      if (!pubNav.querySelector(".tab-vch")) { var bk = pubNav.querySelector(".tab-book"), v = document.createElement("a"); v.href = "vouchers.html"; v.className = "tab-vch"; v.textContent = "Gift vouchers"; if (/vouchers\.html/.test(location.pathname)) v.setAttribute("aria-current", "page"); pubNav.insertBefore(v, bk); }
+      each(".tab-vch", function (a) { a.hidden = !on("vouchers"); a.textContent = window.innerWidth < 600 ? "Vouchers" : on("packages") ? "Vouchers & packages" : "Gift vouchers"; });
+      var bar = document.querySelector("header.top .bar");
+      if (bar && !bar.querySelector(".loginlink")) { var l = document.createElement("a"), me = false; try { me = !!localStorage.getItem("bk-my"); } catch (e) {} l.href = "my.html"; l.className = "loginlink"; l.textContent = me ? "My bookings" : "Log in"; if (/my\.html/.test(location.pathname)) l.setAttribute("aria-current", "page"); bar.appendChild(l); }
+    }
+    // Phones: app-style bar at the bottom (Home · Book · My bookings · More); the header shrinks
+    if (pubNav && !document.getElementById("botNav")) {
+      var path = location.pathname.split("/").pop() || "index.html", cur = function (h) { return path === h ? ' aria-current="page"' : ""; };
+      var nav = document.createElement("nav"); nav.id = "botNav"; nav.className = "botnav"; nav.setAttribute("aria-label", "App menu");
+      var other = Array.prototype.filter.call(pubNav.querySelectorAll("a"), function (a) { return !a.hidden && !/^(index|book|my)\.html/.test(a.getAttribute("href") || ""); });
+      nav.innerHTML = '<a href="index.html"' + cur("index.html") + ">" + BK.icon("home", 22) + "<span>Home</span></a>" +
+        '<a href="book.html" class="bn-book"' + cur("book.html") + ">" + BK.icon("calendar", 22) + "<span>Book</span></a>" +
+        '<a href="my.html"' + cur("my.html") + ">" + BK.icon("user", 22) + "<span>My bookings</span></a>" +
+        '<button type="button" class="bn-more"' + (other.some(function (a) { return a.getAttribute("aria-current"); }) ? ' aria-current="page"' : "") + ">" + BK.icon("menu", 22) + "<span>More</span></button>";
+      var sheet = document.createElement("div"); sheet.className = "bn-sheet"; sheet.hidden = true;
+      sheet.innerHTML = '<div class="bn-card" role="dialog" aria-label="More pages"><span class="bn-grab" aria-hidden="true"></span>' + other.map(function (a) { return '<a href="' + a.getAttribute("href") + '">' + (a.textContent || "") + BK.icon("chev", 18) + "</a>"; }).join("") + "</div>";
+      document.body.appendChild(nav); document.body.appendChild(sheet); document.body.classList.add("has-botnav");
+      nav.querySelector(".bn-more").addEventListener("click", function () { sheet.hidden = false; requestAnimationFrame(function () { sheet.classList.add("on"); }); });
+      sheet.addEventListener("click", function (e) { if (e.target === sheet) { sheet.classList.remove("on"); setTimeout(function () { sheet.hidden = true; }, 200); } });
+    }
+    each("[data-pkgs]", function (el) { if (!on("packages")) el.hidden = true; });
+    // "Powered by JE Design" on the Starter plan's public pages (Plus and Pro don't show it)
+    var st = window.BK && window.BK.site, feats = (st && st.features) || {};
+    if (pubNav && st && st.plan === "starter" && feats.no_badge !== true && !document.getElementById("jePowered")) {
+      var pw = document.createElement("a"); pw.id = "jePowered"; pw.href = "https://je-design.co.uk/?ref=" + encodeURIComponent(location.hostname); pw.target = "_blank"; pw.rel = "noopener";
+      pw.innerHTML = "Powered by <b>JE<i>.</i> Design</b>"; document.body.appendChild(pw);
+      document.body.classList.add("has-badge");
+    }
     // Not on Google until the website provider switches it on
     if (s.search_visible !== true && !document.querySelector('meta[name="robots"]')) { var mr = document.createElement("meta"); mr.name = "robots"; mr.content = "noindex, nofollow"; document.head.appendChild(mr); }
     each('a[href="about.html"]', function (a) { a.hidden = !on("page_about"); if (s.about_label && !a.hasAttribute("data-keep")) a.textContent = s.about_label; });
@@ -257,7 +331,7 @@ window.BK = (() => {
       if (el.tagName === "A") { el.href = s.credit_url; el.target = "_blank"; el.rel = "noopener"; }
       ft.appendChild(document.createTextNode(" · ")); ft.appendChild(el);
     });
-    if (!on("app")) each('link[rel="manifest"]', function (l) { l.parentNode.removeChild(l); });
+    if (!on("app") && !pubNav) each('link[rel="manifest"]', function (l) { l.parentNode.removeChild(l); });
   }
   function whenReady(fn) { if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", fn); else fn(); }
   whenReady(function () { applyPage(cached); });

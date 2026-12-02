@@ -9,7 +9,7 @@ self.addEventListener("activate", function (e) { e.waitUntil(self.clients.claim(
 self.addEventListener("fetch", function (e) {
   if (e.request.mode !== "navigate") return;
   e.respondWith(fetch(e.request).catch(function () {
-    return new Response('<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1"><title>Offline</title><body style="font-family:-apple-system,system-ui,sans-serif;background:#fbf7f3;color:#4f3b2c;display:grid;place-items:center;min-height:90vh;text-align:center;padding:24px"><div><p style="font-size:22px;margin:0 0 8px">You’re offline</p><p style="margin:0 0 18px;color:#8a7365">Lunell needs an internet connection. Check your signal and try again.</p><button onclick="location.reload()" style="font:inherit;padding:10px 20px;border-radius:99px;border:1.5px solid #c29d87;background:#e2c4b1;color:#3a2a22">Try again</button></div>',
+    return new Response('<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1"><title>Offline</title><body style="font-family:-apple-system,system-ui,sans-serif;background:#fbf7f3;color:#4f3b2c;display:grid;place-items:center;min-height:90vh;text-align:center;padding:24px"><div><p style="font-size:22px;margin:0 0 8px">You’re offline</p><p style="margin:0 0 18px;color:#8a7365">This page needs an internet connection. Check your signal and try again.</p><button onclick="location.reload()" style="font:inherit;padding:10px 20px;border-radius:99px;border:1.5px solid #c29d87;background:#e2c4b1;color:#3a2a22">Try again</button></div>',
       { headers: { "Content-Type": "text/html; charset=utf-8" } });
   }));
 });
@@ -18,7 +18,7 @@ self.addEventListener("fetch", function (e) {
 self.addEventListener("push", function (e) {
   var d = {};
   try { d = e.data ? e.data.json() : {}; } catch (_) { d = { body: e.data ? e.data.text() : "" }; }
-  e.waitUntil(self.registration.showNotification(d.title || "Lunell", {
+  e.waitUntil(self.registration.showNotification(d.title || "Bookings", {
     body: d.body || "", icon: "/icon-192.png", badge: "/icon-192.png",
     tag: d.tag || undefined, data: { url: d.url || "/admin.html#diary" }
   }));

@@ -71,24 +71,31 @@
   }
   // Ready-made themes (the first is Lunell's own, kept exactly as designed)
   var PRESETS = {
-    nude: { name: "Nude", sw: ["#ead9cc", "#d9bcaa", "#4a3a2f"], css: null },
-    rose: { name: "Rose", sw: ["#f3dfe2", "#d9a3ad", "#4d2f36"], make: ["#d9a3ad", "#fdf7f8", "#4d2f36"] },
-    sage: { name: "Sage", sw: ["#e1e8dc", "#a9bc9b", "#33402e"], make: ["#a9bc9b", "#f8faf6", "#33402e"] },
-    lavender: { name: "Lavender", sw: ["#e7e1f0", "#b7a6d3", "#3b3150"], make: ["#b7a6d3", "#faf8fd", "#3b3150"] },
-    ocean: { name: "Ocean", sw: ["#dde9ef", "#94bccd", "#26404c"], make: ["#94bccd", "#f6fafc", "#26404c"] },
-    mono: { name: "Monochrome", sw: ["#e8e8e8", "#bdbdbd", "#262626"], make: ["#bdbdbd", "#fafafa", "#262626"] },
-    gold: { name: "Champagne", sw: ["#f2e8d5", "#d4b77c", "#3f3424"], make: ["#d4b77c", "#fdfaf4", "#3f3424"] },
-    silver: { name: "Silver", sw: ["#e4e6e9", "#c7cbd1", "#22262b"], make: ["#c7cbd1", "#f7f8f9", "#22262b"] },
-    slate: { name: "Slate", sw: ["#d6dce3", "#a7b4c2", "#1f2a36"], make: ["#a7b4c2", "#f5f7f9", "#1f2a36"] },
-    graphite: { name: "Graphite", sw: ["#d1d4d6", "#9ea3a8", "#1b1d20"], make: ["#9ea3a8", "#f3f4f5", "#1b1d20"] },
-    stone: { name: "Stone", sw: ["#e6e2dc", "#c9c1b6", "#332d27"], make: ["#c9c1b6", "#faf8f5", "#332d27"] },
-    sky: { name: "Sky", sw: ["#d7e7f8", "#a9cdf0", "#1d3552"], make: ["#a9cdf0", "#f5f9fd", "#1d3552"] },
-    mint: { name: "Mint", sw: ["#d6ece3", "#a8d5c3", "#1f3b31"], make: ["#a8d5c3", "#f5fbf8", "#1f3b31"] },
-    olive: { name: "Olive", sw: ["#e2e4cb", "#bfc28e", "#363720"], make: ["#bfc28e", "#fafaf3", "#363720"] },
-    peach: { name: "Peach", sw: ["#f9ded3", "#f2b8a0", "#4a2a1e"], make: ["#f2b8a0", "#fef8f5", "#4a2a1e"] },
-    terracotta: { name: "Terracotta", sw: ["#ecd2c6", "#d39b80", "#3e2419"], make: ["#d39b80", "#fcf7f4", "#3e2419"] },
-    berry: { name: "Berry", sw: ["#edd4e4", "#d6a1c4", "#43233a"], make: ["#d6a1c4", "#fcf6fa", "#43233a"] }
+    nude: { t: "b", name: "Nude", sw: ["#ead9cc", "#d9bcaa", "#4a3a2f"], css: null },
+    rose: { t: "b", name: "Rose", sw: ["#f3dfe2", "#d9a3ad", "#4d2f36"], make: ["#d9a3ad", "#fdf7f8", "#4d2f36"] },
+    sage: { t: "b", name: "Sage", sw: ["#e1e8dc", "#a9bc9b", "#33402e"], make: ["#a9bc9b", "#f8faf6", "#33402e"] },
+    lavender: { t: "p", name: "Lavender", sw: ["#e7e1f0", "#b7a6d3", "#3b3150"], make: ["#b7a6d3", "#faf8fd", "#3b3150"] },
+    ocean: { t: "p", name: "Ocean", sw: ["#dde9ef", "#94bccd", "#26404c"], make: ["#94bccd", "#f6fafc", "#26404c"] },
+    mono: { t: "b", name: "Monochrome", sw: ["#e8e8e8", "#bdbdbd", "#262626"], make: ["#bdbdbd", "#fafafa", "#262626"] },
+    gold: { t: "p", name: "Champagne", sw: ["#f2e8d5", "#d4b77c", "#3f3424"], make: ["#d4b77c", "#fdfaf4", "#3f3424"] },
+    silver: { t: "b", name: "Silver", sw: ["#e4e6e9", "#c7cbd1", "#22262b"], make: ["#c7cbd1", "#f7f8f9", "#22262b"] },
+    slate: { t: "b", name: "Slate", sw: ["#d6dce3", "#a7b4c2", "#1f2a36"], make: ["#a7b4c2", "#f5f7f9", "#1f2a36"] },
+    graphite: { t: "p", name: "Graphite", sw: ["#d1d4d6", "#9ea3a8", "#1b1d20"], make: ["#9ea3a8", "#f3f4f5", "#1b1d20"] },
+    stone: { t: "p", name: "Stone", sw: ["#e6e2dc", "#c9c1b6", "#332d27"], make: ["#c9c1b6", "#faf8f5", "#332d27"] },
+    sky: { t: "p", name: "Sky", sw: ["#d7e7f8", "#a9cdf0", "#1d3552"], make: ["#a9cdf0", "#f5f9fd", "#1d3552"] },
+    mint: { t: "p", name: "Mint", sw: ["#d6ece3", "#a8d5c3", "#1f3b31"], make: ["#a8d5c3", "#f5fbf8", "#1f3b31"] },
+    olive: { t: "p", name: "Olive", sw: ["#e2e4cb", "#bfc28e", "#363720"], make: ["#bfc28e", "#fafaf3", "#363720"] },
+    peach: { t: "p", name: "Peach", sw: ["#f9ded3", "#f2b8a0", "#4a2a1e"], make: ["#f2b8a0", "#fef8f5", "#4a2a1e"] },
+    terracotta: { t: "p", name: "Terracotta", sw: ["#ecd2c6", "#d39b80", "#3e2419"], make: ["#d39b80", "#fcf7f4", "#3e2419"] },
+    berry: { t: "p", name: "Berry", sw: ["#edd4e4", "#d6a1c4", "#43233a"], make: ["#d6a1c4", "#fcf6fa", "#43233a"] },
+    // Premium (Pro plan)
+    noir: { t: "x", name: "Noir & Gold", sw: ["#e9e4da", "#c8a96a", "#141414"], make: ["#c8a96a", "#f8f6f1", "#141414"] },
+    rosegold: { t: "x", name: "Rose Gold", sw: ["#f4e1dc", "#d4a59a", "#3d2622"], make: ["#d4a59a", "#fdf7f5", "#3d2622"] },
+    emerald: { t: "x", name: "Emerald", sw: ["#d5e6dd", "#5fa883", "#12291f"], make: ["#5fa883", "#f6faf8", "#12291f"] },
+    midnight: { t: "x", name: "Midnight", sw: ["#d9dde8", "#7d8bb0", "#141b33"], make: ["#7d8bb0", "#f5f6fa", "#141b33"] }
   };
+  // Which colour schemes each plan can use: Starter the core six, Plus all standard ones, Pro the premium ones too
+  function allowed(plan) { var lvl = plan === "pro" ? 3 : plan === "plus" ? 2 : 1, rank = { b: 1, p: 2, x: 3 }; return Object.keys(PRESETS).filter(function (k) { return (rank[PRESETS[k].t] || 1) <= lvl; }); }
   var FONTS = {
     elegant: { name: "Elegant (Cormorant + Jost)", head: '"Cormorant Garamond",Georgia,serif', body: '"Jost",system-ui,sans-serif', url: "" },
     classic: { name: "Classic (Playfair + Lato)", head: '"Playfair Display",Georgia,serif', body: '"Lato",system-ui,sans-serif', url: "family=Playfair+Display:wght@400;500&family=Lato:wght@400;700" },
@@ -123,7 +130,7 @@
     for (var i = 0; i < metas.length; i++) { metas[i].removeAttribute("media"); metas[i].setAttribute("content", isDark ? dark : light); }
   }
   function cached() { try { return JSON.parse(localStorage.getItem(KEY) || "null"); } catch (e) { return null; } }
-  window.LBTheme = { PRESETS: PRESETS, FONTS: FONTS, build: build, palette: palette, apply: apply,
+  window.LBTheme = { PRESETS: PRESETS, allowed: allowed, FONTS: FONTS, build: build, palette: palette, apply: apply,
     save: function (site) { try { localStorage.setItem(KEY, JSON.stringify(site)); } catch (e) {} apply(site); },
     cached: cached };
   var c = cached(); if (c) apply(c);

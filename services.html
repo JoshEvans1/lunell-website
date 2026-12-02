@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<script src="theme.js?v=20261202b"></script>
+<script src="theme.js?v=20261203b"></script>
 <link rel="manifest" href="app-site.webmanifest">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Lunell">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<script src="app.js?v=20261202b" defer></script>
+<script src="app.js?v=20261203b" defer></script>
 <title>Services &amp; prices</title>
 <meta name="description" content="Treatments, prices and how long each one takes. Book online any time.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -20,7 +20,7 @@
 <meta name="theme-color" content="#ead9cc" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#6a5249" media="(prefers-color-scheme: dark)">
 <meta name="color-scheme" content="light dark">
-<link rel="stylesheet" href="style.css?v=20261202b">
+<link rel="stylesheet" href="style.css?v=20261203b">
 </head>
 <body class="home" data-feature="page_services">
 <header class="top band">
@@ -35,7 +35,7 @@
   <section class="band wrap svcpage" aria-labelledby="sHead">
     <h2 class="sec" id="sHead">Services we offer</h2>
     <div id="intro" class="about svc-intro"></div>
-    <div id="svcMenu"><p class="empty">Loading…</p></div>
+    <div id="svcMenu"><div class="skel" role="status" aria-label="Loading"><span class="sk-row"><i></i><i></i></span><span class="sk-row"><i></i><i></i></span><span class="sk-row"><i></i><i></i></span></div></div>
   </section>
   <section class="band ctaband">
     <div class="wrap center">
@@ -46,8 +46,8 @@
   </section>
 </main>
 <footer class="foot"><a href="book.html">Book online</a> · <a href="vouchers.html">Gift vouchers</a> · <a href="privacy.html">Privacy</a> · <a href="admin.html">Owner login</a></footer>
-<script src="config.js?v=20261202b"></script>
-<script src="common.js?v=20261202b"></script>
+<script src="config.js?v=20261203b"></script>
+<script src="common.js?v=20261203b"></script>
 <script>
 (function(){
 "use strict";
@@ -68,7 +68,7 @@ async function load(){
     if(!items.length)return '';
     return '<section class="svc-cat"><h3>'+esc(cat[1])+'</h3><ul class="svc-menu">'+items.map(function(s){
       return '<li><div class="sm-t"><span class="sm-n">'+esc(s.name)+'</span>'+(s.description?'<span class="sm-d">'+esc(s.description)+'</span>':'')+'</div>'+
-        '<span class="sm-l">'+esc(BK.dur(s.mins))+'</span><span class="sm-p">'+esc(BK.price(s.price,s.price_from))+'</span></li>'}).join('')+'</ul>'+
+        '<span class="sm-l">'+esc(BK.dur(s.mins))+'</span>'+(c.show_prices===false?'':'<span class="sm-p">'+esc(BK.price(s.price,s.price_from))+'</span>')+'</li>'}).join('')+'</ul>'+
       (cat[0]!=='__other'?'<p class="sm-b"><a href="book.html#'+encodeURIComponent(cat[0])+'">Book '+esc(cat[1].toLowerCase())+' <span aria-hidden="true">→</span></a></p>':'')+'</section>';
   }).join('');
 }
