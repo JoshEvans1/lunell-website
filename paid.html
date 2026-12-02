@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<script src="theme.js?v=20261203c"></script>
+<script src="theme.js?v=20261203d"></script>
 <link rel="manifest" href="app-site.webmanifest">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Lunell">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<script src="app.js?v=20261203c" defer></script>
+<script src="app.js?v=20261203d" defer></script>
 <meta name="robots" content="noindex">
 <title>Lunell Beauty – payment</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -17,7 +17,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Jost:wght@300;400;500;600&display=swap" rel="stylesheet">
 <link rel="icon" href="favicon.png" type="image/png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<link rel="stylesheet" href="style.css?v=20261203c">
+<link rel="stylesheet" href="style.css?v=20261203d">
 </head>
 <body>
 <header class="top band">
@@ -31,13 +31,15 @@
   <div class="card login" id="box">
     <p class="ok">Thank you</p>
     <p>Your payment has been received. A receipt is on its way to you from Stripe if you gave your email.</p>
-    <p><a href="index.html">Back to Lunell Beauty</a></p>
+    <p><a href="index.html">Back to the home page</a></p>
   </div>
 </main>
+<script src="config.js?v=20261203d"></script>
+<script src="common.js?v=20261203d"></script>
 <script>
 (function(){
   if(/cancelled/.test(location.search)){
-    document.getElementById('box').innerHTML='<p class="ok">Payment not completed</p><p>No money has been taken. You can use the same link again whenever you’re ready.</p><p><a href="index.html">Back to Lunell Beauty</a></p>';
+    document.getElementById('box').innerHTML='<p class="ok">Payment not completed</p><p>No money has been taken. You can use the same link again whenever you’re ready.</p><p><a href="index.html">Back to the home page</a></p>';
   }
 })();
 </script>

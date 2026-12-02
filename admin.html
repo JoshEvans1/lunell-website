@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<script src="theme.js?v=20261203c"></script>
+<script src="theme.js?v=20261203d"></script>
 <link rel="manifest" href="app-diary.webmanifest">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Lunell">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<script src="app.js?v=20261203c" defer></script>
+<script src="app.js?v=20261203d" defer></script>
 <meta name="robots" content="noindex">
 <title>Diary – owner</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -20,7 +20,7 @@
 <meta name="theme-color" content="#ead9cc" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#6a5249" media="(prefers-color-scheme: dark)">
 <meta name="color-scheme" content="light dark">
-<link rel="stylesheet" href="style.css?v=20261203c">
+<link rel="stylesheet" href="style.css?v=20261203d">
 <script>
 /* Shows any loading problem on the page (helps with older browsers) */
 (function(){
@@ -146,11 +146,11 @@
   </section>
 </main>
 
-<script src="config.js?v=20261203c"></script>
-<script src="common.js?v=20261203c"></script>
-<script src="extras.js?v=20261203c" defer></script>
-<script src="qr.js?v=20261203c" defer></script>
-<script src="pay.js?v=20261203c" defer></script>
+<script src="config.js?v=20261203d"></script>
+<script src="common.js?v=20261203d"></script>
+<script src="extras.js?v=20261203d" defer></script>
+<script src="qr.js?v=20261203d" defer></script>
+<script src="pay.js?v=20261203d" defer></script>
 <script>
 (function(){
 "use strict";
@@ -400,12 +400,7 @@ function renderSvcs(){
         <span class="ss-ar" aria-hidden="true"></span></summary>${svcForm(s)}</details>`).join('');
     const key='svc-'+(c[0]||'other');
     const tools=c[0]?`<div class="cat-tools"><label class="ct-name"><span>Section name <span class="opt">shown on the booking page</span></span><input value="${esc(c[1])}" maxlength="40" data-catname="${esc(c[0])}"></label>
-        <div class="ct-acts"><button type="button" class="ab ab-ns" data-catsave="${esc(c[0])}">Save name</button><button type="button" class="ab ab-ns ct-mv" data-catmove="-1" data-cat="${esc(c[0])}"${i===0?' disabled':''} title="Move up" aria-label="Move section up">↑</button><button type="button" class="ab ab-ns ct-mv" data-catmove="1" data-cat="${esc(c[0])}"${i>=real-1?' disabled':''} title="Move down" aria-label="Move section down">↓</button><button type="button" class="ab ab-cx" data-catdel="${esc(c[0])}" data-n="${list.length}">Delete section</button></div>${(()=>{const co=BK.cats(S.cfg).find(x=>x.id===c[0])||{},hk='hb-'+c[0];return `<details class="stsec ct-home" data-st="${esc(hk)}"${S.openSt&&S.openSt[hk]?' open':''}><summary><b>Home page box</b><span class="small">${co.items&&co.items.length?co.items.length+' things listed':'What clients see when they tap '+esc(c[1])+' on your home page'}</span></summary><div class="stsec-b grid2">
-          <label class="full"><span>Short description <span class="opt">one line on the box</span></span><input data-chf="blurb" data-cat="${esc(c[0])}" value="${esc(co.blurb||'')}" maxlength="120" placeholder="e.g. Natural-looking length and volume"></label>
-          <label><span>What you offer <span class="opt">one per line</span></span><textarea data-chf="items" data-cat="${esc(c[0])}" rows="6" placeholder="Bonds&#10;Nanos&#10;Micro Rings&#10;Tapes&#10;Braidless Weave">${esc((co.items||[]).join('\n'))}</textarea></label>
-          <label><span>Other details <span class="opt">one per line, optional</span></span><textarea data-chf="extras" data-cat="${esc(c[0])}" rows="6" placeholder="Grams: 50g – 200g&#10;Lengths: 18 – 28 inch">${esc((co.extras||[]).join('\n'))}</textarea></label>
-          <label><span>Starting from (£) <span class="opt">blank = your cheapest price</span></span><input data-chf="from" data-cat="${esc(c[0])}" type="number" min="0" step="1" value="${esc(co.from||'')}" placeholder="e.g. 130"></label>
-          <div class="full"><button type="button" class="ab ab-pay" data-cathome="${esc(c[0])}">Save home page box</button> <span class="msg ct-hmsg"></span></div></div></details>`})()}<span class="msg ct-msg"></span></div>`
+        <div class="ct-acts"><button type="button" class="ab ab-ns" data-catsave="${esc(c[0])}">Save name</button><button type="button" class="ab ab-ns ct-mv" data-catmove="-1" data-cat="${esc(c[0])}"${i===0?' disabled':''} title="Move up" aria-label="Move section up">↑</button><button type="button" class="ab ab-ns ct-mv" data-catmove="1" data-cat="${esc(c[0])}"${i>=real-1?' disabled':''} title="Move down" aria-label="Move section down">↓</button><button type="button" class="ab ab-cx" data-catdel="${esc(c[0])}" data-n="${list.length}">Delete section</button></div>${catPageEd(c)}<span class="msg ct-msg"></span></div>`
       :`<p class="small" style="margin:0 0 4px">Services not in any section. Open one and pick a section to move it.</p>`;
     return `<details class="sset" data-sec="${esc(key)}"${S.openSec[key]?' open':''}><summary><span class="ss-ic" aria-hidden="true">${esc((c[1]||'?').charAt(0).toUpperCase())}</span><span class="ss-t">${esc(c[1])}<span class="ss-h">${esc(hint)}</span></span><span class="ss-ar" aria-hidden="true"></span></summary>
       <div class="ss-b svlist">${tools}${rows||'<p class="small" style="margin:0 0 4px">No services in this section yet.</p>'}<button type="button" class="ab ab-pay svadd" data-addcat="${esc(c[0])}"><span class="ai" aria-hidden="true">+</span>Add service</button></div></details>`;
@@ -414,6 +409,35 @@ function renderSvcs(){
   $$('#svcEd details.svrow').forEach(d=>d.addEventListener('toggle',()=>{S.openSvc[d.dataset.svc]=d.open}));
 }
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.dataset&&e.target.dataset.catname){e.preventDefault();const b=document.querySelector('[data-catsave="'+e.target.dataset.catname+'"]');if(b)b.click()}});
+// ---- Category pages (Services → each section has its own page: photo, intro, lists, starting price) ----
+const catGroups=co=>Array.isArray(co.groups)?co.groups:[].concat(co.items&&co.items.length?[{title:'Treatments',items:co.items.map(n=>({n,d:''}))}]:[],co.extras&&co.extras.length?[{title:'Details',items:co.extras.map(n=>({n,d:''}))}]:[]);
+const cgBlock=g=>`<div class="cg"><div class="cg-h"><input data-cgt value="${esc(g.title||'')}" maxlength="60" placeholder="List heading, e.g. Lengths available" aria-label="List heading"><button type="button" class="ab ab-cx" data-cgrm aria-label="Remove this list">Remove</button></div>
+  <textarea data-cgi rows="5" placeholder="One per line. Add a short description after a dash if you like:&#10;Tapes – flat, lightweight and reusable&#10;Nanos – tiny beads, great for fine hair">${esc((g.items||[]).map(x=>x.n+(x.d?' – '+x.d:'')).join('\n'))}</textarea></div>`;
+function catPageEd(c){
+  const co=BK.cats(S.cfg).find(x=>x.id===c[0])||{},hk='hb-'+c[0],gs=catGroups(co),n=gs.reduce((t,g)=>t+(g.items||[]).length,0);
+  const phU=co.photo?(/^https?:/.test(co.photo)?co.photo:'https://images.unsplash.com/photo-'+co.photo+'?w=300&q=60&auto=format&fit=crop'):'';
+  return `<details class="stsec ct-home" data-st="${esc(hk)}"${S.openSt&&S.openSt[hk]?' open':''}><summary><b>${esc(c[1])} page</b><span class="small">${n?gs.length+' list'+(gs.length===1?'':'s')+' · '+n+' items'+(co.photo?' · photo':''):'The page clients see when they tap '+esc(c[1])+' on your Services page'}</span></summary><div class="stsec-b ct-pg" data-cpg="${esc(c[0])}">
+    <div class="stf-ph">${phU?`<img class="ab-ph" src="${esc(phU)}" alt="">`:'<span class="ab-ph stf-in">✦</span>'}<div><label class="ab ab-ns upl">${co.photo?'Change photo':'Upload photo'}<input type="file" accept="image/*" data-catphoto="${esc(c[0])}" hidden></label>${co.photo?`<button type="button" class="ab ab-cx" data-catphotorm="${esc(c[0])}">Remove photo</button>`:''}<p class="small" style="margin:6px 0 0">Shown big at the top of the page and on its box. A photo of your own work looks best.</p></div></div>
+    <div class="grid2">
+    <label class="full"><span>Short line <span class="opt">on the box on your Services page</span></span><input data-chf="blurb" value="${esc(co.blurb||'')}" maxlength="120" placeholder="e.g. Natural-looking length and volume"></label>
+    <label class="full"><span>About this treatment <span class="opt">optional, a few sentences at the top of the page</span></span><textarea data-chf="intro" rows="4" maxlength="1500" placeholder="e.g. All extensions are 100% Remy human hair, fitted by hand and matched to your colour.">${esc(co.intro||'')}</textarea></label>
+    <label><span>Starting from (£) <span class="opt">blank = your cheapest price</span></span><input data-chf="from" type="number" min="0" step="1" value="${esc(co.from||'')}" placeholder="e.g. 130"></label></div>
+    <h4 class="stf-h">Lists on the page</h4><p class="small" style="margin:0 0 8px">e.g. “Extension methods offered”, “Weights available”, “Lengths available”. Add as many as you like.</p>
+    <div class="cgs">${gs.map(cgBlock).join('')}</div>
+    <button type="button" class="ab ab-ns" data-cgadd>+ Add a list</button>
+    <div class="savebar" style="margin-top:12px"><button type="button" class="ab ab-pay" data-cathome="${esc(c[0])}">Save ${esc(c[1])} page</button> <a class="small" href="service.html?c=${encodeURIComponent(c[0])}" target="_blank" rel="noopener">View page ↗</a> <span class="msg ct-hmsg"></span></div></div></details>`;
+}
+document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-cgadd],[data-cgrm]');if(!t)return;
+  if(t.hasAttribute('data-cgadd')){t.previousElementSibling.insertAdjacentHTML('beforeend',cgBlock({title:'',items:[]}));const ins=t.previousElementSibling.querySelectorAll('[data-cgt]');ins[ins.length-1].focus();return}
+  const g=t.closest('.cg');if(g)g.remove()});
+document.addEventListener('change',async e=>{const t=e.target;
+  if(!t.dataset||(!t.dataset.catphoto)||!t.files||!t.files[0])return;
+  const id=t.dataset.catphoto,box=t.closest('.ct-pg'),m=box.querySelector('.ct-hmsg');m.textContent='Uploading photo…';
+  try{const blob=await shrinkKeep(t.files[0],1600),path='services/'+id+'-'+Date.now()+'.jpg';
+    const up=await sb.storage.upload('brand',path,blob,'image/jpeg');if(up.error)throw new Error(up.error.message||up.error.error||'Upload failed');
+    const url=sb.storage.publicUrl('brand',path),list=BK.cats(S.cfg).map(c=>c.id===id?Object.assign({},c,{photo:url}):c);
+    if(await saveCats(list,m)){S.openSt=S.openSt||{};S.openSt['hb-'+id]=true;renderSvcs()}}
+  catch(err){m.textContent='Photo: '+err.message}});
 async function saveCats(list,msgEl){
   const {data,error}=await sb.from('settings').update({categories:list}).eq('id',1).select().single();
   if(error){const m=/categories/.test(error.message||'')?'Run 9_editable_categories.sql in Supabase first (one-off).':'Couldn’t save: '+(error.message||error.code);if(msgEl)msgEl.textContent=m;else note(m);return false}
@@ -453,6 +477,7 @@ function renderSettings(){
     <p class="msg" id="abMsg"></p>`):'')
   +('services_intro' in c?sec('svcp','✂','Services page',c.services_intro?(c.services_intro.length>60?c.services_intro.slice(0,60)+'…':c.services_intro):'Your treatment menu shows automatically',`
     <label><span>Intro text <span class="opt">optional – shown above your treatment menu. Prices and times come from the Services tab.</span></span><textarea name="services_intro" rows="5" maxlength="3000">${esc(c.services_intro||'')}</textarea></label>
+    ${'services_style' in c?`<div class="svst"><span class="opt">How your Services page looks</span><label class="chkline"><input type="radio" name="services_style" value="categories"${c.services_style!=='list'?' checked':''}> <span><b>Category pages</b> – a box for each section, each with its own page (photo, what you offer, starting price). Edit them on the Services tab.</span></label><label class="chkline"><input type="radio" name="services_style" value="list"${c.services_style==='list'?' checked':''}> <span><b>Full price list</b> – every treatment with its price on one page</span></label></div>`:''}
     ${'show_prices' in c?`<label class="dv-tg"><input type="checkbox" name="show_prices"${c.show_prices!==false?' checked':''}><span class="dv-sw" aria-hidden="true"></span> Show prices on the services page <span class="opt">turn off to show treatments and times only</span></label>`:''}`):'')
   +(BK.site&&BK.site.plan==='starter'&&!(BK.site.features||{}).no_badge&&!window.BOOKING_CONFIG.DEMO?sec('badge','✦','Website badge','“Powered by JE Design” shows in the corner of your website',`<p class="small" style="margin:0 0 12px">On the Starter plan a small “Powered by JE Design” badge sits in the bottom corner of your website. You can remove it for £3 a month, added to your monthly bill. It goes straight away.</p><a class="ab ab-pay" href="https://je-design.co.uk/account.html?add=nobadge#plan" target="_blank" rel="noopener">Remove the badge</a>`):'')
   +sec('links','🔗','Booking buttons','Instagram, Facebook and Google: let clients book in one tap',(()=>{const o=location.origin,L=(S.services||S.svcs||[]).filter(x=>x.active!==false);
@@ -498,7 +523,7 @@ $('#setForm').addEventListener('submit',async e=>{
   for(let d=0;d<7;d++){const a=toMin(f['from'+d].value),b=toMin(f['to'+d].value);
     if(f['open'+d].checked){if(b<=a){m.textContent=FULL[d]+': closing time must be after opening.';return}hours[d]=[a,b]}else hours[d]=null}
   const row=Object.assign({business_name:f.business_name.value.trim()||'My Business',tagline:f.tagline.value.trim(),phone:f.phone.value.trim(),address:f.addr_street?[f.addr_street.value,f.addr_area.value,f.addr_town.value,f.addr_county.value,f.addr_postcode.value.toUpperCase()].map(x=>x.trim()).filter(Boolean).join(', '):f.address.value.trim(),email:f.email.value.trim(),instagram:f.instagram.value.trim(),facebook:f.facebook.value.trim(),instagram_feed:f.instagram_feed.value.trim(),about:f.about.value.trim(),
-    slot_step:+f.slot_step.value,booking_window_days:+f.booking_window_days.value,min_notice_mins:+f.min_notice_mins.value,cancel_cutoff_hours:+f.cancel_cutoff_hours.value,reminder_hours:f.reminder_hours?+f.reminder_hours.value:S.cfg.reminder_hours,hours},f.about_me?{about_me:f.about_me.value.trim()}:{},f.services_intro?{services_intro:f.services_intro.value.trim()}:{},f.seo_title?{seo_title:f.seo_title.value.trim(),seo_description:f.seo_description.value.trim(),seo_area:f.seo_area.value.trim(),seo_keywords:f.seo_keywords.value.trim()}:{},f.quals?{qualifications:f.quals.value.split('\n').map(x=>x.trim()).filter(Boolean).slice(0,30)}:{},f.review_texts?{review_texts:f.review_texts.checked}:{},f.owner_texts?{owner_texts:f.owner_texts.checked}:{},f.staff_texts?{staff_texts:f.staff_texts.checked}:{},f.show_prices?{show_prices:f.show_prices.checked}:{},f.addr_street?{addr_street:f.addr_street.value.trim(),addr_area:f.addr_area.value.trim(),addr_town:f.addr_town.value.trim(),addr_county:f.addr_county.value.trim(),addr_postcode:f.addr_postcode.value.trim().toUpperCase()}:{},f.reminder_hours?{}:{});
+    slot_step:+f.slot_step.value,booking_window_days:+f.booking_window_days.value,min_notice_mins:+f.min_notice_mins.value,cancel_cutoff_hours:+f.cancel_cutoff_hours.value,reminder_hours:f.reminder_hours?+f.reminder_hours.value:S.cfg.reminder_hours,hours},f.about_me?{about_me:f.about_me.value.trim()}:{},f.services_intro?{services_intro:f.services_intro.value.trim()}:{},f.seo_title?{seo_title:f.seo_title.value.trim(),seo_description:f.seo_description.value.trim(),seo_area:f.seo_area.value.trim(),seo_keywords:f.seo_keywords.value.trim()}:{},f.quals?{qualifications:f.quals.value.split('\n').map(x=>x.trim()).filter(Boolean).slice(0,30)}:{},f.review_texts?{review_texts:f.review_texts.checked}:{},f.owner_texts?{owner_texts:f.owner_texts.checked}:{},f.staff_texts?{staff_texts:f.staff_texts.checked}:{},f.show_prices?{show_prices:f.show_prices.checked}:{},f.services_style?{services_style:(f.querySelector('[name=services_style]:checked')||{}).value||'categories'}:{},f.addr_street?{addr_street:f.addr_street.value.trim(),addr_area:f.addr_area.value.trim(),addr_town:f.addr_town.value.trim(),addr_county:f.addr_county.value.trim(),addr_postcode:f.addr_postcode.value.trim().toUpperCase()}:{},f.reminder_hours?{}:{});
   if(window.LBP)Object.assign(row,LBP.settingsRow(f));
   m.textContent='Saving…';
   const {data,error}=await sb.from('settings').update(row).eq('id',1).select().single();
@@ -548,9 +573,11 @@ document.addEventListener('click',async e=>{
   if(t.dataset.st){setStatus(t.dataset.id,t.dataset.st);return}
   if(t.dataset.cancel){arm(t,'Tap again – client gets a text',()=>cancelBooking(t.dataset.cancel));return}
   if(t.dataset.del){const id=t.dataset.del;arm(t,'Tap again to delete',async()=>{const {error}=await sb.from('services').delete().eq('id',id);if(error)note('Couldn’t delete: '+error.message);reloadSvcs()});return}
-  if(t.dataset.cathome){const id=t.dataset.cathome,g=k=>document.querySelector('[data-chf="'+k+'"][data-cat="'+id+'"]'),lines=k=>g(k).value.split('\n').map(x=>x.trim()).filter(Boolean).slice(0,20),msg=t.parentNode.querySelector('.ct-hmsg');
-    const list=BK.cats(S.cfg).map(c=>c.id===id?Object.assign({},c,{blurb:g('blurb').value.trim(),items:lines('items'),extras:lines('extras'),from:g('from').value?Math.max(0,+g('from').value):''}):c);msg.textContent='Saving…';
-    if(await saveCats(list,msg)){S.openSt=S.openSt||{};S.openSt['hb-'+id]=true;renderSvcs();const m2=document.querySelector('[data-cathome="'+id+'"]');if(m2)m2.parentNode.querySelector('.ct-hmsg').textContent='Saved ✓ – it’s on your home page now'}return}
+  if(t.dataset.catphotorm){const id=t.dataset.catphotorm,list=BK.cats(S.cfg).map(c=>c.id===id?Object.assign({},c,{photo:''}):c);if(await saveCats(list)){S.openSt=S.openSt||{};S.openSt['hb-'+id]=true;renderSvcs()}return}
+  if(t.dataset.cathome){const id=t.dataset.cathome,box=t.closest('.ct-pg'),g=k=>box.querySelector('[data-chf="'+k+'"]'),msg=box.querySelector('.ct-hmsg');
+    const groups=$$('.cg',box).map(el=>({title:el.querySelector('[data-cgt]').value.trim(),items:el.querySelector('[data-cgi]').value.split('\n').map(x=>x.trim()).filter(Boolean).slice(0,40).map(x=>{const p=x.split(/\s+[–—-]\s+/);return {n:p[0].trim().slice(0,80),d:p.slice(1).join(' – ').trim().slice(0,200)}})})).filter(x=>x.title||x.items.length).slice(0,12);
+    const list=BK.cats(S.cfg).map(c=>{if(c.id!==id)return c;const o=Object.assign({},c,{blurb:g('blurb').value.trim(),intro:g('intro').value.trim(),from:g('from').value?Math.max(0,+g('from').value):'',groups});delete o.items;delete o.extras;return o});msg.textContent='Saving…';
+    if(await saveCats(list,msg)){S.openSt=S.openSt||{};S.openSt['hb-'+id]=true;renderSvcs();const m2=document.querySelector('[data-cathome="'+id+'"]');if(m2)m2.closest('.ct-pg').querySelector('.ct-hmsg').textContent='Saved ✓ – your page is updated'}return}
   if(t.dataset.catsave){const id=t.dataset.catsave,inp=document.querySelector('input[data-catname="'+id+'"]'),msg=t.closest('.cat-tools').querySelector('.ct-msg');
     const name=(inp.value||'').trim();if(!name){msg.textContent='Give it a name first';return}
     const list=BK.cats(S.cfg).map(c=>c.id===id?Object.assign({},c,{name:name}):c);msg.textContent='Saving…';

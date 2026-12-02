@@ -330,7 +330,9 @@ window.BK = (() => {
     // "Powered by JE Design" on the Starter plan's public pages (Plus and Pro don't show it)
     var st = window.BK && window.BK.site, feats = (st && st.features) || {};
     var isDemo = !!(window.BOOKING_CONFIG && window.BOOKING_CONFIG.DEMO);
-    if (pubNav && st && ((st.plan === "starter" && feats.no_badge !== true) || isDemo) && !document.getElementById("jePowered")) {
+    // Every page: public pages, booking, payments and the diary
+    if (st && ((st.plan === "starter" && feats.no_badge !== true) || isDemo) && !document.getElementById("jePowered")) {
+      if (!pubNav) document.body.classList.add("badge-left");
       var pw = document.createElement("a"); pw.id = "jePowered"; pw.href = "https://je-design.co.uk/?ref=" + encodeURIComponent(location.hostname); pw.target = "_blank"; pw.rel = "noopener";
       pw.innerHTML = "Powered by <b>JE<i>.</i> Design</b>"; document.body.appendChild(pw);
       document.body.classList.add("has-badge");

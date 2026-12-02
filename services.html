@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<script src="theme.js?v=20261203c"></script>
+<script src="theme.js?v=20261203d"></script>
 <link rel="manifest" href="app-site.webmanifest">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Lunell">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<script src="app.js?v=20261203c" defer></script>
+<script src="app.js?v=20261203d" defer></script>
 <title>Services &amp; prices</title>
 <meta name="description" content="Treatments, prices and how long each one takes. Book online any time.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -20,7 +20,7 @@
 <meta name="theme-color" content="#ead9cc" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#6a5249" media="(prefers-color-scheme: dark)">
 <meta name="color-scheme" content="light dark">
-<link rel="stylesheet" href="style.css?v=20261203c">
+<link rel="stylesheet" href="style.css?v=20261203d">
 </head>
 <body class="home" data-feature="page_services">
 <header class="top band">
@@ -46,8 +46,8 @@
   </section>
 </main>
 <footer class="foot"><a href="book.html">Book online</a> · <a href="vouchers.html">Gift vouchers</a> · <a href="privacy.html">Privacy</a> · <a href="admin.html">Owner login</a></footer>
-<script src="config.js?v=20261203c"></script>
-<script src="common.js?v=20261203c"></script>
+<script src="config.js?v=20261203d"></script>
+<script src="common.js?v=20261203d"></script>
 <script>
 (function(){
 "use strict";
@@ -60,6 +60,15 @@ async function load(){
   String(c.services_intro||'').split(/\n\s*\n/).map(function(p){return p.trim()}).filter(Boolean).forEach(function(p){var el=document.createElement('p');el.textContent=p;intro.appendChild(el)});
   intro.hidden=!intro.children.length;
   if(!list.length){$('#svcMenu').innerHTML='<p class="empty">Our treatment menu is coming soon.</p>';return}
+  // Category pages (default): a box for each section, each opening its own page
+  if(c.services_style!=='list'){
+    var cs=BK.cats(c).filter(function(x){return list.some(function(s){return s.category===x.id})});
+    var from=function(x){if(x.from!==''&&x.from!=null&&+x.from>0)return +x.from;var l=list.filter(function(s){return s.category===x.id&&+s.price>0});return l.length?Math.min.apply(null,l.map(function(s){return +s.price})):0};
+    var ph=function(u){return !u?'':/^https?:/.test(u)?u:'https://images.unsplash.com/photo-'+u+'?w=900&q=70&auto=format&fit=crop'};
+    $('#sHead').textContent='Our treatments';
+    $('#svcMenu').innerHTML='<div class="sp-grid">'+cs.map(function(x){var f=from(x),p=ph(x.photo);return '<a class="sp-card'+(p?'':' no-ph')+'" href="service.html?c='+encodeURIComponent(x.id)+'">'+(p?'<span class="sp-ph" style="background-image:url(\''+esc(p)+'\')"></span>':'<span class="sp-ph sp-mono" aria-hidden="true">'+esc(x.name.charAt(0))+'</span>')+'<span class="sp-b"><span class="sp-n">'+esc(x.name)+'</span>'+(x.blurb?'<span class="sp-d">'+esc(x.blurb)+'</span>':'')+'<span class="sp-f">'+(f&&c.show_prices!==false?'From '+esc(BK.money(f)):'Find out more')+' <span aria-hidden="true">→</span></span></span></a>'}).join('')+'</div>';
+    return;
+  }
   var cats=BK.cats(c).map(function(x){return [x.id,x.name]});
   var known=function(s){return cats.some(function(x){return x[0]===s.category})};
   if(list.some(function(s){return !known(s)}))cats.push(['__other','Other treatments']);
