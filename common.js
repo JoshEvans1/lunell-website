@@ -262,6 +262,20 @@ window.BK = (() => {
     chev: '<path d="M9 6l6 6-6 6"/>'
   };
   BK.icon = function (n, size) { var p = ICONS[n]; if (!p) return ""; return '<svg class="ico" viewBox="0 0 24 24" width="' + (size || 20) + '" height="' + (size || 20) + '" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + p + "</svg>"; };
+  // Show / hide password on every password box
+  var EYE = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>';
+  var EYE_OFF = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3l18 18"/><path d="M10.6 5.1A10.9 10.9 0 0112 5c6.4 0 10 7 10 7a17.6 17.6 0 01-3.2 4.2M6.6 6.6C3.7 8.4 2 12 2 12s3.6 7 10 7a10 10 0 005.4-1.6"/><path d="M9.9 9.9a3 3 0 004.2 4.2"/></svg>';
+  function eyes() {
+    Array.prototype.forEach.call(document.querySelectorAll('input[type="password"]:not([data-eye])'), function (i) {
+      i.setAttribute("data-eye", "1");
+      var w = document.createElement("span"); w.className = "pw-wrap"; i.parentNode.insertBefore(w, i); w.appendChild(i);
+      var b = document.createElement("button"); b.type = "button"; b.className = "pw-eye"; b.setAttribute("aria-label", "Show password"); b.innerHTML = EYE;
+      b.addEventListener("click", function () { var show = i.type === "password"; i.type = show ? "text" : "password"; b.setAttribute("aria-label", show ? "Hide password" : "Show password"); b.innerHTML = show ? EYE_OFF : EYE; });
+      w.appendChild(b);
+    });
+  }
+  if (window.MutationObserver) new MutationObserver(eyes).observe(document.documentElement, { childList: true, subtree: true });
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", eyes); else eyes();
   BK.skel = function (rows) { var h = ""; for (var i = 0; i < (rows || 3); i++) h += '<span class="sk-row"><i></i><i></i></span>'; return '<div class="skel" aria-label="Loading" role="status">' + h + "</div>"; };
 
   function each(sel, fn) { Array.prototype.forEach.call(document.querySelectorAll(sel), fn); }
@@ -307,7 +321,7 @@ window.BK = (() => {
         '<a href="my.html"' + cur("my.html") + ">" + BK.icon("user", 22) + "<span>My bookings</span></a>" +
         '<button type="button" class="bn-more"' + (other.some(function (a) { return a.getAttribute("aria-current"); }) ? ' aria-current="page"' : "") + ">" + BK.icon("menu", 22) + "<span>More</span></button>";
       var sheet = document.createElement("div"); sheet.className = "bn-sheet"; sheet.hidden = true;
-      sheet.innerHTML = '<div class="bn-card" role="dialog" aria-label="More pages"><span class="bn-grab" aria-hidden="true"></span>' + other.map(function (a) { return '<a href="' + a.getAttribute("href") + '">' + (a.textContent || "") + BK.icon("chev", 18) + "</a>"; }).join("") + "</div>";
+      sheet.innerHTML = '<div class="bn-card" role="dialog" aria-label="More pages"><span class="bn-grab" aria-hidden="true"></span>' + other.map(function (a) { return '<a href="' + a.getAttribute("href") + '">' + (a.textContent || "") + BK.icon("chev", 18) + "</a>"; }).join("") + '<a href="admin.html" class="bn-staff">' + BK.icon("users", 20) + " Staff &amp; owner login" + BK.icon("chev", 18) + "</a></div>";
       document.body.appendChild(nav); document.body.appendChild(sheet); document.body.classList.add("has-botnav");
       nav.querySelector(".bn-more").addEventListener("click", function () { sheet.hidden = false; requestAnimationFrame(function () { sheet.classList.add("on"); }); });
       sheet.addEventListener("click", function (e) { if (e.target === sheet) { sheet.classList.remove("on"); setTimeout(function () { sheet.hidden = true; }, 200); } });
@@ -315,20 +329,22 @@ window.BK = (() => {
     each("[data-pkgs]", function (el) { if (!on("packages")) el.hidden = true; });
     // "Powered by JE Design" on the Starter plan's public pages (Plus and Pro don't show it)
     var st = window.BK && window.BK.site, feats = (st && st.features) || {};
-    if (pubNav && st && st.plan === "starter" && feats.no_badge !== true && !document.getElementById("jePowered")) {
+    var isDemo = !!(window.BOOKING_CONFIG && window.BOOKING_CONFIG.DEMO);
+    if (pubNav && st && ((st.plan === "starter" && feats.no_badge !== true) || isDemo) && !document.getElementById("jePowered")) {
       var pw = document.createElement("a"); pw.id = "jePowered"; pw.href = "https://je-design.co.uk/?ref=" + encodeURIComponent(location.hostname); pw.target = "_blank"; pw.rel = "noopener";
       pw.innerHTML = "Powered by <b>JE<i>.</i> Design</b>"; document.body.appendChild(pw);
       document.body.classList.add("has-badge");
     }
     // Not on Google until the website provider switches it on
     if (s.search_visible !== true && !document.querySelector('meta[name="robots"]')) { var mr = document.createElement("meta"); mr.name = "robots"; mr.content = "noindex, nofollow"; document.head.appendChild(mr); }
-    each('a[href="about.html"]', function (a) { a.hidden = !on("page_about"); if (s.about_label && !a.hasAttribute("data-keep")) a.textContent = s.about_label; });
+    each('a[href="about.html"]', function (a) { a.hidden = !on("page_about"); if (s.about_label && !a.hasAttribute("data-keep") && !a.closest(".bn-card")) a.textContent = s.about_label; });
     each(".foot", function (ft) {
       var old = ft.querySelector(".credit"); if (old) { if (old.previousSibling && old.previousSibling.nodeType === 3) ft.removeChild(old.previousSibling); ft.removeChild(old); }
-      if (!s.credit_text) return;
-      var el = /^https?:\/\//.test(s.credit_url || "") ? document.createElement("a") : document.createElement("span");
-      el.className = "credit"; el.textContent = s.credit_text;
-      if (el.tagName === "A") { el.href = s.credit_url; el.target = "_blank"; el.rel = "noopener"; }
+      // "Website by JE Design" in every customer site's footer, linking back with ?ref=their-domain
+      var ctext = s.credit_text || "Website by JE Design", curl = /^https?:\/\//.test(s.credit_url || "") ? s.credit_url : "https://je-design.co.uk";
+      if (/je-design\.co\.uk/.test(curl) && !/[?&]ref=/.test(curl)) curl += (curl.indexOf("?") < 0 ? "?" : "&") + "ref=" + encodeURIComponent(location.hostname);
+      var el = document.createElement("a");
+      el.className = "credit"; el.textContent = ctext; el.href = curl; el.target = "_blank"; el.rel = "noopener";
       ft.appendChild(document.createTextNode(" · ")); ft.appendChild(el);
     });
     if (!on("app") && !pubNav) each('link[rel="manifest"]', function (l) { l.parentNode.removeChild(l); });

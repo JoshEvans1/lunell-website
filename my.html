@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<script src="theme.js?v=20261203b"></script>
+<script src="theme.js?v=20261203c"></script>
 <link rel="manifest" href="app-site.webmanifest">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Lunell">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<script src="app.js?v=20261203b" defer></script>
+<script src="app.js?v=20261203c" defer></script>
 <title>My bookings</title>
 <meta name="robots" content="noindex">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -20,7 +20,7 @@
 <meta name="theme-color" content="#ead9cc" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#6a5249" media="(prefers-color-scheme: dark)">
 <meta name="color-scheme" content="light dark">
-<link rel="stylesheet" href="style.css?v=20261203b">
+<link rel="stylesheet" href="style.css?v=20261203c">
 </head>
 <body class="home mypage">
 <header class="top band">
@@ -34,8 +34,8 @@
   <div id="my"><div class="skel" role="status" aria-label="Loading"><span class="sk-row"><i></i><i></i></span><span class="sk-row"><i></i><i></i></span><span class="sk-row"><i></i><i></i></span></div></div>
 </main>
 <footer class="foot"><a href="book.html">Book online</a> · <a href="vouchers.html">Gift vouchers</a> · <a href="privacy.html">Privacy</a> · <a href="admin.html">Owner login</a></footer>
-<script src="config.js?v=20261203b"></script>
-<script src="common.js?v=20261203b"></script>
+<script src="config.js?v=20261203c"></script>
+<script src="common.js?v=20261203c"></script>
 <script>
 (function(){
 "use strict";
@@ -53,7 +53,7 @@ function signIn(msg){
     (msg?'<p class="ok">'+msg+'</p>':'')+
     '<form id="myForm" class="myform"><label>Your email<input name="email" type="email" required autocomplete="email" placeholder="you@example.com"></label><button class="btn primary">Email me a link</button><p class="msg" id="myMsg" role="status"></p></form>'+
     '<p class="small">Use the email you booked with. New here? <a href="book.html">Book your first appointment</a> and you’ll be signed in automatically.</p></div>'+
-    '<p class="my-staff small">Work here? <a href="admin.html">Sign in to the diary →</a></p>');
+    '<a class="my-staffbox" href="admin.html">'+BK.icon('users',24)+'<span><b>Work at '+esc(biz())+'?</b><span>Staff &amp; owner login – open the diary</span></span>'+BK.icon('chev',20)+'</a>');
   try{var me=JSON.parse(localStorage.getItem('bk-me')||'{}');if(me.email)$('#myForm').email.value=me.email}catch(e){}
 }
 function stampCard(l){

@@ -53,8 +53,10 @@ function badge(b) {
 const paidFor = id => (S.pay || []).filter(p => p.booking_id === id && p.status === 'paid').reduce((t, p) => t + (+p.amount || 0), 0);
 function methods() {
   const m = [];
-  if (feat('payments')) { m.push(['qr', 'qr', 'QR code', 'They scan it and pay on their phone']); m.push(['text', 'message', 'Text a link', 'They pay on their phone later']); m.push(['reader', 'reader', 'Card machine', 'Tap, chip or phone on your Stripe reader']); }
-  m.push(['cash', 'cash', feat('payments') ? 'Cash or other' : 'Cash or card', 'Just record it in the diary']);
+  const cards = feat('payments') || feat('take_payments');
+  if (cards) { m.push(['qr', 'qr', 'QR code', 'They scan it and pay on their phone']); m.push(['text', 'message', 'Text a link', 'They pay on their phone later']); }
+  if (feat('payments')) m.push(['reader', 'reader', 'Card machine', 'Tap, chip or phone on your Stripe reader']);
+  m.push(['cash', 'cash', cards ? 'Cash or other' : 'Cash or card', 'Just record it in the diary']);
   return m;
 }
 function open(id) {
@@ -171,7 +173,7 @@ document.addEventListener('change', e => {
 function settings(sec) {
   if (!ready()) return '';
   const c = S.cfg, out = [];
-  out.push(sec('tips', '£', 'Payments & tips', (feat('payments') ? 'QR code, text links and card machines' : 'Record cash and card payments') + (c.tips_on !== false ? ' · tips on' : ''), `
+  out.push(sec('tips', '£', 'Payments & tips', (feat('payments') ? 'QR code, text links and card machines' : feat('take_payments') ? 'QR code and text links' : 'Record cash and card payments') + (c.tips_on !== false ? ' · tips on' : ''), `
     <label class="dv-tg"><input type="checkbox" data-cfg="tips_on"${c.tips_on !== false ? ' checked' : ''}><span class="dv-sw" aria-hidden="true"></span> Let clients add a tip when they pay</label>
     <label style="max-width:320px;margin-top:10px"><span>Tip choices <span class="opt">percent, comma separated</span></span><input data-cfg="tip_options" value="${esc(c.tip_options || '10,15,20')}" maxlength="20" pattern="[0-9, ]+"></label>
     <p class="small" style="margin:8px 0 0">Tips go to whoever did the appointment. You’ll see them on the Staff tab under <b>Team pay</b>.</p>

@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<script src="theme.js?v=20261203b"></script>
+<script src="theme.js?v=20261203c"></script>
 <link rel="manifest" href="app-site.webmanifest">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Lunell">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<script src="app.js?v=20261203b" defer></script>
+<script src="app.js?v=20261203c" defer></script>
 <title>Lunell Beauty – hair extensions, brows, lashes &amp; spray tans</title>
 <meta name="description" content="Lunell Beauty – hair extensions, brows, lashes and spray tans. Book your appointment online.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -20,7 +20,7 @@
 <meta name="theme-color" content="#ead9cc" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#6a5249" media="(prefers-color-scheme: dark)">
 <meta name="color-scheme" content="light dark">
-<link rel="stylesheet" href="style.css?v=20261203b">
+<link rel="stylesheet" href="style.css?v=20261203c">
 </head>
 <body class="home">
 <header class="top band">
@@ -40,6 +40,12 @@
       <a class="btn primary" href="book.html">Book an appointment</a>
     </div>
   </section>
+
+  <section class="band wrap trsec" id="trSec" aria-labelledby="trHead" hidden>
+    <h2 class="sec" id="trHead">What we offer</h2>
+    <div class="tr-grid" id="trGrid"></div>
+  </section>
+  <div class="tr-pop" id="trPop" hidden><div class="tr-card" role="dialog" aria-modal="true" aria-labelledby="trPopH"><button type="button" class="tr-x" aria-label="Close">×</button><div id="trPopB"></div></div></div>
 
   <section class="band wrap twocol" aria-label="Visiting">
     <div>
@@ -67,8 +73,8 @@
 </main>
 <footer class="foot"><a href="book.html">Book online</a> · <a href="vouchers.html">Gift vouchers</a> · <a href="privacy.html">Privacy</a> · <a href="admin.html">Owner login</a></footer>
 
-<script src="config.js?v=20261203b"></script>
-<script src="common.js?v=20261203b"></script>
+<script src="config.js?v=20261203c"></script>
+<script src="common.js?v=20261203c"></script>
 <script>
 (function(){
 "use strict";
@@ -99,7 +105,7 @@ function renderPrices(services){
 function renderInfo(cfg){
   BK.header(cfg);
   var homePh=cfg.home_photo||cfg.about_photo;if(homePh){var ph=document.querySelector('.aph-img');ph.style.display='';ph.src=homePh;ph.alt='Photo of '+(cfg.business_name||'the business')}
-  $('#aHead').textContent='About '+(cfg.business_name||'us');
+  $('#aHead').textContent='Welcome to '+(cfg.business_name||'us');
   if(cfg.about){var a=$('#about');a.innerHTML='';var paras=String(cfg.about).split(/\n\s*\n/).map(function(p){return p.trim()}).filter(Boolean);
     var aboutOn=BK.feat('page_about');
     paras.forEach(function(p){var el=document.createElement('p');el.textContent=p;a.appendChild(el)});
@@ -123,6 +129,28 @@ async function load(){
   if(r[0].data)renderInfo(r[0].data);
   if(!$('#plist')){}else if(r[1].error){$('#plist').innerHTML='<p class="empty">Prices aren’t available right now – <a href="book.html">see them on the booking page</a>.</p>'}
   else renderPrices(r[1].data||[]);
+  if(r[0].data&&!r[1].error)renderOffer(r[0].data,r[1].data||[]);
+}
+// "What we offer": a box per section; tap for what's included and the starting price (Services → Home page box)
+function renderOffer(cfg,services){
+  var cats=BK.cats(cfg).filter(function(c){return services.some(function(s){return s.category===c.id})});
+  if(!cats.length)return;
+  var from=function(c){if(c.from!==''&&c.from!=null&&+c.from>0)return +c.from;var l=services.filter(function(s){return s.category===c.id&&+s.price>0});return l.length?Math.min.apply(null,l.map(function(s){return +s.price})):0};
+  $('#trGrid').innerHTML=cats.map(function(c,i){var f=from(c);var ph=c.photo?(/^https?:/.test(c.photo)?c.photo:'https://images.unsplash.com/photo-'+c.photo+'?w=700&q=70&auto=format&fit=crop'):'';return '<button type="button" class="tr-box'+(ph?' has-ph':'')+'" data-tr="'+esc(c.id)+'">'+(ph?'<span class="tr-ph" style="background-image:url(\''+esc(ph)+'\')"></span>':'')+'<span class="tr-n">'+esc(c.name)+'</span>'+(c.blurb?'<span class="tr-b">'+esc(c.blurb)+'</span>':'')+'<span class="tr-f">'+(f&&cfg.show_prices!==false?'From '+esc(money(f)):'See what’s included')+' <span aria-hidden="true">→</span></span></button>'}).join('');
+  $('#trSec').hidden=false;
+  var pop=$('#trPop');
+  function open(id){var c=cats.filter(function(x){return x.id===id})[0];if(!c)return;var f=from(c);
+    var items=(c.items&&c.items.length?c.items:services.filter(function(s){return s.category===id}).map(function(s){return s.name}));
+    $('#trPopB').innerHTML='<h3 id="trPopH">'+esc(c.name)+'</h3>'+(c.blurb?'<p class="tr-pb">'+esc(c.blurb)+'</p>':'')+
+      '<ul class="tr-list">'+items.map(function(x){return '<li>'+esc(x)+'</li>'}).join('')+'</ul>'+
+      ((c.extras||[]).length?'<dl class="tr-ex">'+c.extras.map(function(x){var p=String(x).split(/:\s*/);return p.length>1?'<div><dt>'+esc(p[0])+'</dt><dd>'+esc(p.slice(1).join(': '))+'</dd></div>':'<div><dd>'+esc(x)+'</dd></div>'}).join('')+'</dl>':'')+
+      (f&&cfg.show_prices!==false?'<p class="tr-from">Starting from <b>'+esc(money(f))+'</b></p>':'')+
+      '<div class="tr-acts"><a class="btn primary" href="book.html#'+encodeURIComponent(id)+'">Book '+esc(c.name.toLowerCase())+'</a>'+(BK.feat('page_services')?'<a class="btn" href="services.html">All treatments</a>':'')+'</div>';
+    pop.hidden=false;requestAnimationFrame(function(){pop.classList.add('on')});var x=pop.querySelector('.tr-x');if(x)x.focus()}
+  function close(){pop.classList.remove('on');setTimeout(function(){pop.hidden=true},200)}
+  $('#trGrid').addEventListener('click',function(e){var b=e.target.closest('[data-tr]');if(b)open(b.getAttribute('data-tr'))});
+  pop.addEventListener('click',function(e){if(e.target===pop||e.target.closest('.tr-x'))close()});
+  document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!pop.hidden)close()});
 }
 // Client ratings (needs 11_developer_and_reviews.sql – quietly skipped until then)
 async function loadReviews(){

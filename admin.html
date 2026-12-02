@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<script src="theme.js?v=20261203b"></script>
+<script src="theme.js?v=20261203c"></script>
 <link rel="manifest" href="app-diary.webmanifest">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Lunell">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<script src="app.js?v=20261203b" defer></script>
+<script src="app.js?v=20261203c" defer></script>
 <meta name="robots" content="noindex">
 <title>Diary – owner</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -20,7 +20,7 @@
 <meta name="theme-color" content="#ead9cc" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#6a5249" media="(prefers-color-scheme: dark)">
 <meta name="color-scheme" content="light dark">
-<link rel="stylesheet" href="style.css?v=20261203b">
+<link rel="stylesheet" href="style.css?v=20261203c">
 <script>
 /* Shows any loading problem on the page (helps with older browsers) */
 (function(){
@@ -146,11 +146,11 @@
   </section>
 </main>
 
-<script src="config.js?v=20261203b"></script>
-<script src="common.js?v=20261203b"></script>
-<script src="extras.js?v=20261203b" defer></script>
-<script src="qr.js?v=20261203b" defer></script>
-<script src="pay.js?v=20261203b" defer></script>
+<script src="config.js?v=20261203c"></script>
+<script src="common.js?v=20261203c"></script>
+<script src="extras.js?v=20261203c" defer></script>
+<script src="qr.js?v=20261203c" defer></script>
+<script src="pay.js?v=20261203c" defer></script>
 <script>
 (function(){
 "use strict";
@@ -285,7 +285,7 @@ function renderDiary(){
     const rid='dx-'+b.id;
     return `<tr class="bk ${esc(b.status)}">
       <td class="t" data-l="Time">${tgBtn(rid)}${hm(b.start_min)}–${hm(b.end_min)}</td>
-      <td data-l="Client"><b>${esc(b.name)}</b>${window.LBX?LBX.badge(b):''}${window.LBP?LBP.badge(b):''}${allView&&b.staff_id?`<div class="sub">${chip(b.staff_id)}</div>`:''}${b.overlap_ok?'<div class="sub ovl">Double booking</div>':''}${b.notes?`<div class="nt">“${esc(b.notes)}”</div>`:''}</td>
+      <td data-l="Client"><button type="button" class="cl-name" data-cprof="${esc(b.id)}" title="Open ${esc(b.name)}’s client profile">${esc(b.name)}</button>${window.LBX?LBX.badge(b):''}${window.LBP?LBP.badge(b):''}${allView&&b.staff_id?`<div class="sub">${chip(b.staff_id)}</div>`:''}${b.overlap_ok?'<div class="sub ovl">Double booking</div>':''}${b.notes?`<div class="nt">“${esc(b.notes)}”</div>`:''}</td>
       <td data-l="Service">${esc(b.service_name)}<div class="sub">${esc(dur(b.end_min-b.start_min))}${b.source==='admin'?' · added by you':''}${b.confirmed_at?' · <span class="cfm" title="They replied Y to their reminder">✓ Confirmed by text</span>':''}</div></td>
       <td data-l="Phone"><a href="tel:${esc(b.phone)}">${esc(b.phone)}</a>${b.email?`<div class="sub">${esc(b.email)}</div>`:''}</td>
       <td data-l="Price" class="num">${esc(price(b.price,svcFrom(b.service_id)))}</td>
@@ -400,7 +400,12 @@ function renderSvcs(){
         <span class="ss-ar" aria-hidden="true"></span></summary>${svcForm(s)}</details>`).join('');
     const key='svc-'+(c[0]||'other');
     const tools=c[0]?`<div class="cat-tools"><label class="ct-name"><span>Section name <span class="opt">shown on the booking page</span></span><input value="${esc(c[1])}" maxlength="40" data-catname="${esc(c[0])}"></label>
-        <div class="ct-acts"><button type="button" class="ab ab-ns" data-catsave="${esc(c[0])}">Save name</button><button type="button" class="ab ab-ns ct-mv" data-catmove="-1" data-cat="${esc(c[0])}"${i===0?' disabled':''} title="Move up" aria-label="Move section up">↑</button><button type="button" class="ab ab-ns ct-mv" data-catmove="1" data-cat="${esc(c[0])}"${i>=real-1?' disabled':''} title="Move down" aria-label="Move section down">↓</button><button type="button" class="ab ab-cx" data-catdel="${esc(c[0])}" data-n="${list.length}">Delete section</button></div><span class="msg ct-msg"></span></div>`
+        <div class="ct-acts"><button type="button" class="ab ab-ns" data-catsave="${esc(c[0])}">Save name</button><button type="button" class="ab ab-ns ct-mv" data-catmove="-1" data-cat="${esc(c[0])}"${i===0?' disabled':''} title="Move up" aria-label="Move section up">↑</button><button type="button" class="ab ab-ns ct-mv" data-catmove="1" data-cat="${esc(c[0])}"${i>=real-1?' disabled':''} title="Move down" aria-label="Move section down">↓</button><button type="button" class="ab ab-cx" data-catdel="${esc(c[0])}" data-n="${list.length}">Delete section</button></div>${(()=>{const co=BK.cats(S.cfg).find(x=>x.id===c[0])||{},hk='hb-'+c[0];return `<details class="stsec ct-home" data-st="${esc(hk)}"${S.openSt&&S.openSt[hk]?' open':''}><summary><b>Home page box</b><span class="small">${co.items&&co.items.length?co.items.length+' things listed':'What clients see when they tap '+esc(c[1])+' on your home page'}</span></summary><div class="stsec-b grid2">
+          <label class="full"><span>Short description <span class="opt">one line on the box</span></span><input data-chf="blurb" data-cat="${esc(c[0])}" value="${esc(co.blurb||'')}" maxlength="120" placeholder="e.g. Natural-looking length and volume"></label>
+          <label><span>What you offer <span class="opt">one per line</span></span><textarea data-chf="items" data-cat="${esc(c[0])}" rows="6" placeholder="Bonds&#10;Nanos&#10;Micro Rings&#10;Tapes&#10;Braidless Weave">${esc((co.items||[]).join('\n'))}</textarea></label>
+          <label><span>Other details <span class="opt">one per line, optional</span></span><textarea data-chf="extras" data-cat="${esc(c[0])}" rows="6" placeholder="Grams: 50g – 200g&#10;Lengths: 18 – 28 inch">${esc((co.extras||[]).join('\n'))}</textarea></label>
+          <label><span>Starting from (£) <span class="opt">blank = your cheapest price</span></span><input data-chf="from" data-cat="${esc(c[0])}" type="number" min="0" step="1" value="${esc(co.from||'')}" placeholder="e.g. 130"></label>
+          <div class="full"><button type="button" class="ab ab-pay" data-cathome="${esc(c[0])}">Save home page box</button> <span class="msg ct-hmsg"></span></div></div></details>`})()}<span class="msg ct-msg"></span></div>`
       :`<p class="small" style="margin:0 0 4px">Services not in any section. Open one and pick a section to move it.</p>`;
     return `<details class="sset" data-sec="${esc(key)}"${S.openSec[key]?' open':''}><summary><span class="ss-ic" aria-hidden="true">${esc((c[1]||'?').charAt(0).toUpperCase())}</span><span class="ss-t">${esc(c[1])}<span class="ss-h">${esc(hint)}</span></span><span class="ss-ar" aria-hidden="true"></span></summary>
       <div class="ss-b svlist">${tools}${rows||'<p class="small" style="margin:0 0 4px">No services in this section yet.</p>'}<button type="button" class="ab ab-pay svadd" data-addcat="${esc(c[0])}"><span class="ai" aria-hidden="true">+</span>Add service</button></div></details>`;
@@ -543,9 +548,12 @@ document.addEventListener('click',async e=>{
   if(t.dataset.st){setStatus(t.dataset.id,t.dataset.st);return}
   if(t.dataset.cancel){arm(t,'Tap again – client gets a text',()=>cancelBooking(t.dataset.cancel));return}
   if(t.dataset.del){const id=t.dataset.del;arm(t,'Tap again to delete',async()=>{const {error}=await sb.from('services').delete().eq('id',id);if(error)note('Couldn’t delete: '+error.message);reloadSvcs()});return}
+  if(t.dataset.cathome){const id=t.dataset.cathome,g=k=>document.querySelector('[data-chf="'+k+'"][data-cat="'+id+'"]'),lines=k=>g(k).value.split('\n').map(x=>x.trim()).filter(Boolean).slice(0,20),msg=t.parentNode.querySelector('.ct-hmsg');
+    const list=BK.cats(S.cfg).map(c=>c.id===id?Object.assign({},c,{blurb:g('blurb').value.trim(),items:lines('items'),extras:lines('extras'),from:g('from').value?Math.max(0,+g('from').value):''}):c);msg.textContent='Saving…';
+    if(await saveCats(list,msg)){S.openSt=S.openSt||{};S.openSt['hb-'+id]=true;renderSvcs();const m2=document.querySelector('[data-cathome="'+id+'"]');if(m2)m2.parentNode.querySelector('.ct-hmsg').textContent='Saved ✓ – it’s on your home page now'}return}
   if(t.dataset.catsave){const id=t.dataset.catsave,inp=document.querySelector('input[data-catname="'+id+'"]'),msg=t.closest('.cat-tools').querySelector('.ct-msg');
     const name=(inp.value||'').trim();if(!name){msg.textContent='Give it a name first';return}
-    const list=BK.cats(S.cfg).map(c=>c.id===id?{id:c.id,name:name}:c);msg.textContent='Saving…';
+    const list=BK.cats(S.cfg).map(c=>c.id===id?Object.assign({},c,{name:name}):c);msg.textContent='Saving…';
     if(await saveCats(list,msg)){renderSvcs();const m2=document.querySelector('[data-catsave="'+id+'"]');if(m2)m2.closest('.cat-tools').querySelector('.ct-msg').textContent='Saved ✓'}return}
   if(t.dataset.catmove){const id=t.dataset.cat,d=+t.dataset.catmove,list=BK.cats(S.cfg).slice(),i=list.findIndex(c=>c.id===id),j=i+d;
     if(i<0||j<0||j>=list.length)return;const tmp=list[i];list[i]=list[j];list[j]=tmp;
@@ -640,6 +648,17 @@ async function searchClients(force){
   if(seq!==cSeq)return;
   S.lastClients=[rows,pays,all];renderClients(rows,pays,all);
 }
+// Diary → tap a client's name → their client card on the Clients tab
+async function openClient(b){
+  const parts=String(b.name||'').trim().split(/\s+/),f=$('#cForm');f.first.value=parts[0]||'';f.last.value=parts.length>1?parts[parts.length-1]:'';
+  cFilter='all';$$('[data-cf]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.cf==='all'));
+  if(location.hash!=='#clients'){location.hash='#clients';await new Promise(r=>setTimeout(r,60))}
+  await searchClients(true);
+  const ph=String(b.phone||'').replace(/\D/g,'').slice(-9);
+  const card=$$('#cList article.client').find(a=>$$('a[href^="tel:"]',a).some(x=>x.getAttribute('href').replace(/\D/g,'').slice(-9)===ph))||$('#cList article.client');
+  if(card){card.classList.add('cl-hi');card.scrollIntoView({block:'start',behavior:'smooth'});const d=card.querySelector('details');if(d)d.open=true;setTimeout(()=>card.classList.remove('cl-hi'),2400)}
+}
+document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-cprof]');if(!t)return;const b=(S.day||[]).find(x=>x.id===t.dataset.cprof);if(b)openClient(b)});
 function renderClients(rows,pays,all){
   if(!rows.length&&!(S.profOnly||[]).length){$('#cList').innerHTML=`<p class="empty">${all?'No bookings yet.':'No bookings found under that name.'}</p>`;return}
   const today=localNow(S.cfg.timezone).date, map={}, order=[];
@@ -973,7 +992,7 @@ document.addEventListener('click',async e=>{
 const DEV_FEATS=[['Pages',[['page_gallery','Gallery page'],['page_about','About page'],['page_services','Services page'],['home_reviews','Reviews on the home page']]],
   ['Admin tabs',[['tab_clients','Clients tab'],['tab_reviews','Reviews tab'],['tab_services','Services tab']]],
   ['Features',[['payments','Online payments (Stripe links)'],['staff_accounts','Staff accounts (team, roles, Staff tab, “Who with?”)'],['phone_calendar','Phone calendar sync'],['app','Home-screen app']]]];
-DEV_FEATS.push(['Extras',[['colours','Owner can change colours'],['forms','Consultation forms & patch tests'],['rebooking','“Time to rebook” reminders'],['waitlist','Waiting list'],['vouchers','Gift vouchers'],['packages','Packages'],['reports','Accountant reports (£5 add-on)'],['offers','Offers to clients'],['loyalty','Stamp card'],['noshow','No-show protection (saved card)'],['staff_pay','Team pay (commission, wages, tips, chair rent)']]]);
+DEV_FEATS.push(['Extras',[['colours','Owner can change colours'],['forms','Consultation forms & patch tests'],['rebooking','“Time to rebook” reminders'],['waitlist','Waiting list'],['vouchers','Gift vouchers'],['packages','Packages'],['reports','Accountant reports (£5 add-on)'],['offers','Offers to clients'],['loyalty','Stamp card'],['noshow','No-show protection (saved card)'],['take_payments','Card payments by QR code and text link (all plans)'],['staff_pay','Team pay (commission, wages, tips, chair rent)']]]);
 const DEV_TEXTS=[['text_rebook','“Time to rebook” texts'],['text_waitlist','Waiting list texts'],['text_offer','Offer texts'],['text_confirm','Booking confirmations & cancellations'],['text_reminder','Appointment reminders'],['text_review','Rating requests'],['text_alerts','Alerts to owner & staff'],['text_payment','Payment links']];
 const planKeys=()=>DEV_FEATS.reduce((a,g)=>a.concat(g[1].map(x=>x[0])),[]);
 async function loadDev(){
