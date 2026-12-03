@@ -94,8 +94,8 @@
     emerald: { t: "x", name: "Emerald", sw: ["#d5e6dd", "#5fa883", "#12291f"], make: ["#5fa883", "#f6faf8", "#12291f"] },
     midnight: { t: "x", name: "Midnight", sw: ["#d9dde8", "#7d8bb0", "#141b33"], make: ["#7d8bb0", "#f5f6fa", "#141b33"] }
   };
-  // Which colour schemes each plan can use: Solo the core six, Team all standard ones, Max the premium ones too
-  function allowed(plan) { var lvl = plan === "pro" ? 3 : plan === "plus" ? 2 : 1, rank = { b: 1, p: 2, x: 3 }; return Object.keys(PRESETS).filter(function (k) { return (rank[PRESETS[k].t] || 1) <= lvl; }); }
+  // Every plan can use every colour scheme
+  function allowed(plan) { var lvl = 3, rank = { b: 1, p: 2, x: 3 }; return Object.keys(PRESETS).filter(function (k) { return (rank[PRESETS[k].t] || 1) <= lvl; }); }
   var FONTS = {
     elegant: { name: "Elegant (Cormorant + Jost)", head: '"Cormorant Garamond",Georgia,serif', body: '"Jost",system-ui,sans-serif', url: "" },
     classic: { name: "Classic (Playfair + Lato)", head: '"Playfair Display",Georgia,serif', body: '"Lato",system-ui,sans-serif', url: "family=Playfair+Display:wght@400;500&family=Lato:wght@400;700" },

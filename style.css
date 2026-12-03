@@ -1614,3 +1614,8 @@ img.img-fb{background:color-mix(in srgb,var(--accent) 14%,var(--bg));color:trans
 
 /* Diary header: the business name */
 .adminbrand .bkl{font:600 clamp(26px,3.6vw,40px)/1.05 var(--f-head);letter-spacing:-.01em;color:var(--ink);max-width:100%;overflow-wrap:anywhere}
+
+/* short bookings (under ~25 min): name and time on one line so nothing gets cut off */
+.tl-b.sm{flex-direction:row;align-items:center;gap:8px;padding:2px 9px}
+.tl-b.sm b{font-size:12.5px;flex:0 1 auto}
+.tl-b.sm small{flex:1 1 0;min-width:0}

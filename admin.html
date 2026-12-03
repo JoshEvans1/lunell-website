@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<script src="theme.js?v=20261203s"></script>
+<script src="theme.js?v=20261203t"></script>
 <link rel="manifest" href="app-diary.webmanifest">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Lunell">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<script src="app.js?v=20261203s" defer></script>
+<script src="app.js?v=20261203t" defer></script>
 <meta name="robots" content="noindex">
 <title>Diary</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -20,7 +20,7 @@
 <meta name="theme-color" content="#ead9cc" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#6a5249" media="(prefers-color-scheme: dark)">
 <meta name="color-scheme" content="light dark">
-<link rel="stylesheet" href="style.css?v=20261203s">
+<link rel="stylesheet" href="style.css?v=20261203t">
 <script>
 /* Shows any loading problem on the page (helps with older browsers) */
 (function(){
@@ -163,12 +163,12 @@
   </section>
 </main>
 
-<script src="config.js?v=20261203s"></script>
-<script src="common.js?v=20261203s"></script>
-<script src="extras.js?v=20261203s" defer></script>
-<script src="qr.js?v=20261203s" defer></script>
-<script src="pay.js?v=20261203s" defer></script>
-<script src="grow.js?v=20261203s" defer></script>
+<script src="config.js?v=20261203t"></script>
+<script src="common.js?v=20261203t"></script>
+<script src="extras.js?v=20261203t" defer></script>
+<script src="qr.js?v=20261203t" defer></script>
+<script src="pay.js?v=20261203t" defer></script>
+<script src="grow.js?v=20261203t" defer></script>
 <script>
 (function(){
 "use strict";
@@ -362,7 +362,7 @@ function renderDiary(){
       // Side-by-side lanes when bookings overlap
       const lanes=[];mine.forEach(b=>{let i=lanes.findIndex(e=>e<=b.start_min);if(i<0){i=lanes.length;lanes.push(0)}lanes[i]=b.end_min;b._lane=i});
       const n=Math.max(1,lanes.length);
-      const blocks=mine.map(b=>{const ht=Math.max(30,(b.end_min-b.start_min)*PX-3);return `<button type="button" class="tl-b st-${esc(b.status)}${match(b)?'':' dim'}${S.tlSel===b.id?' sel':''}" data-tlsel="${esc(b.id)}" style="top:${y(b.start_min)};height:${ht.toFixed(1)}px;left:calc(${(b._lane/n*100).toFixed(2)}% + 4px);width:calc(${(100/n).toFixed(2)}% - 8px)"><b>${esc(b.name)}</b><small>${hm(b.start_min)}–${hm(b.end_min)} · ${esc(b.service_name)}</small>${ht>66?`<small class="tl-x">${esc(price(b.price,svcFrom(b.service_id)))}${b.status!=='booked'?' · '+(label[b.status]||''):''}${b.confirmed_at?' · ✓':''}</small>`:''}</button>`}).join('');
+      const blocks=mine.map(b=>{const ht=Math.max(30,(b.end_min-b.start_min)*PX-3);return `<button type="button" class="tl-b st-${esc(b.status)}${ht<46?' sm':''}${match(b)?'':' dim'}${S.tlSel===b.id?' sel':''}" data-tlsel="${esc(b.id)}" style="top:${y(b.start_min)};height:${ht.toFixed(1)}px;left:calc(${(b._lane/n*100).toFixed(2)}% + 4px);width:calc(${(100/n).toFixed(2)}% - 8px)"><b>${esc(b.name)}</b><small>${hm(b.start_min)}–${hm(b.end_min)} · ${esc(b.service_name)}</small>${ht>66?`<small class="tl-x">${esc(price(b.price,svcFrom(b.service_id)))}${b.status!=='booked'?' · '+(label[b.status]||''):''}${b.confirmed_at?' · ✓':''}</small>`:''}</button>`}).join('');
       const pb=p&&p.id!=='_none'?perStaff.find(x=>x.p.id===p.id):null,q=pb&&pb.a?Math.min(100,Math.round(pb.b/pb.a*100)):0;
       const hd=p===null?`<b>${esc(S.cfg.business_name||'Diary')}</b><small>${h?hm(h[0])+'–'+hm(h[1]):'Closed'}</small>`:p.id==='_none'?`<b>Not assigned</b><small>Needs someone</small>`:`<button type="button" class="tl-who" data-dstaff="${esc(p.id)}" title="Show only ${esc(p.name)}">${p.photo_url?`<img src="${esc(p.photo_url)}" alt="" onerror="this.outerHTML='<i>${esc(p.name.charAt(0))}</i>'">`:`<i>${esc(p.name.charAt(0))}</i>`}<span><b>${esc(p.name)}</b><small>${pb?esc(dur(pb.b)||'0 min')+' of '+(pb.a?esc(dur(pb.a)):'not working'):'Not working'}</small></span></button>${pb&&pb.a?`<span class="dh-bar" aria-hidden="true"><span style="width:${q}%"></span></span>`:''}`;
       return `<div class="tl-col"><div class="tl-h">${hd}</div><div class="tl-body" data-tlwho="${p&&p.id!=='_none'?esc(p.id):''}" style="height:${H}px">${on}${blocks}</div></div>`;
@@ -555,7 +555,7 @@ function renderSettings(){
   // Plan & extras: what's on, and one tap to add or change it in their JE Design account (where billing lives)
   const planLine=(()=>{if(!site.plan_name)return '';const F=site.features||{},demo=!!(window.BOOKING_CONFIG||{}).DEMO,acc='https://je-design.co.uk/account.html',je=/je-design\.co\.uk/.test(site.credit_url||'https://je-design.co.uk');
     if(!je)return `<p class="planline"><span>Your plan: <b>${esc(site.plan_name)}</b></span><span>To change your plan, get in touch with your website provider.</span></p>`;
-    const X=[['texts','Text reminders','About 150 texts a month','£10'],['reports','Accountant reports','Takings for your accountant','£5']].concat(site.plan==='starter'?[['nobadge','Remove the JE Design badge','From the corner of your website','£2']]:[]);
+    const X=[['texts','Text reminders','About 150 texts a month','£10'],['reports','Accountant reports','Takings for your accountant','£5']].concat(site.plan!=='pro'?[['nobadge','Remove the JE Design badge','From the corner of your website','£2']]:[]);
     const inc=k=>site.plan==='pro'&&k!=='nobadge',on=k=>inc(k)||(k==='nobadge'?F.no_badge===true:F[k]===true);
     const link=k=>demo?'https://je-design.co.uk/pricing.html':acc+'?add='+k+'#plan';
     return `<div class="pex"><div class="pex-h"><div><span class="opt">Your plan</span><b>${esc(site.plan_name)}</b></div><div class="pex-a"><a class="ab ab-ns" href="https://je-design.co.uk/plans.html" target="_blank" rel="noopener">Compare plans</a><a class="ab ab-pay" href="${demo?'https://je-design.co.uk/pricing.html':acc+'#plan'}" target="_blank" rel="noopener">${site.plan==='pro'?'Manage plan':'Upgrade'}</a></div></div>
@@ -587,7 +587,7 @@ function renderSettings(){
     <label><span>Intro text <span class="opt">optional – shown above your treatment menu. Prices and times come from the Services tab.</span></span><textarea name="services_intro" rows="5" maxlength="3000">${esc(c.services_intro||'')}</textarea></label>
     ${'services_style' in c?`<div class="svst"><span class="opt">How your Services page looks</span><label class="chkline"><input type="radio" name="services_style" value="categories"${c.services_style!=='list'?' checked':''}> <span><b>Category pages</b> – a box for each section, each with its own page (photo, what you offer, starting price). Edit them on the Services tab.</span></label><label class="chkline"><input type="radio" name="services_style" value="list"${c.services_style==='list'?' checked':''}> <span><b>Full price list</b> – every treatment with its price on one page</span></label></div>`:''}
     ${'show_prices' in c?`<label class="dv-tg"><input type="checkbox" name="show_prices"${c.show_prices!==false?' checked':''}><span class="dv-sw" aria-hidden="true"></span> Show prices on the services page <span class="opt">turn off to show treatments and times only</span></label>`:''}`):'')
-  +(BK.site&&BK.site.plan==='starter'&&!(BK.site.features||{}).no_badge&&!window.BOOKING_CONFIG.DEMO?sec('badge','✦','Website badge','“Powered by JE Design” shows in the corner of your website',`<p class="small" style="margin:0 0 12px">On the Solo plan a small “Powered by JE Design” badge sits in the bottom corner of your website. You can remove it for £2 a month, added to your monthly bill. It goes straight away.</p><a class="ab ab-pay" href="https://je-design.co.uk/account.html?add=nobadge#plan" target="_blank" rel="noopener">Remove the badge</a>`):'')
+  +(BK.site&&BK.site.plan!=='pro'&&!(BK.site.features||{}).no_badge&&!window.BOOKING_CONFIG.DEMO?sec('badge','✦','Website badge','“Powered by JE Design” shows in the corner of your website',`<p class="small" style="margin:0 0 12px">On the Solo plan a small “Powered by JE Design” badge sits in the bottom corner of your website. You can remove it for £2 a month, added to your monthly bill. It goes straight away.</p><a class="ab ab-pay" href="https://je-design.co.uk/account.html?add=nobadge#plan" target="_blank" rel="noopener">Remove the badge</a>`):'')
   +sec('links','🔗','Booking buttons','Instagram, Facebook and Google: let clients book in one tap',(()=>{const o=location.origin,L=(S.services||S.svcs||[]).filter(x=>x.active!==false);
     const cp=(u,l)=>`<div class="lnk"><code>${esc(u)}</code><button type="button" class="ab ab-ns" data-copy="${esc(u)}">${l||'Copy'}</button></div>`;
     return `<p class="small" style="margin:0 0 10px">Your booking link: put it anywhere clients find you.</p>${cp(o+'/book.html','Copy link')}
