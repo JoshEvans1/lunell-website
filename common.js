@@ -33,6 +33,8 @@ window.BK = (() => {
     Query.prototype.ilike = function (col, pattern) { this.filters.push(encodeURIComponent(col) + "=ilike." + encodeURIComponent(pattern)); return this; };
     Query.prototype["in"] = function (col, list) { this.filters.push(encodeURIComponent(col) + "=in.(" + list.map(function (v) { return encodeURIComponent('"' + String(v).replace(/"/g, "") + '"'); }).join(",") + ")"); return this; };
     Query.prototype.gte = function (col, v) { this.filters.push(encodeURIComponent(col) + "=gte." + encodeURIComponent(v)); return this; };
+    Query.prototype.lt = function (col, v) { this.filters.push(encodeURIComponent(col) + "=lt." + encodeURIComponent(v)); return this; };
+    Query.prototype.gt = function (col, v) { this.filters.push(encodeURIComponent(col) + "=gt." + encodeURIComponent(v)); return this; };
     Query.prototype.lte = function (col, v) { this.filters.push(encodeURIComponent(col) + "=lte." + encodeURIComponent(v)); return this; };
     Query.prototype.neq = function (col, v) { this.filters.push(encodeURIComponent(col) + "=neq." + encodeURIComponent(v)); return this; };
     Query.prototype.upsert = function (row) { this.method = "POST"; this.body = row; this.merge = true; return this; };
@@ -129,7 +131,7 @@ window.BK = (() => {
   const pad = (n) => String(n).padStart(2, "0");
   const hm = (m) => { m = Number(m) || 0; return pad(Math.floor(m / 60)) + ":" + pad(m % 60); };
   const toMin = (s) => { const [a, b] = String(s || "0:0").split(":"); return (+a || 0) * 60 + (+b || 0); };
-  const money = (p) => { p = +p || 0; return "£" + (Number.isInteger(p) ? p : p.toFixed(2)); };
+  const money = (p) => { p = Math.round((+p || 0) * 100) / 100; return (p < 0 ? "−£" : "£") + Math.abs(p).toLocaleString("en-GB", { minimumFractionDigits: Number.isInteger(p) ? 0 : 2, maximumFractionDigits: 2 }); };
   const price = (p, from) => (+p ? money(p) + (from ? "+" : "") : (from ? "Price varies" : "Free"));
   const dur = (m) => { m = +m || 0; const h = Math.floor(m / 60), r = m % 60; return h ? h + " hr" + (r ? " " + r + " min" : "") : m + " min"; };
   const DAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
@@ -222,7 +224,9 @@ window.BK = (() => {
   var BK = window.BK; if (!BK) return;
   var cached = window.LBTheme ? window.LBTheme.cached() : null;
   BK.site = cached;
-  BK.feat = function (k) { var f = BK.site && BK.site.features; return !f || f[k] !== false; };
+  // A feature not set on the site falls back to what its plan includes (texts and reports are paid extras below Pro)
+  var PLAN_OFF = { starter: ["home_reviews", "tab_reviews", "payments", "staff_accounts", "phone_calendar", "app", "texts", "rebooking", "waitlist", "vouchers", "packages", "reports", "offers", "colours", "loyalty", "staff_pay", "refer", "photos", "shop", "noshow"], plus: ["payments", "noshow", "reports", "texts"] };
+  BK.feat = function (k) { var st = BK.site, f = st && st.features; if (!f) return true; if (k in f) return f[k] !== false; var off = PLAN_OFF[st.plan]; return !(off && off.indexOf(k) >= 0); };
   // ---- Line icons (one style everywhere): BK.icon("card") ----
   var ICONS = {
     home: '<path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/>',
@@ -259,7 +263,12 @@ window.BK = (() => {
     heart: '<path d="M12 20s-7.5-4.6-9-9.5C2 7 4.3 4.5 7.2 4.5c2 0 3.6 1.2 4.8 3 1.2-1.8 2.8-3 4.8-3C19.7 4.5 22 7 21 10.5 19.5 15.4 12 20 12 20z"/>',
     zap: '<path d="M13 2.5L4.5 13.5H12l-1 8 8.5-11H12z"/>',
     badge: '<circle cx="12" cy="9" r="6"/><path d="M8.5 14l-1.5 7 5-3 5 3-1.5-7"/>',
-    chev: '<path d="M9 6l6 6-6 6"/>'
+    chev: '<path d="M9 6l6 6-6 6"/>',
+    camera: '<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>',
+    bag: '<path d="M5 8h14l-1 12H6z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/>',
+    repeat: '<path d="M17 2l3 3-3 3"/><path d="M4 11V9a4 4 0 0 1 4-4h12"/><path d="M7 22l-3-3 3-3"/><path d="M20 13v2a4 4 0 0 1-4 4H4"/>',
+    phone: '<rect x="7" y="2" width="10" height="20" rx="2.5"/><path d="M11 18h2"/>',
+    share: '<circle cx="18" cy="5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="19" r="2.5"/><path d="M8.2 10.8l7.6-4.4M8.2 13.2l7.6 4.4"/>'
   };
   BK.icon = function (n, size) { var p = ICONS[n]; if (!p) return ""; return '<svg class="ico" viewBox="0 0 24 24" width="' + (size || 20) + '" height="' + (size || 20) + '" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + p + "</svg>"; };
   // Show / hide password on every password box
@@ -292,6 +301,9 @@ window.BK = (() => {
       s = Object.assign({}, s, { logo_url: tl("#3b2a22"), logo_dark_url: tl("#f4ece6") });
     }
     if (CFG.NAME) each('img.lg-l[alt]', function (i) { if (/Lunell/.test(i.alt)) i.alt = CFG.NAME; });
+    if (CFG.NAME) each('.foot a[href="index.html"]', function (a) { if (/Lunell/.test(a.textContent)) a.textContent = CFG.NAME; });
+    if (CFG.NAME && /Lunell/.test(document.title)) document.title = document.title.replace(/ – hair extensions, brows, lashes & spray tans/, "").replace(/Lunell Beauty/g, CFG.NAME);
+    if (CFG.NAME) each('meta[name="apple-mobile-web-app-title"]', function (m) { if (/Lunell/.test(m.content)) m.content = CFG.NAME; });
     if (s.logo_url) {
       each('img.lg-l[src^="logo"]', function (i) { i.src = s.logo_url; });
       each('img.lg-d[src^="logo"]', function (i) { i.src = s.logo_dark_url || s.logo_url; });
@@ -307,6 +319,13 @@ window.BK = (() => {
     if (pubNav) {
       each("h1.homebrand", function (h) { if (h.parentNode.tagName !== "A") { var a = document.createElement("a"); a.href = "index.html"; a.className = "brandlink"; a.setAttribute("aria-label", "Home"); h.parentNode.insertBefore(a, h); a.appendChild(h); } });
       if (!pubNav.querySelector(".tab-vch")) { var bk = pubNav.querySelector(".tab-book"), v = document.createElement("a"); v.href = "vouchers.html"; v.className = "tab-vch"; v.textContent = "Gift vouchers"; if (/\/vouchers(\.html)?$/.test(location.pathname)) v.setAttribute("aria-current", "page"); pubNav.insertBefore(v, bk); }
+      if (on("shop") && BK.sb && !pubNav.querySelector(".tab-shop")) { // Shop tab, once the owner has switched the shop on (24_grow.sql)
+        var sh = document.createElement("a"), bk2 = pubNav.querySelector(".tab-book"), shOn = null; sh.href = "shop.html"; sh.className = "tab-shop"; sh.textContent = "Shop";
+        if (/\/shop(\.html)?$/.test(location.pathname)) sh.setAttribute("aria-current", "page");
+        try { shOn = sessionStorage.getItem("bk-shop"); } catch (e) {}
+        sh.hidden = shOn !== "1"; pubNav.insertBefore(sh, bk2);
+        if (shOn === null) BK.sb.from("settings").select("shop_on").eq("id", 1).single().then(function (r) { var v = !!(r && r.data && r.data.shop_on); try { sessionStorage.setItem("bk-shop", v ? "1" : "0"); } catch (e) {} sh.hidden = !v; var mb = document.querySelector('.bn-card a[href="shop.html"]'); if (mb) mb.hidden = !v; else if (v) { var c = document.querySelector(".bn-card .bn-staff"); if (c) { var x = document.createElement("a"); x.href = "shop.html"; x.innerHTML = "Shop" + BK.icon("chev", 18); c.parentNode.insertBefore(x, c); } } });
+      }
       each(".tab-vch", function (a) { a.hidden = !on("vouchers"); a.textContent = window.innerWidth < 600 ? "Vouchers" : on("packages") ? "Vouchers & packages" : "Gift vouchers"; });
       var bar = document.querySelector("header.top .bar");
       if (bar && !bar.querySelector(".loginlink")) { var l = document.createElement("a"), me = false; try { me = !!localStorage.getItem("bk-my"); } catch (e) {} l.href = "my.html"; l.className = "loginlink"; l.textContent = me ? "My bookings" : "Log in"; if (/\/my(\.html)?$/.test(location.pathname)) l.setAttribute("aria-current", "page"); bar.appendChild(l); }
@@ -323,16 +342,19 @@ window.BK = (() => {
       var sheet = document.createElement("div"); sheet.className = "bn-sheet"; sheet.hidden = true;
       sheet.innerHTML = '<div class="bn-card" role="dialog" aria-label="More pages"><span class="bn-grab" aria-hidden="true"></span>' + other.map(function (a) { return '<a href="' + a.getAttribute("href") + '">' + (a.textContent || "") + BK.icon("chev", 18) + "</a>"; }).join("") + '<a href="admin.html" class="bn-staff">' + BK.icon("users", 20) + " Staff &amp; owner login" + BK.icon("chev", 18) + "</a></div>";
       document.body.appendChild(nav); document.body.appendChild(sheet); document.body.classList.add("has-botnav");
+      // Tapping the page you're already on scrolls back to the top, so every tap visibly does something
+      nav.addEventListener("click", function (e) { var a = e.target.closest && e.target.closest("a[aria-current]"); if (a && !location.search) { e.preventDefault(); window.scrollTo({ top: 0, behavior: "smooth" }); } });
+      window.addEventListener("pageshow", function () { sheet.classList.remove("on"); sheet.hidden = true; }); // coming back with the Back button: menu closed
       nav.querySelector(".bn-more").addEventListener("click", function () { sheet.hidden = false; requestAnimationFrame(function () { sheet.classList.add("on"); }); });
-      sheet.addEventListener("click", function (e) { if (e.target === sheet) { sheet.classList.remove("on"); setTimeout(function () { sheet.hidden = true; }, 200); } });
+      sheet.addEventListener("click", function (e) { if (e.target === sheet || (e.target.closest && e.target.closest(".bn-grab"))) { sheet.classList.remove("on"); setTimeout(function () { sheet.hidden = true; }, 200); } });
     }
     each("[data-pkgs]", function (el) { if (!on("packages")) el.hidden = true; });
     // "Powered by JE Design" on the Starter plan's public pages (Plus and Pro don't show it)
     var st = window.BK && window.BK.site, feats = (st && st.features) || {};
-    var isDemo = !!(window.BOOKING_CONFIG && window.BOOKING_CONFIG.DEMO);
+    var isDemo = !!(window.BOOKING_CONFIG && window.BOOKING_CONFIG.DEMO), isDiary = /\/admin(\.html)?$/.test(location.pathname);
     // Every page: public pages, booking, payments and the diary
-    if (st && ((st.plan === "starter" && feats.no_badge !== true) || isDemo) && !document.getElementById("jePowered")) {
-      if (!pubNav) document.body.classList.add("badge-left");
+    if (st && ((st.plan === "starter" && feats.no_badge !== true) || isDemo || isDiary) && !document.getElementById("jePowered")) { // the diary shows it on every plan (only the business sees it)
+      // always bottom right, on every page
       var pw = document.createElement("a"); pw.id = "jePowered"; pw.href = "https://je-design.co.uk/?ref=" + encodeURIComponent(location.hostname); pw.target = "_blank"; pw.rel = "noopener";
       pw.innerHTML = "Powered by <b>JE<i>.</i> Design</b>"; document.body.appendChild(pw);
       document.body.classList.add("has-badge");
@@ -346,8 +368,15 @@ window.BK = (() => {
       var ctext = s.credit_text || "Website by JE Design", curl = /^https?:\/\//.test(s.credit_url || "") ? s.credit_url : "https://je-design.co.uk";
       if (/je-design\.co\.uk/.test(curl) && !/[?&]ref=/.test(curl)) curl += (curl.indexOf("?") < 0 ? "?" : "&") + "ref=" + encodeURIComponent(location.hostname);
       var el = document.createElement("a");
-      el.className = "credit"; el.textContent = ctext; el.href = curl; el.target = "_blank"; el.rel = "noopener";
-      ft.appendChild(document.createTextNode(" · ")); ft.appendChild(el);
+      el.className = "credit"; el.href = curl; el.target = "_blank"; el.rel = "noopener";
+      // The usual credit is the "Powered by JE Design" button, on the right of the footer
+      if (!s.credit_text || /JE Design/i.test(ctext)) { el.className = "credit credit-pill"; el.innerHTML = "Powered by <b>JE<i>.</i> Design</b>"; el.setAttribute("aria-label", "Powered by JE Design"); }
+      else el.textContent = ctext;
+      if (!ft.querySelector(".foot-l")) { var l = document.createElement("span"); l.className = "foot-l"; while (ft.firstChild) l.appendChild(ft.firstChild); ft.appendChild(l); }
+      var tail = ft.querySelector(".foot-l").lastChild; while (tail && tail.nodeType === 3 && /^\s*·?\s*$/.test(tail.nodeValue)) { var pv = tail.previousSibling; tail.parentNode.removeChild(tail); tail = pv; }
+      if (el.classList.contains("credit-pill")) { ft.classList.add("has-pill"); ft.appendChild(el);
+        // Only one "Powered by" on screen: the corner badge fades out while the footer one is in view
+        if ("IntersectionObserver" in window) new IntersectionObserver(function (es) { document.body.classList.toggle("badge-hide", es[0].isIntersecting); }, { threshold: 0.1 }).observe(el); } else { ft.querySelector(".foot-l").appendChild(document.createTextNode(" · ")); ft.querySelector(".foot-l").appendChild(el); }
     });
     if (!on("app") && !pubNav) each('link[rel="manifest"]', function (l) { l.parentNode.removeChild(l); });
   }

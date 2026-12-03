@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<script src="theme.js?v=20261203d"></script>
+<script src="theme.js?v=20261204a"></script>
 <link rel="manifest" href="app-diary.webmanifest">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Lunell">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<script src="app.js?v=20261203d" defer></script>
+<script src="app.js?v=20261204a" defer></script>
 <meta name="robots" content="noindex">
 <title>Diary – owner</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -20,7 +20,7 @@
 <meta name="theme-color" content="#ead9cc" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#6a5249" media="(prefers-color-scheme: dark)">
 <meta name="color-scheme" content="light dark">
-<link rel="stylesheet" href="style.css?v=20261203d">
+<link rel="stylesheet" href="style.css?v=20261204a">
 <script>
 /* Shows any loading problem on the page (helps with older browsers) */
 (function(){
@@ -38,9 +38,9 @@
 <body>
 <header class="top band">
   <div class="wrap">
-    <div class="bar"><h1 class="adminbrand"><img class="lg-l" src="logo.png" alt="Lunell Beauty" width="900" height="795"><img class="lg-d" src="logo-light.png" alt="" width="900" height="795"><span class="lbl">Diary</span><span class="sr" id="bizName">Diary</span></h1><a class="mebtn" id="meBtn" href="#account" hidden></a><button class="signout" id="signOut" type="button" hidden>Sign out</button></div>
+    <div class="bar"><h1 class="adminbrand"><img class="lg-l" src="logo.png" alt="Lunell Beauty" width="900" height="795"><img class="lg-d" src="logo-light.png" alt="" width="900" height="795"><span class="lbl">Diary</span><span class="sr" id="bizName">Diary</span></h1><a class="viewsite" href="index.html" target="_blank" rel="noopener">View website ↗</a><a class="mebtn" id="meBtn" href="#account" hidden></a><button class="signout" id="signOut" type="button" hidden>Sign out</button></div>
     <nav class="tabs" aria-label="Sections" id="tabs" hidden>
-      <a href="#diary" data-v="diary">Diary</a><a href="#clients" data-v="clients" data-need="f:tab_clients">Clients</a><a href="#reviews" data-v="reviews" data-need="team f:tab_reviews">Reviews</a><a href="#services" data-v="services" data-need="admin f:tab_services">Services</a><a href="#staff" data-v="staff" data-need="admin f:staff_accounts">Staff</a><a href="#extras" data-v="extras" data-need="admin">Extras</a><a href="#reports" data-v="reports" data-need="admin">Reports</a><a href="#settings" data-v="settings" data-need="owner">Settings</a><a href="#dev" data-v="dev" data-need="developer">Developer</a><a href="#account" data-v="account" class="tab-me" id="meTab">My account</a><a class="tab-book" href="index.html" target="_blank" rel="noopener">View website</a>
+      <a href="#diary" data-v="diary" class="tab-top">Diary</a><div class="tgrp" data-g="clients"><button type="button" class="tg-b" aria-expanded="false" aria-haspopup="true">Clients<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button><div class="tg-m" role="menu"><a href="#clients" data-v="clients" data-need="f:tab_clients" role="menuitem"><b>Clients</b><small>Records, notes and history</small></a><a href="#reviews" data-v="reviews" data-need="team f:tab_reviews" role="menuitem"><b>Reviews</b><small>Star ratings from clients</small></a><a href="#extras-forms" data-v="extras" data-x="forms" data-need="admin f:forms" role="menuitem"><b>Forms</b><small>Consultation forms and patch tests</small></a><a href="#extras-waitlist" data-v="extras" data-x="waitlist" data-need="admin f:waitlist" role="menuitem"><b>Waiting list</b><small>People waiting for a space</small></a><a href="#extras-google" data-v="extras" data-x="google" data-need="admin" role="menuitem"><b>Google reviews</b><small>Ask happy clients for a review</small></a></div></div><div class="tgrp" data-g="money"><button type="button" class="tg-b" aria-expanded="false" aria-haspopup="true">Money<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button><div class="tg-m" role="menu"><a href="#insights" data-v="insights" data-need="admin" role="menuitem"><b>Insights</b><small>How the business is doing</small></a><a href="#reports" data-v="reports" data-need="admin f:reports" role="menuitem"><b>Reports</b><small>Takings for your accountant</small></a><a href="#staff-pay" data-v="staff" data-x="pay" data-need="owner f:staff_accounts f:staff_pay" role="menuitem"><b>Team pay</b><small>Commission, wages, tips and rent</small></a></div></div><div class="tgrp" data-g="sell"><button type="button" class="tg-b" aria-expanded="false" aria-haspopup="true">Sell<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button><div class="tg-m" role="menu"><a href="#extras-vouchers" data-v="extras" data-x="vouchers" data-need="admin f:vouchers" role="menuitem"><b>Gift vouchers</b><small>Sell and use vouchers</small></a><a href="#extras-packages" data-v="extras" data-x="packages" data-need="admin f:vouchers f:packages" role="menuitem"><b>Packages</b><small>Courses of treatments</small></a><a href="#extras-offers" data-v="extras" data-x="offers" data-need="admin f:offers" role="menuitem"><b>Offers</b><small>Gap offers and offers to clients</small></a><a href="#extras-shop" data-v="extras" data-x="shop" data-need="admin f:shop" role="menuitem"><b>Shop</b><small>Products to collect in the salon</small></a></div></div><div class="tgrp" data-g="setup"><button type="button" class="tg-b" aria-expanded="false" aria-haspopup="true">Setup<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button><div class="tg-m" role="menu"><a href="#services" data-v="services" data-need="admin f:tab_services" role="menuitem"><b>Services</b><small>Treatments, prices and pages</small></a><a href="#staff" data-v="staff" data-need="admin f:staff_accounts" role="menuitem"><b>Staff</b><small>Your team, logins and rotas</small></a><a href="#settings" data-v="settings" data-need="owner" role="menuitem"><b>Settings</b><small>Hours, payments, messages and more</small></a><a href="#diary-setup" data-v="diary" data-x="setup" data-need="owner" role="menuitem"><b>Setup helper</b><small>Get your site ready, step by step</small></a><a href="#dev" data-v="dev" data-need="developer" role="menuitem"><b>Developer</b><small>Switches and theme</small></a></div></div><a href="#account" data-v="account" class="tab-me" id="meTab">My account</a><a class="tab-book" href="index.html" target="_blank" rel="noopener">View website</a>
     </nav>
   </div>
 </header>
@@ -49,7 +49,7 @@
   <section id="vLogin" class="band wrap" hidden>
     <form id="loginForm" class="card login">
       <div class="card-h">Owner sign in</div>
-      <label>Email<input name="email" type="email" autocomplete="username" required></label>
+      <label>Email or mobile<input name="email" type="text" inputmode="email" autocomplete="username" autocapitalize="off" spellcheck="false" required></label>
       <label>Password<input name="password" type="password" autocomplete="current-password" required></label>
       <button class="primary">Sign in</button>
       <p class="msg" id="loginMsg" role="status"></p>
@@ -57,6 +57,7 @@
   </section>
 
   <section id="vDiary" class="band wrap view" hidden>
+    <div id="setupHelp"></div>
     <div class="dhead">
       <div class="dh-top">
         <div class="dh-nav">
@@ -128,6 +129,10 @@
     <div id="xBox"><p class="empty">Loading…</p></div>
   </section>
 
+  <section id="vInsights" class="band wrap view" hidden>
+    <div id="inBox"><p class="empty">Loading…</p></div>
+  </section>
+
   <section id="vReports" class="band wrap view" hidden>
     <div id="rpBox"><p class="empty">Loading…</p></div>
   </section>
@@ -146,11 +151,12 @@
   </section>
 </main>
 
-<script src="config.js?v=20261203d"></script>
-<script src="common.js?v=20261203d"></script>
-<script src="extras.js?v=20261203d" defer></script>
-<script src="qr.js?v=20261203d" defer></script>
-<script src="pay.js?v=20261203d" defer></script>
+<script src="config.js?v=20261204a"></script>
+<script src="common.js?v=20261204a"></script>
+<script src="extras.js?v=20261204a" defer></script>
+<script src="qr.js?v=20261204a" defer></script>
+<script src="pay.js?v=20261204a" defer></script>
+<script src="grow.js?v=20261204a" defer></script>
 <script>
 (function(){
 "use strict";
@@ -190,7 +196,7 @@ async function boot(){
   }
   await BK.siteReady;
   S.admin=true;$('#vLogin').hidden=true;$('#signOut').hidden=false;$('#tabs').hidden=false;
-  $$('#tabs [data-need]').forEach(a=>{a.hidden=!can(a.dataset.need)});
+  $$('#tabs [data-need]').forEach(a=>{a.hidden=!can(a.dataset.need)});$$('#tabs .tgrp').forEach(g=>{g.hidden=!$$('a[data-v]',g).some(a=>!a.hidden)});
   const mt=$('#meTab');if(mt)mt.innerHTML=`${S.me.photo?`<img src="${esc(S.me.photo)}" alt="">`:`<span class="me-i">${esc(S.me.name.charAt(0))}</span>`}My account`;
   const mb=$('#meBtn');mb.hidden=true;mb.innerHTML=`${S.me.photo?`<img src="${esc(S.me.photo)}" alt="">`:`<span>${esc(S.me.name.charAt(0))}</span>`}<b>${esc(S.me.name)}</b>`;mb.title='My account';
   await loadBase();await loadTeam();diaryDate=diaryDate||localNow(S.cfg.timezone).date;
@@ -199,7 +205,13 @@ async function boot(){
 function showLogin(msg){$$('.view').forEach(v=>v.hidden=true);$('#tabs').hidden=true;$('#signOut').hidden=true;$('#vLogin').hidden=false;$('#loginMsg').textContent=msg||''}
 $('#loginForm').addEventListener('submit',async e=>{
   e.preventDefault();const f=e.target;$('#loginMsg').textContent='Signing in…';
-  const {error}=await sb.auth.signInWithPassword({email:f.email.value.trim(),password:f.password.value});
+  let em=f.email.value.trim();
+  if(em.indexOf('@')<0){/* a mobile: checked with the password on the server, which only then gives back the email */
+    if(em.replace(/\D/g,'').length<10){$('#loginMsg').textContent='Check your email or mobile number.';return}
+    const w=await sb.rpc('login_email',{who:em,pw:f.password.value});
+    if(w.error){$('#loginMsg').textContent=(w.error.message||'').indexOf('Too many')>=0?w.error.message:'Couldn’t sign in. Please try again.';return}
+    if(!w.data){$('#loginMsg').textContent='Wrong mobile number or password.';return}em=w.data}
+  const {error}=await sb.auth.signInWithPassword({email:em,password:f.password.value});
   if(error){$('#loginMsg').textContent='Wrong email or password.';return}
   f.password.value='';boot();
 });
@@ -214,7 +226,7 @@ async function loadBase(){
 async function loadDay(){
   const [r,p]=await Promise.all([sb.from('bookings').select('*').eq('date',diaryDate).order('start_min'),sb.from('payments').select('*').eq('booking_date',diaryDate).order('created_at')]);
   if(r.error){note('Couldn’t load bookings: '+(r.error.message||r.error.code));return}
-  note('');S.day=r.data||[];S.pay=p.error?[]:(p.data||[]);await loadRatings(S.day.map(b=>b.id));if(window.LBX)await LBX.loadFor(S.day);if(window.LBP)await LBP.loadFor(S.day);renderDiary();
+  note('');S.day=r.data||[];S.pay=p.error?[]:(p.data||[]);await loadRatings(S.day.map(b=>b.id));if(window.LBX)await LBX.loadFor(S.day);if(window.LBP)await LBP.loadFor(S.day);if(window.LBG)await LBG.loadFor(S.day);renderDiary();
 }
 // Which bookings have a rating (needs 10_staff.sql; skipped quietly before then)
 async function loadRatings(ids){S.revBk=S.revBk||{};if(!S.staffOn||!ids.length)return;for(let i=0;i<ids.length;i+=80){const r=await sb.from('reviews').select('booking_id,rating,comment').in('booking_id',ids.slice(i,i+80));if(r.error)return;(r.data||[]).forEach(x=>{S.revBk[x.booking_id]=x})}}
@@ -285,7 +297,7 @@ function renderDiary(){
     const rid='dx-'+b.id;
     return `<tr class="bk ${esc(b.status)}">
       <td class="t" data-l="Time">${tgBtn(rid)}${hm(b.start_min)}–${hm(b.end_min)}</td>
-      <td data-l="Client"><button type="button" class="cl-name" data-cprof="${esc(b.id)}" title="Open ${esc(b.name)}’s client profile">${esc(b.name)}</button>${window.LBX?LBX.badge(b):''}${window.LBP?LBP.badge(b):''}${allView&&b.staff_id?`<div class="sub">${chip(b.staff_id)}</div>`:''}${b.overlap_ok?'<div class="sub ovl">Double booking</div>':''}${b.notes?`<div class="nt">“${esc(b.notes)}”</div>`:''}</td>
+      <td data-l="Client"><button type="button" class="cl-name" data-cprof="${esc(b.id)}" title="Open ${esc(b.name)}’s client profile">${esc(b.name)}</button>${window.LBX?LBX.badge(b):''}${window.LBP?LBP.badge(b):''}${window.LBG?LBG.badge(b):''}${allView&&b.staff_id?`<div class="sub">${chip(b.staff_id)}</div>`:''}${b.overlap_ok?'<div class="sub ovl">Double booking</div>':''}${b.notes?`<div class="nt">“${esc(b.notes)}”</div>`:''}</td>
       <td data-l="Service">${esc(b.service_name)}<div class="sub">${esc(dur(b.end_min-b.start_min))}${b.source==='admin'?' · added by you':''}${b.confirmed_at?' · <span class="cfm" title="They replied Y to their reminder">✓ Confirmed by text</span>':''}</div></td>
       <td data-l="Phone"><a href="tel:${esc(b.phone)}">${esc(b.phone)}</a>${b.email?`<div class="sub">${esc(b.email)}</div>`:''}</td>
       <td data-l="Price" class="num">${esc(price(b.price,svcFrom(b.service_id)))}</td>
@@ -382,6 +394,8 @@ function svcForm(s){return `<form class="sed" data-id="${esc(s.id)}">
     ${'rebook_weeks' in s?`<label>Rebook reminder <span class="opt">weeks after, blank = off</span><input name="rebook_weeks" type="number" min="1" max="52" value="${esc(s.rebook_weeks||'')}"></label>
     <label>Needs a patch test <span class="opt">within how many days, blank = no</span><input name="patch_test_days" type="number" min="1" max="730" value="${esc(s.patch_test_days||'')}" placeholder="e.g. 180"></label>
     <label class="chkline w"><input type="checkbox" name="is_patch_test"${s.is_patch_test?' checked':''}> This is a patch test <span class="opt">marking it Done updates the client's patch test date</span></label>`:''}
+    ${'photo_ask' in s&&BK.feat('photos')?`<label>Ask for a photo when booking<select name="photo_ask"><option value="off"${s.photo_ask==='off'?' selected':''}>No</option><option value="optional"${s.photo_ask==='optional'?' selected':''}>Yes, optional</option><option value="required"${s.photo_ask==='required'?' selected':''}>Yes, they must add one</option></select></label>
+    <label class="w">What photo? <span class="opt">shown to the client</span><input name="photo_note" value="${esc(s.photo_note||'')}" maxlength="160" placeholder="e.g. A photo of your hair now, in daylight"></label>`:''}
     <div class="acts"><label class="chkline"><input type="checkbox" name="active"${s.active?' checked':''}> Bookable</label><label class="chkline"><input type="checkbox" name="price_from"${s.price_from?' checked':''}> Starting price (shows £${esc(+s.price||0)}+)</label><button class="primary">Save</button><button type="button" class="ghost warn" data-del="${esc(s.id)}">Delete</button><span class="msg"></span></div>
   </form>`}
 function renderSvcs(){
@@ -450,9 +464,18 @@ function renderSettings(){
   const c=S.cfg,opt=(vals,cur,fmt)=>vals.map(v=>`<option value="${v}"${+cur===v?' selected':''}>${fmt(v)}</option>`).join('');
   const openDays=[1,2,3,4,5,6,0].filter(d=>Array.isArray(c.hours&&c.hours[d]));
   const socials=[c.instagram?'Instagram':'',c.facebook?'Facebook':'',c.instagram_feed?'Gallery feed':''].filter(Boolean);
+  const cut=t=>t.length>60?t.slice(0,60).replace(/\s+\S*$/,'')+'…':t;
   const sec=(id,icon,title,hint,body)=>`<details class="sset" data-sec="${id}"${S.openSec&&S.openSec[id]?' open':''}><summary><span class="ss-ic" aria-hidden="true">${icon}</span><span class="ss-t">${title}<span class="ss-h">${esc(hint)}</span></span><span class="ss-ar" aria-hidden="true"></span></summary><div class="ss-b">${body}</div></details>`;
   const site=BK.site||{},locked=!!site.lock_name&&!can('developer');
-  const planLine=site.plan_name?`<p class="planline"><span>Your plan: <b>${esc(site.plan_name)}</b></span><span>${/^https?:\/\//.test(site.credit_url||'')?`To change your plan, <a href="${esc(site.credit_url)}" target="_blank" rel="noopener">get in touch</a>.`:'To change your plan, get in touch with your website provider.'}</span></p>`:'';
+  // Plan & extras: what's on, and one tap to add or change it in their JE Design account (where billing lives)
+  const planLine=(()=>{if(!site.plan_name)return '';const F=site.features||{},demo=!!(window.BOOKING_CONFIG||{}).DEMO,acc='https://je-design.co.uk/account.html',je=/je-design\.co\.uk/.test(site.credit_url||'https://je-design.co.uk');
+    if(!je)return `<p class="planline"><span>Your plan: <b>${esc(site.plan_name)}</b></span><span>To change your plan, get in touch with your website provider.</span></p>`;
+    const X=[['texts','Text reminders','About 150 texts a month','£10'],['reports','Accountant reports','Takings for your accountant','£5']].concat(site.plan==='starter'?[['nobadge','Remove the JE Design badge','From the corner of your website','£2']]:[]);
+    const on=k=>k==='nobadge'?F.no_badge===true:F[k]===true;
+    const link=k=>demo?'https://je-design.co.uk/pricing.html':acc+'?add='+k+'#plan';
+    return `<div class="pex"><div class="pex-h"><div><span class="opt">Your plan</span><b>${esc(site.plan_name)}</b></div><div class="pex-a"><a class="ab ab-ns" href="https://je-design.co.uk/plans.html" target="_blank" rel="noopener">Compare plans</a><a class="ab ab-pay" href="${demo?'https://je-design.co.uk/pricing.html':acc+'#plan'}" target="_blank" rel="noopener">${site.plan==='pro'?'Manage plan':'Upgrade'}</a></div></div>
+      <div class="pex-x">${X.map(x=>`<div class="pex-i${on(x[0])?' on':''}"><div><b>${x[1]}</b><span>${x[2]}</span></div>${on(x[0])?'<span class="pex-on">'+BK.icon('check',14)+' On</span>':`<a class="ab ab-ns" href="${link(x[0])}" target="_blank" rel="noopener">Add · ${x[3]}/mo</a>`}</div>`).join('')}</div>
+      <p class="small" style="margin:8px 0 0">Extras and plan changes are handled in your JE Design account, and switch on here straight away.</p></div>`})();
   const quals=Array.isArray(c.qualifications)?c.qualifications:[];
   $('#setForm').innerHTML=planLine+
   sec('biz','✦','Business details',[c.business_name,c.phone].filter(Boolean).join(' · ')||'Name, contact details, address',`<div class="grid2">
@@ -466,20 +489,20 @@ function renderSettings(){
     <label>Town or city<input name="addr_town" value="${esc(c.addr_town||'')}" autocomplete="address-level2"></label>
     <label><span>County <span class="opt">optional</span></span><input name="addr_county" value="${esc(c.addr_county||'')}" autocomplete="address-level1"></label>
     <label>Postcode<input name="addr_postcode" value="${esc(c.addr_postcode||'')}" autocomplete="postal-code" style="text-transform:uppercase" maxlength="10"></label>`:`<label class="full">Address<input name="address" value="${esc(c.address)}"></label>`}</div>`)
-  +sec('home','❝','About '+(c.business_name||'the business')+' (home page)',c.about?(c.about.length>60?c.about.slice(0,60)+'…':c.about):'Not written yet',`
+  +sec('home','❝','About '+(c.business_name||'the business')+' (home page)',c.about?(cut(c.about)):'Not written yet',`
     ${'home_photo' in c?`<div class="stf-ph">${c.home_photo?`<img class="ab-ph" src="${esc(c.home_photo)}" alt="">`:'<span class="ab-ph stf-in">✦</span>'}<div><label class="ab ab-ns upl">Upload photo<input type="file" accept="image/*" data-sphoto="home_photo" hidden></label>${c.home_photo?'<button type="button" class="ab ab-cx" data-sphotorm="home_photo">Remove photo</button>':''}<p class="small" style="margin:6px 0 0">Shown next to “About ${esc(c.business_name||'us')}” on the home page – your salon, your work, or your logo.</p></div></div>`:''}
     <label><span>About the business <span class="opt">what you do and where – leave a blank line between paragraphs</span></span><textarea name="about" rows="7" maxlength="3000">${esc(c.about||'')}</textarea></label>
     <p class="msg" id="hpMsg"></p>`)
-  +('about_me' in c?sec('me','☺',(BK.site&&BK.site.about_label==='About us')?'About us page':'About me page',c.about_me?(c.about_me.length>60?c.about_me.slice(0,60)+'…':c.about_me):'Not written yet',`
+  +('about_me' in c?sec('me','☺',(BK.site&&BK.site.about_label==='About us')?'About us page':'About me page',c.about_me?(cut(c.about_me)):'Not written yet',`
     <div class="stf-ph">${c.about_photo?`<img class="ab-ph" src="${esc(c.about_photo)}" alt="">`:'<span class="ab-ph stf-in">✦</span>'}<div><label class="ab ab-ns upl">Upload photo<input type="file" accept="image/*" data-sphoto="about_photo" hidden></label>${c.about_photo?'<button type="button" class="ab ab-cx" data-sphotorm="about_photo">Remove photo</button>':''}<p class="small" style="margin:6px 0 0">A photo of you. A portrait photo works best.</p></div></div>
     <label><span>Who you are <span class="opt">your story, experience, what you love about the job – leave a blank line between paragraphs</span></span><textarea name="about_me" rows="8" maxlength="4000">${esc(c.about_me||'')}</textarea></label>
     ${'qualifications' in c?`<label style="margin-top:12px"><span>Qualifications <span class="opt">one per line, e.g. Level 3 Lash Technician</span></span><textarea name="quals" rows="5" maxlength="2000">${esc(quals.join('\n'))}</textarea></label>`:''}
     <p class="msg" id="abMsg"></p>`):'')
-  +('services_intro' in c?sec('svcp','✂','Services page',c.services_intro?(c.services_intro.length>60?c.services_intro.slice(0,60)+'…':c.services_intro):'Your treatment menu shows automatically',`
+  +('services_intro' in c?sec('svcp','✂','Services page',c.services_intro?(cut(c.services_intro)):'Your treatment menu shows automatically',`
     <label><span>Intro text <span class="opt">optional – shown above your treatment menu. Prices and times come from the Services tab.</span></span><textarea name="services_intro" rows="5" maxlength="3000">${esc(c.services_intro||'')}</textarea></label>
     ${'services_style' in c?`<div class="svst"><span class="opt">How your Services page looks</span><label class="chkline"><input type="radio" name="services_style" value="categories"${c.services_style!=='list'?' checked':''}> <span><b>Category pages</b> – a box for each section, each with its own page (photo, what you offer, starting price). Edit them on the Services tab.</span></label><label class="chkline"><input type="radio" name="services_style" value="list"${c.services_style==='list'?' checked':''}> <span><b>Full price list</b> – every treatment with its price on one page</span></label></div>`:''}
     ${'show_prices' in c?`<label class="dv-tg"><input type="checkbox" name="show_prices"${c.show_prices!==false?' checked':''}><span class="dv-sw" aria-hidden="true"></span> Show prices on the services page <span class="opt">turn off to show treatments and times only</span></label>`:''}`):'')
-  +(BK.site&&BK.site.plan==='starter'&&!(BK.site.features||{}).no_badge&&!window.BOOKING_CONFIG.DEMO?sec('badge','✦','Website badge','“Powered by JE Design” shows in the corner of your website',`<p class="small" style="margin:0 0 12px">On the Starter plan a small “Powered by JE Design” badge sits in the bottom corner of your website. You can remove it for £3 a month, added to your monthly bill. It goes straight away.</p><a class="ab ab-pay" href="https://je-design.co.uk/account.html?add=nobadge#plan" target="_blank" rel="noopener">Remove the badge</a>`):'')
+  +(BK.site&&BK.site.plan==='starter'&&!(BK.site.features||{}).no_badge&&!window.BOOKING_CONFIG.DEMO?sec('badge','✦','Website badge','“Powered by JE Design” shows in the corner of your website',`<p class="small" style="margin:0 0 12px">On the Starter plan a small “Powered by JE Design” badge sits in the bottom corner of your website. You can remove it for £2 a month, added to your monthly bill. It goes straight away.</p><a class="ab ab-pay" href="https://je-design.co.uk/account.html?add=nobadge#plan" target="_blank" rel="noopener">Remove the badge</a>`):'')
   +sec('links','🔗','Booking buttons','Instagram, Facebook and Google: let clients book in one tap',(()=>{const o=location.origin,L=(S.services||S.svcs||[]).filter(x=>x.active!==false);
     const cp=(u,l)=>`<div class="lnk"><code>${esc(u)}</code><button type="button" class="ab ab-ns" data-copy="${esc(u)}">${l||'Copy'}</button></div>`;
     return `<p class="small" style="margin:0 0 10px">Your booking link: put it anywhere clients find you.</p>${cp(o+'/book.html','Copy link')}
@@ -513,7 +536,7 @@ function renderSettings(){
     ${'staff_texts' in c?`<h4 class="stf-h">Text alerts to you and your team</h4><p class="small" style="margin:0 0 6px">Every text counts towards your monthly allowance, so only switch on what you need.</p>
     <label class="chkline"><input type="checkbox" name="owner_texts"${c.owner_texts===true?' checked':''}> Text me about new bookings, cancellations and payments</label>
     ${S.staffOn?`<label class="chkline"><input type="checkbox" name="staff_texts"${c.staff_texts?' checked':''}> Text each team member about their own new bookings and cancellations <span class="opt">off by default, can use a lot of texts</span></label>`:''}`:''}`))
-  +(window.LBP?LBP.settings(sec):'')
+  +(window.LBP?LBP.settings(sec):'')+(window.LBG?LBG.settings(sec):'')
   +`<div class="savebar"><button class="primary">Save settings</button><p class="msg" id="setMsg" role="status"></p></div>`;
   $$('#setForm details').forEach(d=>d.addEventListener('toggle',()=>{S.openSec=S.openSec||{};S.openSec[d.dataset.sec]=d.open}));
   if(window.LBX&&LBX.importBox)LBX.importBox();else setTimeout(()=>{if(window.LBX)LBX.importBox()},800);
@@ -560,6 +583,7 @@ document.addEventListener('submit',async e=>{
   const f=e.target;if(!f.classList.contains('sed'))return;e.preventDefault();
   const m=$('.msg',f);m.textContent='Saving…';
   const row={name:f.name.value.trim()||'Untitled',mins:Math.min(600,Math.max(5,Math.round(+f.mins.value||30))),price:Math.max(0,+f.price.value||0),description:f.description.value.trim(),active:f.active.checked,price_from:f.price_from.checked,category:f.category.value};
+  if(f.photo_ask){row.photo_ask=f.photo_ask.value;row.photo_note=f.photo_note.value.trim()}
   if(f.rebook_weeks){row.rebook_weeks=Math.round(+f.rebook_weeks.value)||null;row.patch_test_days=Math.round(+f.patch_test_days.value)||null;row.is_patch_test=f.is_patch_test.checked}
   const {error}=await sb.from('services').update(row).eq('id',f.dataset.id);
   if(error){m.textContent='Couldn’t save';return}const sv=S.services.find(x=>x.id===f.dataset.id);Object.assign(sv,row);S.openSec=S.openSec||{};S.openSec['svc-'+(svcCats().some(c=>c[0]===row.category)?(row.category||'other'):'other')]=true;renderSvcs();const nf=document.querySelector('.sed[data-id="'+f.dataset.id+'"] .msg');if(nf)nf.textContent='Saved ✓';
@@ -618,7 +642,7 @@ function detailRow(b,ps,st,cols,rid){
   const payRows=ps.length?ps.map(p=>kv(esc(p.note||'Payment'),`${esc(money(p.amount))}${+p.tip?` + ${esc(money(p.tip))} tip`:''}${+p.reward?` <span class="bd-mu">(${esc(money(p.reward))} stamp-card reward)</span>`:''} <span class="bd-pill ${p.status==='paid'?'ok':p.status==='pending'?'due':'off'}">${p.status==='paid'?'Paid':p.status==='pending'?'Unpaid':'Cancelled'}</span>${p.status==='paid'&&p.paid_at?`<div class="bd-sm">${esc(stamp(p.paid_at))}</div>`:''}${p.status==='pending'&&p.url?`<div class="bd-pa"><button type="button" class="bd-btn sm" data-copy="${esc(p.code?location.origin+'/pay.html?c='+p.code:p.url)}">Copy pay link</button><button type="button" class="bd-btn sm warn" data-paycancel="${esc(p.id)}">Cancel request</button></div>`:''}`)).join(''):kv('Payments','<span class="bd-mu">None taken</span>');
   const texts=[`<span class="${b.confirmation_sent_at?'t-ok':'t-no'}">${b.confirmation_sent_at?'✓':'–'} Confirmation${b.confirmation_sent_at?' · '+esc(stamp(b.confirmation_sent_at)):''}</span>`,`<span class="${b.reminder_sent_at?'t-ok':'t-no'}">${b.reminder_sent_at?'✓':'–'} Reminder${b.reminder_sent_at?' · '+esc(stamp(b.reminder_sent_at)):''}</span>`].join('');
   return `<tr class="cx-more" id="${esc(rid)}" hidden><td colspan="${cols}"><div class="bd${isCx?' bd-cx':''}">
-    ${window.LBX?LBX.detail(b):''}
+    ${window.LBX?LBX.detail(b):''}${window.LBG?LBG.detail(b):''}
     <div class="bd-cols">
       <section class="bd-g"><h4>Client</h4><dl>
         ${kv('Name',esc(b.name))}
@@ -1019,7 +1043,7 @@ document.addEventListener('click',async e=>{
 const DEV_FEATS=[['Pages',[['page_gallery','Gallery page'],['page_about','About page'],['page_services','Services page'],['home_reviews','Reviews on the home page']]],
   ['Admin tabs',[['tab_clients','Clients tab'],['tab_reviews','Reviews tab'],['tab_services','Services tab']]],
   ['Features',[['payments','Online payments (Stripe links)'],['staff_accounts','Staff accounts (team, roles, Staff tab, “Who with?”)'],['phone_calendar','Phone calendar sync'],['app','Home-screen app']]]];
-DEV_FEATS.push(['Extras',[['colours','Owner can change colours'],['forms','Consultation forms & patch tests'],['rebooking','“Time to rebook” reminders'],['waitlist','Waiting list'],['vouchers','Gift vouchers'],['packages','Packages'],['reports','Accountant reports (£5 add-on)'],['offers','Offers to clients'],['loyalty','Stamp card'],['noshow','No-show protection (saved card)'],['take_payments','Card payments by QR code and text link (all plans)'],['staff_pay','Team pay (commission, wages, tips, chair rent)']]]);
+DEV_FEATS.push(['Extras',[['colours','Owner can change colours'],['forms','Consultation forms & patch tests'],['rebooking','“Time to rebook” reminders'],['waitlist','Waiting list'],['vouchers','Gift vouchers'],['packages','Packages'],['reports','Accountant reports (£5 add-on)'],['offers','Offers to clients'],['loyalty','Stamp card'],['noshow','No-show protection (saved card)'],['take_payments','Card payments by QR code and text link (all plans)'],['staff_pay','Team pay (commission, wages, tips, chair rent)'],['refer','Refer a friend'],['photos','Photos when booking'],['shop','Sell products (collect in salon)'],['insights','Owner insights']]]);
 const DEV_TEXTS=[['text_rebook','“Time to rebook” texts'],['text_waitlist','Waiting list texts'],['text_offer','Offer texts'],['text_confirm','Booking confirmations & cancellations'],['text_reminder','Appointment reminders'],['text_review','Rating requests'],['text_alerts','Alerts to owner & staff'],['text_payment','Payment links']];
 const planKeys=()=>DEV_FEATS.reduce((a,g)=>a.concat(g[1].map(x=>x[0])),[]);
 async function loadDev(){
@@ -1108,7 +1132,7 @@ document.addEventListener('click',async e=>{
     if(error){m.textContent='Couldn’t save: '+(error.message||error.code);return}
     S.dev=JSON.parse(JSON.stringify(data));S.devSaved=JSON.stringify(data);
     const site=Object.assign({},BK.site||{},{theme:data.theme,font:data.font,logo_url:data.logo_url,logo_dark_url:data.logo_dark_url,credit_text:data.credit_text,credit_url:data.credit_url,features:data.features,plan:data.plan,plan_name:(data.plans[data.plan]||{}).name||'',lock_name:data.lock_name});
-    BK.site=site;LBTheme.save(site);$$('#tabs [data-need]').forEach(a=>{a.hidden=!can(a.dataset.need)});renderDev();$('#dvMsg').textContent='Saved ✓ – live on the website now.';return}
+    BK.site=site;LBTheme.save(site);$$('#tabs [data-need]').forEach(a=>{a.hidden=!can(a.dataset.need)});$$('#tabs .tgrp').forEach(g=>{g.hidden=!$$('a[data-v]',g).some(a=>!a.hidden)});renderDev();$('#dvMsg').textContent='Saved ✓ – live on the website now.';return}
 });
 
 /* ---------- Phone calendar (My account) ---------- */
@@ -1195,15 +1219,33 @@ document.addEventListener('submit',async e=>{
 window.LBA={S,sb,esc,can,money,price,dur,hm,shortDate,stamp,longDate,localNow,note,searchClients:()=>searchClients(true),loadDay,reloadSvcs};
 function route(){
   if(!S.admin)return;
-  let v=(location.hash||'#diary').slice(1);
-  const need={extras:'admin',reports:'admin',clients:'f:tab_clients',services:'admin f:tab_services',settings:'owner',staff:'owner f:staff_accounts',reviews:'team f:tab_reviews',dev:'developer'};
-  if(!['diary','clients','reviews','services','settings','staff','account','dev','extras','reports'].includes(v)||(need[v]&&!can(need[v])))v='diary';
-  ['Diary','Clients','Reviews','Services','Settings','Staff','Account','Dev','Extras','Reports'].forEach(n=>{$('#v'+n).hidden=v!==n.toLowerCase()});
-  if(window.LBX){if(v==='extras')LBX.extras();if(v==='reports')LBX.reports()}
-  $$('#tabs a[data-v]').forEach(a=>{if(a.dataset.v===v)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
+  let v=(location.hash||'#diary').slice(1),sub='';
+  if(v.indexOf('-')>0){sub=v.split('-')[1];v=v.split('-')[0]}
+  if(v==='extras'&&sub&&window.LBX&&LBX.tab)LBX.tab(sub);
+  if(v==='staff'&&sub==='pay'){S.openSec=S.openSec||{};S.openSec.tpay=true}
+  const need={insights:'admin',extras:'admin',reports:'admin',clients:'f:tab_clients',services:'admin f:tab_services',settings:'owner',staff:'owner f:staff_accounts',reviews:'team f:tab_reviews',dev:'developer'};
+  if(!['diary','clients','reviews','services','settings','staff','account','dev','extras','reports','insights'].includes(v)||(need[v]&&!can(need[v])))v='diary';
+  ['Diary','Clients','Reviews','Services','Settings','Staff','Account','Dev','Extras','Reports','Insights'].forEach(n=>{$('#v'+n).hidden=v!==n.toLowerCase()});
+  if(window.LBX){if(v==='extras')LBX.extras();if(v==='reports')LBX.reports()}if(v==='insights'){if(window.LBG)LBG.insights();else setTimeout(()=>{if(window.LBG)LBG.insights()},700)}
+  {const all=$$('#tabs a[data-v]'),h=location.hash||'#diary',cur=all.filter(a=>a.getAttribute('href')===h)[0]||all.filter(a=>a.dataset.v===v&&!a.hidden)[0];
+   all.forEach(a=>{if(a===cur)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
+   $$('#tabs .tgrp').forEach(g=>g.classList.toggle('cur',!!(cur&&g.contains(cur))));if(window.LBNav)LBNav.close()}
+  {const t=$('#tabs'),c0=$('#tabs a[aria-current]'),cur=c0&&c0.closest('.tgrp')?c0.closest('.tgrp'):c0;if(t&&cur&&innerWidth<761)t.scrollLeft=cur.offsetLeft-t.clientWidth/2+cur.offsetWidth/2}
   if(v==='diary')loadDay();if(v==='clients'&&!$('#cList').innerHTML)searchClients(false);if(v==='services')renderSvcs();if(v==='settings')renderSettings();if(v==='staff')loadStaffTab();if(v==='account')renderAccount();if(v==='reviews')loadReviewsTab();if(v==='dev')loadDev();else if(S.dev&&window.LBTheme)LBTheme.apply(BK.site||{}); // drop unsaved theme previews
 }
 addEventListener('hashchange',route);
+// Grouped menu: each group opens a small themed drop-down (fixed-position, so it works inside the swipeable phone menu too)
+window.LBNav=(function(){
+  let open=null;
+  const close=()=>{if(!open)return;open.classList.remove('on');$('.tg-b',open).setAttribute('aria-expanded','false');open=null};
+  const show=g=>{close();open=g;g.classList.add('on');const b=$('.tg-b',g),m=$('.tg-m',g),r=b.getBoundingClientRect();b.setAttribute('aria-expanded','true');
+    m.style.top=Math.round(r.bottom+6)+'px';const w=m.offsetWidth||260;m.style.left=Math.round(Math.max(10,Math.min(r.left,innerWidth-w-10)))+'px'};
+  document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#tabs .tg-b');if(b){const g=b.parentNode;if(open===g)close();else show(g);return}
+    if(open&&!e.target.closest('.tg-m'))close();if(e.target.closest&&e.target.closest('.tg-m a'))close()});
+  document.addEventListener('keydown',e=>{if(e.key==='Escape')close()});
+  addEventListener('resize',close);addEventListener('scroll',close);
+  return {close};
+})();
 setInterval(()=>{if(S.admin&&!$('#vDiary').hidden&&document.visibilityState==='visible')loadDay()},60000);
 
 if(!sb)BK.notConfigured();else boot();

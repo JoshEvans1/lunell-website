@@ -67,15 +67,16 @@ function open(id) {
   box.hidden = false; document.body.classList.add('tp-open'); draw();
   box.scrollIntoView({ block: 'nearest' });
 }
-function due() { const b = P.cur, l = P.loy[b.client_key]; return Math.max(r2((+b.price || 0) - paidFor(b.id) - (P.useReward && l ? l.reward : 0)), 0); }
+const gOff = b => window.LBG ? LBG.payOff(b) : 0;
+function due() { const b = P.cur, l = P.loy[b.client_key]; return Math.max(r2((+b.price || 0) - paidFor(b.id) - (P.useReward && l ? l.reward : 0) - gOff(b)), 0); }
 function draw() {
   const b = P.cur, box = $('#takeBox'), l = P.loy[b.client_key], paid = paidFor(b.id);
   const who = b.staff_id && (S.team || []).find(p => p.id === b.staff_id);
   const usedHere = l && (l.usedOn || []).indexOf(b.id) >= 0;
   box.innerHTML = `<div class="tp-h"><div><b>Take payment</b><span>${esc(b.name)} · ${esc(b.service_name)} · ${hm(b.start_min)}${who ? ' with ' + esc(who.name) : ''}</span></div><button type="button" class="tp-x" data-tpclose aria-label="Close">×</button></div>
-    <div class="tp-sum"><div><span>Price</span><b>${esc(money(+b.price || 0))}</b></div>${paid ? `<div><span>Already paid</span><b>−${esc(money(paid))}</b></div>` : ''}${P.useReward && l ? `<div><span>Stamp card</span><b>−${esc(money(l.reward))}</b></div>` : ''}<div class="tp-due"><span>To pay</span><label><span class="tp-pd">£</span><input id="tpAmt" type="number" min="0" step="0.01" inputmode="decimal" value="${due().toFixed(2)}" aria-label="Amount to pay"></label></div></div>
+    <div class="tp-sum"><div><span>Price</span><b>${esc(money(+b.price || 0))}</b></div>${paid ? `<div><span>Already paid</span><b>−${esc(money(paid))}</b></div>` : ''}${P.useReward && l ? `<div><span>Stamp card</span><b>−${esc(money(l.reward))}</b></div>` : ''}${gOff(b) ? `<div><span>Refer a friend</span><b>−${esc(money(gOff(b)))}</b></div>` : ''}<div class="tp-due"><span>To pay</span><label><span class="tp-pd">£</span><input id="tpAmt" type="number" min="0" step="0.01" inputmode="decimal" value="${due().toFixed(2)}" aria-label="Amount to pay"></label></div></div>
     ${l && !usedHere ? (l.ready ? `<label class="tp-loy on"><input type="checkbox" id="tpRew"${P.useReward ? ' checked' : ''}> <span>🎁 <b>Stamp card full</b>: take ${esc(money(l.reward))} off today</span></label>`
-      : `<div class="tp-loy">${dots(l)}<span>Stamp card: <b>${l.stamps} of ${l.every}</b>. This visit adds a stamp once it’s marked done.</span></div>`) : usedHere ? '<div class="tp-loy">🎁 Stamp-card reward used on this visit.</div>' : ''}
+      : `<div class="tp-loy">${dots(l)}<span>Stamp card: <b>${l.stamps} of ${l.every}</b>. This visit adds a stamp once it’s marked done.</span></div>`) : usedHere ? '<div class="tp-loy">🎁 Stamp-card reward used on this visit.</div>' : ''}${window.LBG ? LBG.payLine(b) : ''}
     <div class="tp-ms" role="group" aria-label="How are they paying?">${methods().map(m => `<button type="button" class="tp-m${P.mode === m[0] ? ' on' : ''}" data-tpm="${m[0]}" aria-pressed="${P.mode === m[0]}"><span class="tp-mi" aria-hidden="true">${BK.icon(m[1], 24)}</span><b>${m[2]}</b><small>${m[3]}</small></button>`).join('')}</div>
     <div id="tpBody" class="tp-body">${body()}</div><p class="msg" id="tpMsg" role="status"></p>`;
   if (P.mode === 'reader') readers();
@@ -105,6 +106,7 @@ async function go(kind, btn) {
   if (kind !== 'cash' && amt < 0.3) { m.textContent = 'Card payments need to be at least £0.30.'; return; }
   btn.disabled = true; m.textContent = kind === 'reader' ? 'Sending to the card machine…' : 'Working…';
   try {
+    if (window.LBG) await LBG.payUse(b);
     if (kind === 'cash') {
       const tip = Math.max(0, r2(parseFloat($('#tpTip').value) || 0)), how = $('#tpHow').value;
       if (amt <= 0 && !tip && !reward) { m.textContent = 'Enter the amount they paid.'; btn.disabled = false; return; }
@@ -131,7 +133,7 @@ async function go(kind, btn) {
 }
 function waiting(id, html, check, reader) {
   $('#tpBody').innerHTML = html; $('#tpMsg').textContent = '';
-  $$('#takeBox .tp-m, #tpAmt, #tpRew').forEach(x => { x.disabled = true; });
+  $$('#takeBox .tp-m, #tpAmt, #tpRew, #tpRef').forEach(x => { x.disabled = true; });
   let n = 0; stopPoll();
   P.poll = setInterval(async () => {
     if (++n > 400 || $('#takeBox').hidden) return stopPoll();
@@ -362,7 +364,7 @@ document.addEventListener('change', e => { if (e.target.dataset && e.target.data
 
 // ---------- One icon style across the diary: swap the old text symbols for line icons ----------
 const GLYPH = { '✓': 'check', '✕': 'x', '↺': 'undo', '£': 'pound', '+': 'plus', '✦': 'sparkle', '★': 'star', '🎁': 'gift', '🛡': 'shield', '🔔': 'bell', '🔗': 'link' };
-const SECI = { biz: 'store', home: 'quote', me: 'smile', svcp: 'scissors', badge: 'badge', links: 'link', seo: 'search', soc: 'image', hrs: 'clock', rules: 'list', col: 'palette', sms: 'message', tips: 'card', loy: 'gift', noshow: 'shield', auto: 'bell', tpay: 'pound', stfnew: 'plus', imp: 'users' };
+const SECI = { mail: 'message', refer: 'gift', shop: 'bag', biz: 'store', home: 'quote', me: 'smile', svcp: 'scissors', badge: 'badge', links: 'link', seo: 'search', soc: 'image', hrs: 'clock', rules: 'list', col: 'palette', sms: 'message', tips: 'card', loy: 'gift', noshow: 'shield', auto: 'bell', tpay: 'pound', stfnew: 'plus', imp: 'users' };
 function iconize(root) {
   $$('.ai:not([data-i]), .ss-ic:not([data-i]):not(.stf-ic):not(img)', root).forEach(el => {
     el.setAttribute('data-i', '1'); if (el.querySelector('svg,img')) return;
@@ -370,10 +372,20 @@ function iconize(root) {
     if (n) el.innerHTML = BK.icon(n, 18);
   });
 }
-new MutationObserver(() => iconize(document.body)).observe(document.body, { childList: true, subtree: true });
+// Switch labels: keep the words together (one block beside the switch), so they wrap neatly on phones
+function tidyLabels(root) {
+  $$('label.dv-tg:not([data-tl]), label.chkline:not([data-tl]), .ss-b label.chk:not([data-tl])', root).forEach(l => {
+    l.setAttribute('data-tl', '1');
+    const kids = Array.prototype.slice.call(l.childNodes).filter(n => !(n.nodeType === 1 && (n.matches('input') || n.classList.contains('dv-sw'))));
+    if (!kids.some(n => n.nodeType === 3 && n.textContent.trim())) return;
+    const w = document.createElement('span'); w.className = 'tgx'; kids.forEach(n => w.appendChild(n)); l.appendChild(w);
+  });
+}
+new MutationObserver(() => { iconize(document.body); tidyLabels(document.body); }).observe(document.body, { childList: true, subtree: true });
+tidyLabels(document.body);
 iconize(document.body);
 
-window.LBP = { open, loadFor, badge, settings, settingsRow, staffFields, staffRow, teamPayBox, teamPay };
+window.LBP = { draw: () => P.cur && draw(), open, loadFor, badge, settings, settingsRow, staffFields, staffRow, teamPayBox, teamPay };
 // The diary may have drawn before this file loaded: draw it again with Take payment and stamp cards
 if (S.admin && S.day && !$("#vDiary").hidden) A.loadDay();
 })();

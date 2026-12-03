@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<script src="theme.js?v=20261203d"></script>
+<script src="theme.js?v=20261204a"></script>
 <link rel="manifest" href="app-site.webmanifest">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Lunell">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<script src="app.js?v=20261203d" defer></script>
+<script src="app.js?v=20261204a" defer></script>
 <title>Book online – Lunell Beauty</title>
 <meta name="description" content="Book your appointment online.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -20,7 +20,7 @@
 <meta name="theme-color" content="#ead9cc" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#6a5249" media="(prefers-color-scheme: dark)">
 <meta name="color-scheme" content="light dark">
-<link rel="stylesheet" href="style.css?v=20261203d">
+<link rel="stylesheet" href="style.css?v=20261204a">
 <script>
 /* Shows any loading problem on the page (helps with older browsers) */
 (function(){
@@ -48,6 +48,7 @@
   <section id="vBook" class="band wrap">
     <div>
       <p class="note movenote" id="moveNote" hidden></p>
+      <p class="note refnote" id="refNote" hidden></p>
       <div class="step"><h2><span class="n">1</span>Choose a service</h2><div id="svcList"><div class="skel" role="status" aria-label="Loading"><span class="sk-row"><i></i><i></i></span><span class="sk-row"><i></i><i></i></span><span class="sk-row"><i></i><i></i></span></div></div></div>
       <div class="step" id="whoStep" hidden><h2><span class="n">2</span>Who with?</h2><div id="whoList"></div></div>
       <div class="step"><h2><span class="n" id="nDay">2</span>Pick a day</h2>
@@ -62,10 +63,11 @@
         <label>Name<input name="cname" autocomplete="name" required maxlength="80"></label>
         <label>Mobile number<input name="cphone" type="tel" autocomplete="tel" inputmode="tel" required placeholder="07700 900123"></label>
         <label><span>Email <span class="opt">for your confirmation</span></span><input name="cemail" type="email" autocomplete="email" maxlength="120" required placeholder="you@example.com"></label>
+        <div class="phbox" id="phBox" hidden></div>
         <label><span>Notes <span class="opt">optional</span></span><textarea name="cnotes" rows="2" maxlength="500"></textarea></label>
         <label class="hp" aria-hidden="true">Website<input name="website" tabindex="-1" autocomplete="off"></label>
         <p class="note ptnote" id="ptNote" hidden></p>
-        <label class="chkline" id="offersOpt" hidden><input type="checkbox" name="coffers"> Send me offers and news now and then <span class="opt">you can stop any time</span></label>
+        <label class="chkline" id="offersOpt" hidden><input type="checkbox" name="coffers"> <span>Send me offers and news now and then <span class="opt">you can stop any time</span></span></label>
         <p class="small cardnote" id="cardNote" hidden></p>
         <button class="primary" id="bookBtn" disabled>Confirm booking</button>
         <p class="small" style="margin:0" id="txtNote">We'll text you a confirmation and a reminder before your appointment. <a href="privacy.html">Privacy</a></p>
@@ -77,8 +79,8 @@
 </main>
 <footer class="foot"><a href="vouchers.html">Gift vouchers</a> · <a href="privacy.html">Privacy</a> · <a href="admin.html">Owner login</a></footer>
 
-<script src="config.js?v=20261203d"></script>
-<script src="common.js?v=20261203d"></script>
+<script src="config.js?v=20261204a"></script>
+<script src="common.js?v=20261204a"></script>
 <script>
 (function(){
 "use strict";
@@ -160,11 +162,38 @@ function renderSum(){
   const rows=[['Service',s?s.name:'–']].concat(staffMode()&&s&&ableFor(s).length>1?[['With',whoName()]]:[]).concat([['Length',s?dur(s.mins):'–'],['Day',sel.date?longDate(sel.date):'–'],['Time',s&&t!=null?hm(t)+' – '+hm(t+(+s.mins)):'–'],['Price',s?price(s.price,s.price_from):'–']]);
   $('#sum').innerHTML=rows.map(([k,v])=>`<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join('');
   $('#bookBtn').disabled=!(s&&sel.date&&t!=null);
+  drawPhotos(s);
   // No-show protection: say up front that a card is needed, and what it could cost
   const c=S.cfg||{},m=c.noshow_mode,cn=$('#cardNote'),need=s&&m&&m!=='off'&&BK.feat('noshow')&&BK.feat('payments')&&(m==='all'||m==='new'||(m==='services'&&(c.noshow_services||[]).indexOf(s.id)>=0));
   if(cn){cn.hidden=!need;if(need){const fee=Math.round((+s.price||0)*(+c.noshow_pct||50))/100;cn.innerHTML=BK.icon('shield',16)+'<span>'+(m==='new'?'First visit? ':'')+'You’ll save a card to hold this booking. It’s <b>not charged</b> unless you miss it or cancel less than '+esc(c.cancel_cutoff_hours)+' hours before'+(fee?' (then '+esc(BK.money(fee))+')':'')+'.</span>'}
     $('#bookBtn').textContent=need&&m!=='new'?'Continue – save card':'Confirm booking'}
 }
+// Photos when booking (24_grow.sql): the owner picks which treatments ask for one
+S.photos=S.photos||[];
+function drawPhotos(s){
+  const box=$('#phBox');if(!box)return;const ask=s&&BK.feat('photos')&&s.photo_ask&&s.photo_ask!=='off'?s.photo_ask:'';
+  box.hidden=!ask;if(!ask){return}
+  box.innerHTML=`<span class="ph-l">${BK.icon('camera',18)} <b>Add a photo</b> <span class="opt">${ask==='required'?'needed for this treatment':'optional'}</span></span><span class="small">${esc(s.photo_note||'It helps us plan your appointment. Only the salon sees it.')}</span>
+    <div class="ph-row">${S.photos.map((u,i)=>`<span class="ph-th"><img src="${u}" alt="Your photo ${i+1}"><button type="button" data-phrm="${i}" aria-label="Remove photo ${i+1}">×</button></span>`).join('')}${S.photos.length<3?`<label class="ph-add">${BK.icon('plus',22)}<span>${S.photos.length?'Another':'Choose photo'}</span><input type="file" accept="image/*" id="phIn" hidden></label>`:''}</div>`}
+function shrinkData(file,max){return new Promise((res,rej)=>{const im=new Image(),u=URL.createObjectURL(file);im.onload=()=>{const sc=Math.min(1,max/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*sc);c.height=Math.round(im.height*sc);c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);res(c.toDataURL('image/jpeg',0.8))};im.onerror=()=>rej(new Error('Couldn’t read that photo – try another.'));im.src=u})}
+document.addEventListener('change',async e=>{if(e.target.id!=='phIn'||!e.target.files||!e.target.files[0])return;try{S.photos.push(await shrinkData(e.target.files[0],1280));S.photos=S.photos.slice(0,3)}catch(x){$('#bookMsg').textContent=x.message}drawPhotos(curSvc())});
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-phrm]');if(!b)return;S.photos.splice(+b.dataset.phrm,1);drawPhotos(curSvc())});
+// Refer a friend: a friend's link gives money off the first visit
+async function refInfo(){
+  const Q=new URLSearchParams(location.search);let code=(Q.get('ref')||'').trim();
+  try{if(code)localStorage.setItem('bk-ref',code);else code=localStorage.getItem('bk-ref')||''}catch(e){}
+  if(!code||!BK.feat('refer'))return;
+  const r=await sb.rpc('ref_info',{p_code:code});if(r.error||!r.data)return;
+  S.ref=code;const n=$('#refNote');n.hidden=false;n.innerHTML=`${BK.icon('gift',18)}<span><b>${esc(r.data.first_name)} has sent you ${esc(BK.money(+r.data.amount))} off</b> your first visit. It comes off when you pay in the salon.</span>`}
+async function shareBox(box,tok){
+  if(!box||!tok)return;const parts=[];
+  if(BK.feat('refer')){const r=await sb.rpc('my_ref',{t:tok});const d=r.data;if(d&&d.on&&d.code){const link=location.origin+'/book.html?ref='+encodeURIComponent(d.code);
+    parts.push(`<div class="refbox">${BK.icon('gift',22)}<div><b>Give a friend ${esc(BK.money(+d.amount))} off</b><span>Share your link. When they come in, you get ${esc(BK.money(+d.amount))} off your next visit too.</span><div class="linkrow"><input readonly value="${esc(link)}" aria-label="Your link"><button type="button" class="ghost sm" data-share="${esc(link)}">${navigator.share?'Share':'Copy'}</button></div></div></div>`)}}
+  if(BK.feat('shop')){try{if(sessionStorage.getItem('bk-shop')==='1')parts.push(`<a class="refbox shopbox" href="shop.html">${BK.icon('bag',22)}<div><b>Need aftercare?</b><span>Order products now and collect them at your appointment.</span></div></a>`)}catch(e){}}
+  box.innerHTML=parts.join('');box.hidden=!parts.length}
+document.addEventListener('click',async e=>{const b=e.target.closest&&e.target.closest('[data-share]');if(!b)return;const u=b.dataset.share;
+  if(navigator.share){try{await navigator.share({title:(S.cfg&&S.cfg.business_name)||'',text:'Book with my link and get money off your first visit:',url:u})}catch(x){}return}
+  try{await navigator.clipboard.writeText(u);b.textContent='Copied ✓'}catch(x){prompt('Copy your link:',u)}});
 function renderWho(){
   const svc=curSvc(),able=staffMode()&&svc?ableFor(svc):[];
   if(sel.who!=='any'&&!able.some(p=>p.id===sel.who))sel.who=able.length===1?able[0].id:'any';
@@ -195,7 +224,7 @@ async function load(){
   if(qd&&/^\d{4}-\d{2}-\d{2}$/.test(qd))sel.date=qd;
   if(qp)sel.who=qp;
   S.move=Q.get('m')||'';if(S.move){const mv=$('#moveNote');if(mv){mv.hidden=false;mv.innerHTML='<b>Moving your appointment.</b> Pick a new time – your old one is cancelled once the new one is booked.'}}
-  note('');render();await loadBusy();
+  note('');render();refInfo();await loadBusy();
   // Back from saving a card (no-show protection)
   const cs=Q.get('card'),ct=Q.get('t');
   if(cs&&ct){history.replaceState(null,'',location.pathname);
@@ -213,17 +242,20 @@ async function book(f){
   if(!name||!phone||!em){msg.textContent='Please add your name, mobile number and email.';return}
   if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)){msg.textContent='That email doesn’t look right – e.g. you@example.com.';return}
   if(!BK.ukPhone(phone)){msg.textContent='That mobile number doesn’t look right – e.g. 07700 900123.';return}
+  if(svc.photo_ask==='required'&&BK.feat('photos')&&!S.photos.length){msg.textContent='Please add a photo for this treatment.';return}
   btn.disabled=true;msg.textContent='Booking…';
   try{
-    const r=await call('book',{service_id:svc.id,staff_id:staffMode()?(sel.who||'any'):'',date:sel.date,start_min:sel.time,name,phone,email:f.cemail.value.trim(),notes:f.cnotes.value.trim(),website:f.website.value,offers:!!(f.coffers&&f.coffers.checked&&!$('#offersOpt').hidden),move:S.move||undefined});
+    const r=await call('book',{service_id:svc.id,staff_id:staffMode()?(sel.who||'any'):'',date:sel.date,start_min:sel.time,name,phone,email:f.cemail.value.trim(),notes:f.cnotes.value.trim(),website:f.website.value,offers:!!(f.coffers&&f.coffers.checked&&!$('#offersOpt').hidden),move:S.move||undefined,ref:S.ref||undefined,photos:(curSvc()&&curSvc().photo_ask&&curSvc().photo_ask!=='off'&&BK.feat('photos'))?S.photos:undefined});
+    if(S.ref){try{localStorage.removeItem('bk-ref')}catch(e){}S.ref='';$('#refNote').hidden=true}S.photos=[];
     if(r.my_token){try{localStorage.setItem('bk-my',r.my_token)}catch(e){}}
     if(r.card_url){try{localStorage.setItem('bk-me',JSON.stringify({name,phone,email:f.cemail.value.trim()}))}catch(e){}msg.textContent='Taking you to save your card securely…';location.href=r.card_url;return}
     const b=r.booking||{};
     const moved=!!(b.moved);S.move='';const mv=$('#moveNote');if(mv)mv.hidden=true;
     try{localStorage.setItem('bk-me',JSON.stringify({name,phone,email:f.cemail.value.trim()}))}catch(e){}
     f.cnotes.value='';msg.textContent='';
-    $('#done').innerHTML=`<p class="ok">${moved?'Appointment moved.':'You\'re booked in.'}</p><p>${esc(b.service||svc.name)}${b.staff?' with '+esc(b.staff):''}<br><b>${esc(longDate(sel.date))}, ${hm(sel.time)}–${hm(sel.time+(+svc.mins))}</b><br>${esc(price(svc.price,svc.price_from))}</p><p class="small">${r.texted?'We’ve texted you a confirmation with a link to cancel if you need to.':'Your booking is saved. If you need to change it, please get in touch.'}</p>`+BK.calButtons({title:(b.service||svc.name)+' – '+(S.cfg.business_name||''),date:sel.date,start_min:sel.time,end_min:sel.time+(+svc.mins),tz:S.cfg.timezone,location:S.cfg.address||'',details:b.staff?'With '+b.staff:'',token:b.token,manage:b.token?location.origin+'/cancel.html?t='+b.token:''})+(r.booking&&r.booking.forms?`<div class="note formnote"><span><b>One more thing:</b> please fill in your consultation form before your visit.</span><a class="btn primary" href="form.html?t=${esc(b.token)}">Fill in my form</a></div>`:'')+`<div id="appPromo" hidden></div><div class="done-acts">${r.my_token?'<a class="btn" href="my.html">See my bookings</a>':''}<button type="button" class="ghost" id="again">Book another</button></div>`;
+    $('#done').innerHTML=`<p class="ok">${moved?'Appointment moved.':'You\'re booked in.'}</p><p>${esc(b.service||svc.name)}${b.staff?' with '+esc(b.staff):''}<br><b>${esc(longDate(sel.date))}, ${hm(sel.time)}–${hm(sel.time+(+svc.mins))}</b><br>${esc(price(svc.price,svc.price_from))}</p><p class="small">${r.texted?'We’ve texted you a confirmation with a link to cancel if you need to.':'Your booking is saved. If you need to change it, please get in touch.'}</p>`+BK.calButtons({title:(b.service||svc.name)+' – '+(S.cfg.business_name||''),date:sel.date,start_min:sel.time,end_min:sel.time+(+svc.mins),tz:S.cfg.timezone,location:S.cfg.address||'',details:b.staff?'With '+b.staff:'',token:b.token,manage:b.token?location.origin+'/cancel.html?t='+b.token:''})+(r.booking&&r.booking.forms?`<div class="note formnote"><span><b>One more thing:</b> please fill in your consultation form before your visit.</span><a class="btn primary" href="form.html?t=${esc(b.token)}">Fill in my form</a></div>`:'')+`<div id="shareBox" hidden></div><div id="appPromo" hidden></div><div class="done-acts">${r.my_token?'<a class="btn" href="my.html">See my bookings</a>':''}<button type="button" class="ghost" id="again">Book another</button></div>`;
     if(window.LBApp&&LBApp.promo)LBApp.promo($('#appPromo'));
+    shareBox($('#shareBox'),r.my_token);
     f.hidden=true;$('#sum').hidden=true;$('#done').hidden=false;sel.time=null;loadBusy();
   }catch(err){msg.textContent=err.message;if(err.status===409){sel.time=null;loadBusy()}}
   finally{renderSum()}
