@@ -3,14 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<script src="theme.js?v=20261203m"></script>
+<script src="theme.js?v=20261203n"></script>
 <link rel="manifest" href="app-site.webmanifest">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Lunell">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<script src="app.js?v=20261203m" defer></script>
-<title>Book online – Lunell Beauty</title>
+<script src="app.js?v=20261203n" defer></script>
+<title>Book Online – Lunell Beauty</title>
 <meta name="description" content="Book your appointment online.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -20,7 +20,7 @@
 <meta name="theme-color" content="#ead9cc" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#6a5249" media="(prefers-color-scheme: dark)">
 <meta name="color-scheme" content="light dark">
-<link rel="stylesheet" href="style.css?v=20261203m">
+<link rel="stylesheet" href="style.css?v=20261203n">
 <script>
 /* Shows any loading problem on the page (helps with older browsers) */
 (function(){
@@ -79,8 +79,8 @@
 </main>
 <footer class="foot"><a href="vouchers.html">Gift vouchers</a> · <a href="privacy.html">Privacy</a> · <a href="admin.html">Owner login</a></footer>
 
-<script src="config.js?v=20261203m"></script>
-<script src="common.js?v=20261203m"></script>
+<script src="config.js?v=20261203n"></script>
+<script src="common.js?v=20261203n"></script>
 <script>
 (function(){
 "use strict";
@@ -205,7 +205,7 @@ function renderWho(){
   $('#whoList').innerHTML=`<div class="whos">`+card('any','<span class="who-ph who-any" aria-hidden="true">✦</span>','Anyone available','','Shares bookings between the team')
     +able.map(p=>card(p.id,face(p),p.name,stars(p),[p.job_title,p.bio].filter((x,i,a)=>x&&a.indexOf(x)===i).join(' · '))).join('')+`</div>`;
 }
-function render(){if(!S.cfg)return;header(S.cfg);document.title=(S.cfg.business_name||'Book')+' – book online';renderServices();renderWho();renderDates();renderTimes();renderSum();renderNotes()}
+function render(){if(!S.cfg)return;header(S.cfg);document.title='Book Online'+(S.cfg.business_name?' – '+S.cfg.business_name:'');renderServices();renderWho();renderDates();renderTimes();renderSum();renderNotes()}
 
 async function loadBusy(){
   if(!S.cfg)return;const now=localNow(S.cfg.timezone);

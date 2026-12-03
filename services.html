@@ -3,14 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<script src="theme.js?v=20261203m"></script>
+<script src="theme.js?v=20261203n"></script>
 <link rel="manifest" href="app-site.webmanifest">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Lunell">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<script src="app.js?v=20261203m" defer></script>
-<title>Services &amp; prices</title>
+<script src="app.js?v=20261203n" defer></script>
+<title>Services &amp; Prices – Lunell Beauty</title>
 <meta name="description" content="Treatments, prices and how long each one takes. Book online any time.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -20,7 +20,7 @@
 <meta name="theme-color" content="#ead9cc" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#6a5249" media="(prefers-color-scheme: dark)">
 <meta name="color-scheme" content="light dark">
-<link rel="stylesheet" href="style.css?v=20261203m">
+<link rel="stylesheet" href="style.css?v=20261203n">
 </head>
 <body class="home" data-feature="page_services">
 <header class="top band">
@@ -46,8 +46,8 @@
   </section>
 </main>
 <footer class="foot"><a href="book.html">Book online</a> · <a href="vouchers.html">Gift vouchers</a> · <a href="privacy.html">Privacy</a> · <a href="admin.html">Owner login</a></footer>
-<script src="config.js?v=20261203m"></script>
-<script src="common.js?v=20261203m"></script>
+<script src="config.js?v=20261203n"></script>
+<script src="common.js?v=20261203n"></script>
 <script>
 (function(){
 "use strict";
@@ -55,7 +55,7 @@ var BK=window.BK,$=BK.$,esc=BK.esc;
 async function load(){
   var r=await Promise.all([BK.sb.from('settings').select('*').eq('id',1).single(),BK.sb.from('services').select('*').eq('active',true).order('sort').order('name')]);
   var c=r[0].data,list=r[1].data||[];if(!c)return;
-  BK.header(c);document.title='Services & prices – '+(c.business_name||'');
+  BK.header(c);document.title='Services & Prices – '+(c.business_name||'');
   var intro=$('#intro');intro.innerHTML='';
   String(c.services_intro||'').split(/\n\s*\n/).map(function(p){return p.trim()}).filter(Boolean).forEach(function(p){var el=document.createElement('p');el.textContent=p;intro.appendChild(el)});
   intro.hidden=!intro.children.length;

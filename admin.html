@@ -3,15 +3,15 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<script src="theme.js?v=20261203m"></script>
+<script src="theme.js?v=20261203n"></script>
 <link rel="manifest" href="app-diary.webmanifest">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Lunell">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<script src="app.js?v=20261203m" defer></script>
+<script src="app.js?v=20261203n" defer></script>
 <meta name="robots" content="noindex">
-<title>Diary – owner</title>
+<title>Diary</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Jost:wght@300;400;500;600&display=swap" rel="stylesheet">
@@ -20,7 +20,7 @@
 <meta name="theme-color" content="#ead9cc" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#6a5249" media="(prefers-color-scheme: dark)">
 <meta name="color-scheme" content="light dark">
-<link rel="stylesheet" href="style.css?v=20261203m">
+<link rel="stylesheet" href="style.css?v=20261203n">
 <script>
 /* Shows any loading problem on the page (helps with older browsers) */
 (function(){
@@ -163,12 +163,12 @@
   </section>
 </main>
 
-<script src="config.js?v=20261203m"></script>
-<script src="common.js?v=20261203m"></script>
-<script src="extras.js?v=20261203m" defer></script>
-<script src="qr.js?v=20261203m" defer></script>
-<script src="pay.js?v=20261203m" defer></script>
-<script src="grow.js?v=20261203m" defer></script>
+<script src="config.js?v=20261203n"></script>
+<script src="common.js?v=20261203n"></script>
+<script src="extras.js?v=20261203n" defer></script>
+<script src="qr.js?v=20261203n" defer></script>
+<script src="pay.js?v=20261203n" defer></script>
+<script src="grow.js?v=20261203n" defer></script>
 <script>
 (function(){
 "use strict";
@@ -262,6 +262,7 @@ $('#signOut').addEventListener('click',async()=>{await sb.auth.signOut();showLog
 /* ---------- data ---------- */
 async function loadBase(){
   const [c,s]=await Promise.all([sb.from('settings').select('*').eq('id',1).single(),sb.from('services').select('*').order('sort').order('name')]);
+  if(c.data&&c.data.business_name)document.title='Diary – '+c.data.business_name;
   if(c.data){S.cfg=c.data;BK.bizName=S.cfg.business_name||'';$('#bizName').textContent=(S.cfg.business_name||'Diary')+' – diary'}
   S.services=s.data||[];
 }

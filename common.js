@@ -188,7 +188,10 @@ window.BK = (() => {
     }
     return data;
   }
+  // Tab titles: "Page Name – Business Name" on every page
+  var PAGE_T = { "privacy.html": "Privacy", "cancel.html": "Your Appointment", "paid.html": "Payment", "pay.html": "Pay", "form.html": "Consultation Form", "review.html": "Rate Your Visit", "voucher.html": "Gift Voucher", "vouchers.html": "Gift Vouchers", "shop.html": "Shop", "unsub.html": "Unsubscribe", "gallery.html": "Gallery", "my.html": "My Bookings" };
   function header(cfg) {
+    try { var pg = location.pathname.split("/").pop() || "index.html"; if (cfg && cfg.business_name && PAGE_T[pg]) document.title = PAGE_T[pg] + " – " + cfg.business_name; } catch (e) {}
     if (cfg && cfg.business_name) { window.BK.bizName = cfg.business_name; Array.prototype.forEach.call(document.querySelectorAll('img.lg-l[alt]'), function (i) { if (i.alt) i.alt = cfg.business_name; }); }
     const n = $("#bizName"); if (n) n.textContent = cfg.business_name || "Book an appointment";
     const t = $("#bizTag"); if (t) { const parts = String(cfg.tagline || "").split("·").map((x) => x.trim()).filter(Boolean); t.textContent = parts.length > 1 ? parts.map((x) => x.replace(/ /g, "\u00a0")).join("\u00a0· ") : (parts[0] || ""); }
@@ -322,7 +325,7 @@ window.BK = (() => {
     }
     if (CFG.NAME) each('img.lg-l[alt]', function (i) { if (/Lunell/.test(i.alt)) i.alt = CFG.NAME; });
     if (CFG.NAME) each('.foot a[href="index.html"]', function (a) { if (/Lunell/.test(a.textContent)) a.textContent = CFG.NAME; });
-    if (CFG.NAME && /Lunell/.test(document.title)) document.title = document.title.replace(/ – hair extensions, brows, lashes & spray tans/, "").replace(/Lunell Beauty/g, CFG.NAME);
+    if (CFG.NAME && /Lunell/.test(document.title)) document.title = document.title.replace(/ – Hair Extensions, Brows, Lashes & Spray Tans/i, "").replace(/Lunell Beauty/g, CFG.NAME);
     if (CFG.NAME) each('meta[name="apple-mobile-web-app-title"]', function (m) { if (/Lunell/.test(m.content)) m.content = CFG.NAME; });
     if (s.logo_url) {
       each('img.lg-l[src^="logo"]', function (i) { i.src = s.logo_url; });
