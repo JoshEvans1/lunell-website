@@ -247,7 +247,7 @@ window.BK = (() => {
   var BK = window.BK; if (!BK) return;
   var cached = window.LBTheme ? window.LBTheme.cached() : null;
   BK.site = cached;
-  // A feature not set on the site falls back to what its plan includes (texts and reports are paid extras below Pro)
+  // A feature not set on the site falls back to what its plan includes (texts and reports are paid extras below Studio)
   var PLAN_OFF = { starter: ["home_reviews", "tab_reviews", "payments", "staff_accounts", "phone_calendar", "app", "texts", "rebooking", "waitlist", "vouchers", "packages", "reports", "offers", "colours", "loyalty", "staff_pay", "refer", "photos", "shop", "noshow"], plus: ["payments", "noshow", "reports", "texts"] };
   BK.feat = function (k) { var st = BK.site, f = st && st.features; if (!f) return true; if (k in f) return f[k] !== false; var off = PLAN_OFF[st.plan]; return !(off && off.indexOf(k) >= 0); };
   // ---- Line icons (one style everywhere): BK.icon("card") ----
@@ -351,7 +351,7 @@ window.BK = (() => {
         sh.hidden = shOn !== "1"; pubNav.insertBefore(sh, bk2);
         if (shOn === null) BK.sb.from("settings").select("shop_on").eq("id", 1).single().then(function (r) { var v = !!(r && r.data && r.data.shop_on); try { sessionStorage.setItem("bk-shop", v ? "1" : "0"); } catch (e) {} sh.hidden = !v; var mb = document.querySelector('.bn-card a[href="shop.html"]'); if (mb) mb.hidden = !v; else if (v) { var c = document.querySelector(".bn-card .bn-staff"); if (c) { var x = document.createElement("a"); x.href = "shop.html"; x.innerHTML = "Shop" + BK.icon("chev", 18); c.parentNode.insertBefore(x, c); } } });
       }
-      // Anything that links to a switched-off page goes (e.g. "Gift vouchers" in the footer on Starter)
+      // Anything that links to a switched-off page goes (e.g. "Gift vouchers" in the footer on Solo)
       each('a[href="vouchers.html"]:not(.tab-vch), a[href="shop.html"]', function (a) { var k = /shop/.test(a.getAttribute("href")) ? "shop" : "vouchers"; if (!(BK.feat ? BK.feat(k) : on(k))) { a.hidden = true; var sib = a.previousSibling && a.previousSibling.nodeType === 3 ? a.previousSibling : (a.nextSibling && a.nextSibling.nodeType === 3 ? a.nextSibling : null); if (sib && /^\s*·\s*$/.test(sib.textContent)) sib.textContent = " "; } });
       each(".tab-vch", function (a) { a.hidden = !on("vouchers"); a.textContent = window.innerWidth < 600 ? "Vouchers" : on("packages") ? "Vouchers & packages" : "Gift vouchers"; });
       var bar = document.querySelector("header.top .bar");
@@ -376,7 +376,7 @@ window.BK = (() => {
       sheet.addEventListener("click", function (e) { if (e.target === sheet || (e.target.closest && e.target.closest(".bn-grab"))) { sheet.classList.remove("on"); setTimeout(function () { sheet.hidden = true; }, 200); } });
     }
     each("[data-pkgs]", function (el) { if (!on("packages")) el.hidden = true; });
-    // "Powered by JE Desigd" on the Starter plan's public pages (Plus and Pro don't show it)
+    // "Powered by JE Desigd" on the Solo plan's public pages (Team and Studio don't show it)
     var st = window.BK && window.BK.site, feats = (st && st.features) || {};
     var isDemo = !!(window.BOOKING_CONFIG && window.BOOKING_CONFIG.DEMO), isDiary = /\/admin(\.html)?$/.test(location.pathname);
     // Every page: public pages, booking, payments and the diary
