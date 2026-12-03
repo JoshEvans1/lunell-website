@@ -1581,11 +1581,10 @@ html[data-theme=dark] .rent-w.paid{background:#23331e;border-color:#4f6b45}html[
   .top .bar>.loginlink{top:12px}
   .top .bar>.brandlink{max-width:calc(100% - 150px)}
 }
-/* Phones: the powered-by badge shrinks to a small "JE." chip, hides while typing,
+/* Phones: the powered-by badge stays the full pill, hides while typing,
    and on the demos it's left out (the demo "Plans" button already carries the JE logo) */
 @media(max-width:600px){
-  #jePowered{padding:7px 9px}
-  #jePowered .jp-l{display:none}
+  #jePowered{right:10px;bottom:10px}
   body.typing #jePowered{opacity:0;pointer-events:none}
   body.is-demo #jePowered{display:none}
 }
