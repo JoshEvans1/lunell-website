@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<script src="theme.js?v=20261203n"></script>
+<script src="theme.js?v=20261203o"></script>
 <link rel="manifest" href="app-diary.webmanifest">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Lunell">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<script src="app.js?v=20261203n" defer></script>
+<script src="app.js?v=20261203o" defer></script>
 <meta name="robots" content="noindex">
 <title>Diary</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -20,7 +20,7 @@
 <meta name="theme-color" content="#ead9cc" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#6a5249" media="(prefers-color-scheme: dark)">
 <meta name="color-scheme" content="light dark">
-<link rel="stylesheet" href="style.css?v=20261203n">
+<link rel="stylesheet" href="style.css?v=20261203o">
 <script>
 /* Shows any loading problem on the page (helps with older browsers) */
 (function(){
@@ -38,7 +38,7 @@
 <body>
 <header class="top band">
   <div class="wrap">
-    <div class="bar"><h1 class="adminbrand"><img class="lg-l" src="logo.png" alt="Lunell Beauty" width="900" height="795"><img class="lg-d" src="logo-light.png" alt="" width="900" height="795"><span class="lbl">Diary</span><span class="sr" id="bizName">Diary</span></h1><a class="viewsite" href="index.html" target="_blank" rel="noopener">View website ↗</a><a class="mebtn" id="meBtn" href="#account" hidden></a><button class="signout" id="signOut" type="button" hidden>Sign out</button></div>
+    <div class="bar"><h1 class="adminbrand"><span class="bkl" aria-hidden="true"><span class="bkn" id="bkName"></span></span><span class="lbl">Diary</span><span class="sr" id="bizName">Diary</span></h1><a class="viewsite" href="index.html" target="_blank" rel="noopener">View website ↗</a><a class="mebtn" id="meBtn" href="#account" hidden></a><button class="signout" id="signOut" type="button" hidden>Sign out</button></div>
     <nav class="tabs" aria-label="Sections" id="tabs" hidden>
       <a href="#diary" data-v="diary" class="tab-top">Diary</a><div class="tgrp" data-g="clients"><button type="button" class="tg-b" aria-expanded="false" aria-haspopup="true">Clients<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button><div class="tg-m" role="menu"><a href="#clients" data-v="clients" data-need="f:tab_clients" role="menuitem"><b>Clients</b><small>Records, notes and history</small></a><a href="#reviews" data-v="reviews" data-need="team f:tab_reviews" role="menuitem"><b>Reviews</b><small>Star ratings from clients</small></a><a href="#extras-forms" data-v="extras" data-x="forms" data-need="admin f:forms" role="menuitem"><b>Forms</b><small>Consultation forms and patch tests</small></a><a href="#extras-waitlist" data-v="extras" data-x="waitlist" data-need="admin f:waitlist" role="menuitem"><b>Waiting list</b><small>People waiting for a space</small></a><a href="#extras-google" data-v="extras" data-x="google" data-need="admin" role="menuitem"><b>Google reviews</b><small>Ask happy clients for a review</small></a></div></div><div class="tgrp" data-g="money"><button type="button" class="tg-b" aria-expanded="false" aria-haspopup="true">Money<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button><div class="tg-m" role="menu"><a href="#insights" data-v="insights" data-need="p:money" role="menuitem"><b>Insights</b><small>How the business is doing</small></a><a href="#reports" data-v="reports" data-need="p:money f:reports" role="menuitem"><b>Reports</b><small>Takings for your accountant</small></a><a href="#pay" data-v="pay" data-need="p:pay f:staff_accounts f:staff_pay" role="menuitem"><b>Team pay</b><small>Commission, wages, tips and rent</small></a></div></div><div class="tgrp" data-g="sell"><button type="button" class="tg-b" aria-expanded="false" aria-haspopup="true">Sell<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button><div class="tg-m" role="menu"><a href="#extras-vouchers" data-v="extras" data-x="vouchers" data-need="admin f:vouchers" role="menuitem"><b>Gift vouchers</b><small>Sell and use vouchers</small></a><a href="#extras-packages" data-v="extras" data-x="packages" data-need="admin f:vouchers f:packages" role="menuitem"><b>Packages</b><small>Courses of treatments</small></a><a href="#extras-offers" data-v="extras" data-x="offers" data-need="admin f:offers" role="menuitem"><b>Offers</b><small>Gap offers and offers to clients</small></a><a href="#extras-shop" data-v="extras" data-x="shop" data-need="admin f:shop" role="menuitem"><b>Shop</b><small>Products to collect in person</small></a></div></div><div class="tgrp" data-g="setup"><button type="button" class="tg-b" aria-expanded="false" aria-haspopup="true">Setup<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button><div class="tg-m" role="menu"><a href="#services" data-v="services" data-need="p:services f:tab_services" role="menuitem"><b>Services</b><small>Treatments, prices and pages</small></a><a href="#staff" data-v="staff" data-need="p:team f:staff_accounts" role="menuitem"><b>Staff</b><small>Your team, logins and rotas</small></a><a href="#settings" data-v="settings" data-need="owner" role="menuitem"><b>Settings</b><small>Hours, payments, messages and more</small></a><a href="#diary-setup" data-v="diary" data-x="setup" data-need="owner" role="menuitem"><b>Setup helper</b><small>Get your site ready, step by step</small></a><a href="#dev" data-v="dev" data-need="developer" role="menuitem"><b>Developer</b><small>Switches and theme</small></a></div></div><a href="#account" data-v="account" class="tab-me" id="meTab">My account</a><a class="tab-book" href="index.html" target="_blank" rel="noopener">View website</a>
     </nav>
@@ -163,12 +163,12 @@
   </section>
 </main>
 
-<script src="config.js?v=20261203n"></script>
-<script src="common.js?v=20261203n"></script>
-<script src="extras.js?v=20261203n" defer></script>
-<script src="qr.js?v=20261203n" defer></script>
-<script src="pay.js?v=20261203n" defer></script>
-<script src="grow.js?v=20261203n" defer></script>
+<script src="config.js?v=20261203o"></script>
+<script src="common.js?v=20261203o"></script>
+<script src="extras.js?v=20261203o" defer></script>
+<script src="qr.js?v=20261203o" defer></script>
+<script src="pay.js?v=20261203o" defer></script>
+<script src="grow.js?v=20261203o" defer></script>
 <script>
 (function(){
 "use strict";
@@ -263,7 +263,7 @@ $('#signOut').addEventListener('click',async()=>{await sb.auth.signOut();showLog
 async function loadBase(){
   const [c,s]=await Promise.all([sb.from('settings').select('*').eq('id',1).single(),sb.from('services').select('*').order('sort').order('name')]);
   if(c.data&&c.data.business_name)document.title='Diary – '+c.data.business_name;
-  if(c.data){S.cfg=c.data;BK.bizName=S.cfg.business_name||'';$('#bizName').textContent=(S.cfg.business_name||'Diary')+' – diary'}
+  if(c.data){S.cfg=c.data;BK.bizName=S.cfg.business_name||'';$('#bizName').textContent=(S.cfg.business_name||'Diary')+' – diary';bkName();bkName()}
   S.services=s.data||[];
 }
 async function loadDay(){
@@ -612,6 +612,9 @@ function renderSettings(){
     <label>Take bookings up to<select name="booking_window_days">${opt([7,14,28,42,60,90,180],c.booking_window_days,v=>v+' days ahead')}</select></label>
     <label>Minimum notice<select name="min_notice_mins">${opt([0,30,60,120,240,720,1440],c.min_notice_mins,v=>v===0?'None':v<60?v+' minutes':v===60?'1 hour':v/60+' hours')}</select></label>
     <label>Clients can cancel online until<select name="cancel_cutoff_hours">${opt([0,2,6,12,24,48],c.cancel_cutoff_hours,v=>v===0?'The start time':v+' hours before')}</select></label></div>`)
+  +(!can('owner')?'':sec('logo','✎','Your logo',(BK.site&&BK.site.logo_url&&!/^data:/.test(BK.site.logo_url))?'Your logo is on your website':'Add your logo',`<div class="ownlogo"><div class="ol-box"><span class="opt">On light backgrounds</span><div class="ol-img">${BK.site&&BK.site.logo_url?`<img src="${esc(BK.site.logo_url)}" alt="Your logo">`:'<span class="small">Your business name shows until you add a logo</span>'}</div><label class="ab ab-ns upl">${BK.site&&BK.site.logo_url?'Change':'Upload your logo'}<input type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml" data-ownlogo="logo_url" hidden></label></div>
+    <div class="ol-box dark"><span class="opt">On dark backgrounds – optional</span><div class="ol-img">${BK.site&&(BK.site.logo_dark_url||BK.site.logo_url)?`<img src="${esc(BK.site.logo_dark_url||BK.site.logo_url)}" alt="Your logo on dark">`:'<span class="small">Uses your main logo</span>'}</div><label class="ab ab-ns upl">Upload a light version<input type="file" accept="image/png,image/webp,image/svg+xml" data-ownlogo="logo_dark_url" hidden></label></div></div>
+    <p class="small" style="margin:10px 0 0">It goes on your website, booking pages, emails and diary straight away. We also make your browser-tab icon and the icon on your clients' and team's phones from it. A PNG with a see-through background looks best.</p>${BK.site&&BK.site.logo_url&&!/^data:/.test(BK.site.logo_url)?'<p style="margin:8px 0 0"><button type="button" class="ab ab-ns" data-ownlogorm>Remove my logo</button></p>':''}<p class="small msg" id="olMsg" role="status"></p>`))
   +(!(BK.feat('colours')&&window.LBTheme&&can('admin'))?'':sec('col','◐','Colours',(((BK.site&&BK.site.theme)||{}).preset&&LBTheme.PRESETS[BK.site.theme.preset]?LBTheme.PRESETS[BK.site.theme.preset].name:'Your colours')+' · tap one to try it',`<div class="swgrid">${(LBTheme.allowed?LBTheme.allowed(BK.site&&BK.site.plan):Object.keys(LBTheme.PRESETS)).map(k=>{const P=LBTheme.PRESETS[k],on=((BK.site&&BK.site.theme)||{}).preset===k;return `<button type="button" class="swb${on?' on':''}" data-theme="${esc(k)}" aria-pressed="${on}"><span class="sws">${P.sw.map(c=>`<i style="background:${esc(c)}"></i>`).join('')}</span>${esc(P.name)}</button>`}).join('')}</div>
     <p class="small" style="margin:10px 0 0">Your website and diary change straight away. Want a colour that isn't here, or your exact brand colours? Ask JE Design.</p>`))
   +(!BK.feat('texts')?'':sec('sms','✉','Text messages','Reminder '+c.reminder_hours+' hours before'+('staff_texts' in c?(c.staff_texts?' · staff alerts on':' · staff alerts off'):''),`<div class="grid2">
@@ -636,7 +639,7 @@ $('#setForm').addEventListener('submit',async e=>{
   m.textContent='Saving…';
   const {data,error}=await sb.from('settings').update(row).eq('id',1).select().single();
   if(error){m.textContent='Couldn’t save: '+error.message;return}
-  S.cfg=data;renderSettings();$('#setMsg').textContent='Saved ✓';$('#bizName').textContent=(S.cfg.business_name||'Diary')+' – diary';
+  S.cfg=data;renderSettings();$('#setMsg').textContent='Saved ✓';$('#bizName').textContent=(S.cfg.business_name||'Diary')+' – diary';bkName();
 });
 
 // About photo: keep its shape, max 1400px
@@ -655,6 +658,35 @@ document.addEventListener('change',async e=>{
     S.cfg=data;S.openSec=S.openSec||{};S.openSec[sec]=true;renderSettings();const m2=$(col==='home_photo'?'#hpMsg':'#abMsg');if(m2)m2.textContent='Photo updated ✓'}
   catch(err){if(m)m.textContent='Photo: '+err.message}
 });
+// The business name at the top of the diary
+function bkName(){const n=$('#bkName');if(n)n.textContent=(S.cfg&&S.cfg.business_name)||BK.bizName||(window.BOOKING_CONFIG||{}).NAME||'Your business'}
+bkName();
+// Your logo (owner): upload it, make the phone/browser icon from it, put it live
+function iconFrom(file){return new Promise((res,rej)=>{const img=new Image(),u=window.URL.createObjectURL(file);
+  img.onload=()=>{const N=512,c=document.createElement('canvas');c.width=c.height=N;const x=c.getContext('2d');
+    const bg=getComputedStyle(document.body).backgroundColor||'#ffffff';x.fillStyle=(!bg||bg==='rgba(0, 0, 0, 0)')?'#ffffff':bg;x.fillRect(0,0,N,N);
+    const iw=img.naturalWidth||img.width||N,ih=img.naturalHeight||img.height||N,sc=Math.min(N*0.72/iw,N*0.72/ih);x.drawImage(img,(N-iw*sc)/2,(N-ih*sc)/2,iw*sc,ih*sc);
+    window.URL.revokeObjectURL(u);c.toBlob(b=>b?res(b):rej(new Error('couldn’t make the icon')),'image/png')};
+  img.onerror=()=>{window.URL.revokeObjectURL(u);rej(new Error('that file isn’t an image this browser can read – try a PNG or JPG'))};img.src=u})}
+function showLogo(s){$$('img.lg-l').forEach(i=>{if(s.logo_url)i.src=s.logo_url});$$('img.lg-d').forEach(i=>{if(s.logo_dark_url||s.logo_url)i.src=s.logo_dark_url||s.logo_url});
+  if(s.icon_url)$$('link[rel~="icon"],link[rel="apple-touch-icon"]').forEach(l=>{l.href=s.icon_url})}
+document.addEventListener('change',async e=>{const t=e.target;if(!t.hasAttribute||!t.hasAttribute('data-ownlogo')||!t.files||!t.files[0])return;
+  const key=t.getAttribute('data-ownlogo'),file=t.files[0],m=$('#olMsg');if(m)m.textContent='Uploading your logo…';
+  try{if(file.size>3*1024*1024)throw new Error('please use a file under 3MB');
+    if(!/^image\/(png|jpeg|webp|svg\+xml)$/.test(file.type))throw new Error('please use a PNG, JPG, WebP or SVG');
+    const ext=(file.type.split('/')[1]||'png').replace('svg+xml','svg').replace('jpeg','jpg'),ts=Date.now(),path='logos/'+key+'-'+ts+'.'+ext;
+    const up=await sb.storage.upload('brand',path,file,file.type);if(up.error)throw new Error(up.error.message||up.error.error||'Upload failed');
+    const url=sb.storage.publicUrl('brand',path),cur=BK.site||{};let icon=cur.icon_url||'';
+    if(key==='logo_url'){const ib=await iconFrom(file),ip='icons/icon-'+ts+'.png',iu=await sb.storage.upload('brand',ip,ib,'image/png');if(!iu.error)icon=sb.storage.publicUrl('brand',ip)}
+    const nx={logo_url:key==='logo_url'?url:(cur.logo_url||''),logo_dark_url:key==='logo_dark_url'?url:'',icon_url:icon};
+    const r=await sb.rpc('set_brand',{p_logo:nx.logo_url,p_logo_dark:nx.logo_dark_url,p_icon:nx.icon_url});if(r.error)throw new Error((r.error.message||'Couldn’t save').replace(/^.*?: /,''));
+    BK.site=Object.assign({},cur,nx);if(window.LBTheme&&LBTheme.save)LBTheme.save(BK.site);showLogo(BK.site);
+    S.openSec=S.openSec||{};S.openSec.logo=true;renderSettings();const m2=$('#olMsg');if(m2)m2.textContent='Your logo is live ✓'}
+  catch(err){if(m)m.textContent='Logo: '+err.message}finally{t.value=''}
+});
+document.addEventListener('click',async e=>{if(!e.target.closest('[data-ownlogorm]'))return;if(!confirm('Remove your logo? Your business name will show instead.'))return;
+  const r=await sb.rpc('set_brand',{p_logo:'',p_logo_dark:'',p_icon:''});if(r.error){alert((r.error.message||'Couldn’t remove it').replace(/^.*?: /,''));return}
+  BK.site=Object.assign({},BK.site,{logo_url:'',logo_dark_url:'',icon_url:''});if(window.LBTheme&&LBTheme.save)LBTheme.save(BK.site);location.reload()});
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-theme]');if(!b||!b.closest('#setForm'))return;
   const k=b.dataset.theme,r=await sb.rpc('set_theme',{p_preset:k});if(r.error){alert((r.error.message||'Couldn’t change colours').replace(/^.*?: /,''));return}
   BK.site=Object.assign({},BK.site,{theme:{preset:k}});if(window.LBTheme){LBTheme.apply({theme:{preset:k},font:BK.site.font});if(LBTheme.save)LBTheme.save(BK.site)}

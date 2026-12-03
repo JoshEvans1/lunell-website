@@ -193,7 +193,7 @@ window.BK = (() => {
   function header(cfg) {
     try { var pg = location.pathname.split("/").pop() || "index.html"; if (cfg && cfg.business_name && PAGE_T[pg]) document.title = PAGE_T[pg] + " – " + cfg.business_name; } catch (e) {}
     if (cfg && cfg.business_name) { window.BK.bizName = cfg.business_name; Array.prototype.forEach.call(document.querySelectorAll('img.lg-l[alt]'), function (i) { if (i.alt) i.alt = cfg.business_name; }); }
-    const n = $("#bizName"); if (n) n.textContent = cfg.business_name || "Book an appointment";
+    const n = $("#bizName"); if (n) n.textContent = cfg.business_name || "Book an appointment"; const bn = $("#bkName"); if (bn && cfg.business_name) bn.textContent = cfg.business_name;
     const t = $("#bizTag"); if (t) { const parts = String(cfg.tagline || "").split("·").map((x) => x.trim()).filter(Boolean); t.textContent = parts.length > 1 ? parts.map((x) => x.replace(/ /g, "\u00a0")).join("\u00a0· ") : (parts[0] || ""); }
     const c = $("#bizContact"); if (c) c.textContent = [cfg.address, cfg.phone].filter(Boolean).join("\u00a0· ");
   }
@@ -333,6 +333,8 @@ window.BK = (() => {
       each('.aph-empty img.lg-l', function (i) { i.src = s.logo_url; });
       each('.aph-empty img.lg-d', function (i) { i.src = s.logo_dark_url || s.logo_url; });
     }
+    // The owner's own icon (made from their logo) in the browser tab
+    if (s.icon_url) each('link[rel~="icon"], link[rel="apple-touch-icon"]', function (l) { l.href = s.icon_url; });
     // Menus and footers
     each('a[href="gallery.html"]', function (a) { if (!a.closest(".tab-book")) a.hidden = !on("page_gallery"); });
     each('a[href="services.html"]', function (a) { a.hidden = !on("page_services"); });
@@ -374,13 +376,13 @@ window.BK = (() => {
       sheet.addEventListener("click", function (e) { if (e.target === sheet || (e.target.closest && e.target.closest(".bn-grab"))) { sheet.classList.remove("on"); setTimeout(function () { sheet.hidden = true; }, 200); } });
     }
     each("[data-pkgs]", function (el) { if (!on("packages")) el.hidden = true; });
-    // "Powered by JE Design" on the Starter plan's public pages (Plus and Pro don't show it)
+    // "Powered by JE Desigd" on the Starter plan's public pages (Plus and Pro don't show it)
     var st = window.BK && window.BK.site, feats = (st && st.features) || {};
     var isDemo = !!(window.BOOKING_CONFIG && window.BOOKING_CONFIG.DEMO), isDiary = /\/admin(\.html)?$/.test(location.pathname);
     // Every page: public pages, booking, payments and the diary
     if (st && ((st.plan === "starter" && feats.no_badge !== true) || isDemo || isDiary) && !document.getElementById("jePowered")) { // the diary shows it on every plan (only the business sees it)
       // always bottom right, on every page
-      var pw = document.createElement("a"); pw.id = "jePowered"; pw.href = "https://je-design.co.uk/?ref=" + encodeURIComponent(location.hostname); pw.target = "_blank"; pw.rel = "noopener";
+      var pw = document.createElement("a"); pw.id = "jePowered"; pw.href = "https://booked.je-design.co.uk/?ref=" + encodeURIComponent(location.hostname); pw.target = "_blank"; pw.rel = "noopener";
       pw.innerHTML = '<span class="jp-l">Powered by </span><b>JE<i>.</i><span class="jp-l"> Design</span></b>'; document.body.appendChild(pw);
       if (isDemo) document.body.classList.add("is-demo");
       // Phones: hide while typing so it never sits over a form box or the keyboard
@@ -394,12 +396,12 @@ window.BK = (() => {
     each(".foot", function (ft) {
       var old = ft.querySelector(".credit"); if (old) { if (old.previousSibling && old.previousSibling.nodeType === 3) ft.removeChild(old.previousSibling); ft.removeChild(old); }
       // "Website by JE Design" in every customer site's footer, linking back with ?ref=their-domain
-      var ctext = s.credit_text || "Website by JE Design", curl = /^https?:\/\//.test(s.credit_url || "") ? s.credit_url : "https://je-design.co.uk";
+      var ctext = s.credit_text || "Website by JE Design", curl = /^https?:\/\//.test(s.credit_url || "") ? s.credit_url : "https://booked.je-design.co.uk";
       if (/je-design\.co\.uk/.test(curl) && !/[?&]ref=/.test(curl)) curl += (curl.indexOf("?") < 0 ? "?" : "&") + "ref=" + encodeURIComponent(location.hostname);
       var el = document.createElement("a");
       el.className = "credit"; el.href = curl; el.target = "_blank"; el.rel = "noopener";
-      // The usual credit is the "Powered by JE Design" button, on the right of the footer
-      if (!s.credit_text || /JE Design/i.test(ctext)) { el.className = "credit credit-pill"; el.innerHTML = "Powered by <b>JE<i>.</i> Design</b>"; el.setAttribute("aria-label", "Powered by JE Design"); }
+      // The usual credit is the "Powered by JE Desigd" button, on the right of the footer
+      if (!s.credit_text || /JE (Design|Booked)/i.test(ctext)) { el.className = "credit credit-pill"; el.innerHTML = "Powered by <b>JE<i>.</i> Design</b>"; el.setAttribute("aria-label", "Powered by JE Design"); }
       else el.textContent = ctext;
       if (!ft.querySelector(".foot-l")) { var l = document.createElement("span"); l.className = "foot-l"; while (ft.firstChild) l.appendChild(ft.firstChild); ft.appendChild(l); }
       var tail = ft.querySelector(".foot-l").lastChild; while (tail && tail.nodeType === 3 && /^\s*·?\s*$/.test(tail.nodeValue)) { var pv = tail.previousSibling; tail.parentNode.removeChild(tail); tail = pv; }
@@ -418,7 +420,7 @@ window.BK = (() => {
     var c = r[0] && r[0].data;
     if (!c) return cached; // not set up yet (14_platform.sql) – keep Lunell's defaults
     var team = r[1] && Array.isArray(r[1].data) ? r[1].data.length : 1;
-    var site = { theme: c.theme, font: c.font, logo_url: c.logo_url, logo_dark_url: c.logo_dark_url, credit_text: c.credit_text, credit_url: c.credit_url,
+    var site = { theme: c.theme, font: c.font, logo_url: c.logo_url, logo_dark_url: c.logo_dark_url, icon_url: c.icon_url, credit_text: c.credit_text, credit_url: c.credit_url,
       features: c.features, plan: c.plan, plan_name: (c.plans && c.plans[c.plan] && c.plans[c.plan].name) || "", lock_name: !!c.lock_name, search_visible: c.search_visible === true, max_staff: c.max_staff == null ? null : +c.max_staff, about_label: team > 1 ? "About us" : "About me" };
     BK.site = site;
     if (window.LBTheme) window.LBTheme.save(site);

@@ -1,6 +1,7 @@
 // JE Design demo mode: a pretend database that lives in the visitor's browser.
 // Loaded instead of a real database on demo-*.je-design.co.uk. Everything resets on refresh.
 window.BKDemo = (function () {
+  var DEMO_FILES = {};
   var TODAY = new Date(); TODAY.setHours(12, 0, 0, 0);
   function iso(d) { return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); }
   function addD(n) { var d = new Date(TODAY); d.setDate(d.getDate() + n); return iso(d); }
@@ -299,6 +300,7 @@ window.BKDemo = (function () {
       use_package: function (a) { var c = db.client_packages.filter(function (x) { return x.id === a.p_id; })[0]; if (!c || c.sessions_left < 1) throw new Error("No sessions left on that package"); c.sessions_left--; if (!c.sessions_left) c.status = "used"; return c.sessions_left; },
       voucher_info: function (a) { var v = db.vouchers.filter(function (x) { return x.token === a.t; })[0]; return v ? Object.assign({ business: db.settings[0].business_name }, v) : null; },
       set_theme: function (a) { db.site_config[0].theme = { preset: a.p_preset }; return true; },
+      set_brand: function (a) { var c = db.site_config[0]; c.logo_url = a.p_logo || ""; c.logo_dark_url = a.p_logo_dark || ""; c.icon_url = a.p_icon || ""; return true; },
       texts_left: function () { return { used: 42, cap: 150, on: db.site_config[0].features.texts !== false }; },
       unsubscribe: function () { return true; },
       set_staff_hours: function (a) { var p = db.staff.filter(function (x) { return x.id === a.p_staff; })[0]; if (p) { p.work_hours = a.p_hours; p.breaks = a.p_breaks || []; p.outside_hours = !!a.p_outside; } return !!p; },
@@ -373,7 +375,7 @@ window.BKDemo = (function () {
         signOut: function () { session = null; try { sessionStorage.removeItem("demo-session"); sessionStorage.setItem("demo-out", "1"); } catch (e) {} if (/admin(\.html)?$/.test(location.pathname)) setTimeout(function () { location.reload(); }, 0); return Promise.resolve({ error: null }); },
         updateUser: function () { return Promise.resolve({ data: null, error: { message: "Passwords can't be changed in the demo" } }); }
       },
-      storage: { upload: function () { return Promise.resolve({ data: null, error: { message: "Uploads are switched off in the demo" } }); }, publicUrl: function () { return ""; }, sign: function () { return Promise.resolve(null); }, remove: function () { return Promise.resolve(true); } }
+      storage: { upload: function (b, path, body) { if (/^(logos|icons)\//.test(path || "") && body && window.URL && URL.createObjectURL) { DEMO_FILES[path] = URL.createObjectURL(body); return Promise.resolve({ data: { path: path }, error: null }); } return Promise.resolve({ data: null, error: { message: "Uploads are switched off in the demo" } }); }, publicUrl: function (b, path) { return DEMO_FILES[path] || ""; }, sign: function () { return Promise.resolve(null); }, remove: function () { return Promise.resolve(true); } }
     };
   }
 
