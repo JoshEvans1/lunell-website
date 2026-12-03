@@ -99,7 +99,7 @@ function settings(sec) {
   if (feat('shop')) out.push(sec('shop', '🛍', 'Shop', c.shop_on ? 'On your website · clients pay online and collect' : 'Off · sell aftercare and products online', `
     <label class="dv-tg"><input type="checkbox" data-cfg="shop_on"${c.shop_on ? ' checked' : ''}><span class="dv-sw" aria-hidden="true"></span> Show a Shop page on my website</label>
     <label style="margin-top:10px"><span>Note on the shop page</span><input data-cfg="shop_note" data-txt maxlength="200" value="${esc(c.shop_note || '')}"></label>
-    <p class="small" style="margin:8px 0 0">Add your products on the <a href="#extras" data-gshoptab>Extras tab → Shop</a>. Clients pay by card online and collect in the salon; paid orders show in the diary next to their appointment.${feat('payments') || feat('take_payments') ? '' : ' Card payments need to be switched on first.'}</p>`));
+    <p class="small" style="margin:8px 0 0">Add your products on the <a href="#extras" data-gshoptab>Extras tab → Shop</a>. Clients pay by card online and collect in person; paid orders show in the diary next to their appointment.${feat('payments') || feat('take_payments') ? '' : ' Card payments need to be switched on first.'}</p>`));
   return out.join('');
 }
 

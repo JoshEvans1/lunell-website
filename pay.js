@@ -233,19 +233,33 @@ document.addEventListener('click', async e => {
   t.disabled = false;
 });
 
-// ---------- Staff: pay settings per person + Team pay ----------
+// ---------- Team pay: its own page, and its own table (staff_pay) that only people allowed to see pay can read ----------
+// Before 27_roles_and_pay.sql is run, pay still lives on the staff table and only owners see it.
+const PAY_KEYS = ['pay_type', 'commission_pct', 'hourly_rate', 'rent_amount', 'rent_period'];
+const canPay = () => can('p:pay') && feat('staff_pay');
+async function loadPay() {
+  const r = await sb.from('staff_pay').select('*');
+  P.payTable = !r.error; P.payMap = {};
+  (r.data || []).forEach(x => { P.payMap[x.staff_id] = x; });
+}
+function withPay(p) {
+  if (!P.payTable) return p;
+  const x = P.payMap[p.id] || {}, o = Object.assign({}, p);
+  o.pay_type = x.pay_type || 'none'; o.commission_pct = +x.commission_pct || 0; o.hourly_rate = +x.hourly_rate || 0; o.rent_amount = +x.rent_amount || 0; o.rent_period = x.rent_period || 'week';
+  return o;
+}
 const PAYT = { none: 'Not tracked', commission: 'Commission on services', hourly: 'Hourly wage', both: 'Hourly wage + commission', rent: 'Rents a chair (self-employed)' };
 function staffFields(p) {
-  if (!('pay_type' in p) || !can('owner') || !feat('staff_pay')) return '';
+  if (!('pay_type' in p) || !canPay()) return '';
   const t = p.pay_type || 'none';
   const sum = t === 'none' ? 'Not tracked' : t === 'rent' ? 'Chair rent ' + money(+p.rent_amount) + ' a ' + p.rent_period : [t !== 'commission' ? money(+p.hourly_rate) + '/hour' : '', t !== 'hourly' ? (+p.commission_pct) + '% commission' : ''].filter(Boolean).join(' + ');
-  return `<details class="stsec" data-st="pay-${esc(p.id)}"${S.openSt && S.openSt['pay-' + p.id] ? ' open' : ''}><summary><b>Pay</b><span class="small">${esc(sum)}</span></summary><div class="stsec-b"><div class="grid2 stf-pay" data-pt="${esc(t)}">
+  return `<details class="sset" data-sec="pay-${esc(p.id)}"${P.openPay && P.openPay[p.id] ? ' open' : ''}><summary><span class="ss-ic" aria-hidden="true">${esc((p.name || '?').charAt(0))}</span><span class="ss-t">${esc(p.name)}<span class="ss-h">${esc((p.job_title ? p.job_title + ' · ' : '') + sum)}</span></span><span class="ss-ar" aria-hidden="true"></span></summary><div class="ss-b"><form class="payf" data-id="${esc(p.id)}"><div class="grid2 stf-pay" data-pt="${esc(t)}">
     <label class="full">How ${esc(p.name)} is paid<select name="pay_type">${Object.keys(PAYT).map(k => `<option value="${k}"${t === k ? ' selected' : ''}>${PAYT[k]}</option>`).join('')}</select></label>
     <label class="pp-h"><span>Hourly rate</span><span class="tp-in"><span>£</span><input name="hourly_rate" type="number" min="0" step="0.01" value="${esc(+p.hourly_rate || 0)}"></span></label>
     <label class="pp-c"><span>Commission <span class="opt">% of their services</span></span><span class="tp-in"><input name="commission_pct" type="number" min="0" max="100" step="0.5" value="${esc(+p.commission_pct || 0)}"><span>%</span></span></label>
     <label class="pp-r"><span>Chair rent</span><span class="tp-in"><span>£</span><input name="rent_amount" type="number" min="0" step="1" value="${esc(+p.rent_amount || 0)}"></span></label>
     <label class="pp-r">Paid every<select name="rent_period"><option value="week"${p.rent_period !== 'month' ? ' selected' : ''}>Week</option><option value="month"${p.rent_period === 'month' ? ' selected' : ''}>Month</option></select></label>
-    <p class="small full" style="margin:0">Hours come from their working hours on the rota (minus breaks and time off). Tips are always theirs. Only owners can see this.</p></div></div></details>`;
+    <p class="small full" style="margin:0">Hours come from their working hours on the rota (minus breaks and time off). Tips are always theirs. Only people with Team pay can see this.</p></div><div class="savebar"><button class="primary">Save ${esc(p.name)}’s pay</button><span class="msg"></span></div></form></div></details>`;
 }
 function staffRow(f) {
   if (!f.pay_type) return {};
@@ -273,7 +287,8 @@ function monthOpts() { const now = A.localNow(S.cfg.timezone).date, out = []; le
 const monthName = m => new Date(m + '-01T12:00:00Z').toLocaleDateString('en-GB', { month: 'long', year: 'numeric', timeZone: 'UTC' });
 async function teamPay() {
   const box = $('#teamPay'); if (!box) return;
-  const ppl = (S.staffAll || []).filter(p => p.active && p.role !== 'developer');
+  if (P.payMap == null) await loadPay();
+  const ppl = (S.staffAll || []).filter(p => p.active && p.role !== 'developer').map(withPay);
   P.tpMonth = P.tpMonth || A.localNow(S.cfg.timezone).date.slice(0, 7);
   const from = P.tpMonth + '-01', last = new Date(Date.UTC(+P.tpMonth.slice(0, 4), +P.tpMonth.slice(5, 7), 0)), to = ymd(last);
   box.innerHTML = '<p class="small">Working it out…</p>';
@@ -308,7 +323,7 @@ async function teamPay() {
     <div class="tp-sum">
       ${staff.length ? `<div class="tp-k"><span>To pay your team</span><b>${esc(money(sum(staff, 'total')))}</b><small>wages, commission and tips</small></div>` : ''}
       ${renters.length ? `<div class="tp-k tp-in"><span>Chair rent received</span><b>${esc(money(rentIn))}</b><small>of ${esc(money(rentAll))} for the month</small></div>
-      <div class="tp-k${owedNow ? ' tp-owe' : ' tp-ok'}"><span>${owedNow ? 'Rent owed so far' : 'Rent all paid so far'}</span><b>${esc(money(owedNow))}</b><small>${owedNow ? 'for weeks already started' : 'nothing overdue'}</small></div>` : ''}
+      <div class="tp-k${owedNow ? ' tp-owe' : ' tp-ok'}"><span>Rent overdue</span><b>${owedNow ? esc(money(owedNow)) : 'None'}</b><small>${owedNow ? 'for weeks already started' : 'everyone’s paid so far'}</small></div>` : ''}
     </div>
     ${staff.length ? `<h4 class="tp-h">Your team’s pay <small>money going out</small></h4>
     <div class="mt-wrap"><table class="mtab tp"><thead><tr><th>Team member</th><th class="mn">Services done</th><th class="mn">Commission</th><th class="mn">Hours</th><th class="mn">Wages</th><th class="mn">Tips</th><th class="mn">To pay</th></tr></thead><tbody>
@@ -330,7 +345,7 @@ function csv() {
   const a = document.createElement('a'); a.href = 'data:text/csv;charset=utf-8,' + encodeURIComponent(lines.join('\n')); a.download = 'team-pay-' + P.tpMonth + '.csv'; document.body.appendChild(a); a.click(); a.remove();
 }
 function teamPayBox() {
-  if (!can('owner') || !feat('staff_pay') || !(S.staffAll || []).some(p => 'pay_type' in p)) return '';
+  if (!canPay() || !(P.payTable || (S.staffAll || []).some(p => 'pay_type' in p))) return '';
   return `<details class="sset tpaybox" data-sec="tpay"${S.openSec && S.openSec.tpay ? ' open' : ''}><summary><span class="ss-ic" aria-hidden="true">£</span><span class="ss-t">Team pay<span class="ss-h">Commission, wages from the rota, tips and chair rent</span></span><span class="ss-ar" aria-hidden="true"></span></summary><div class="ss-b" id="teamPay"></div></details>`;
 }
 document.addEventListener('toggle', e => { if (e.target.dataset && e.target.dataset.sec === 'tpay' && e.target.open) teamPay(); }, true);
@@ -339,7 +354,7 @@ document.addEventListener('click', async e => {
   const t = e.target.closest && e.target.closest('[data-tpcsv],[data-tpprint],[data-rentpay],[data-rentun],[data-tpsetup]'); if (!t) return;
   if (t.hasAttribute('data-tpcsv')) return csv();
   if (t.hasAttribute('data-tpprint')) { document.body.classList.add('tp-printing'); window.print(); setTimeout(() => document.body.classList.remove('tp-printing'), 500); return; }
-  if (t.dataset.tpsetup) { S.openSec['stf-' + t.dataset.tpsetup] = true; S.openSt = S.openSt || {}; S.openSt['pay-' + t.dataset.tpsetup] = true; S.stfOnly = t.dataset.tpsetup; document.dispatchEvent(new CustomEvent('lb-staff-redraw')); return; }
+  if (t.dataset.tpsetup) { P.openPay = P.openPay || {}; P.openPay[t.dataset.tpsetup] = true; payPage(); setTimeout(() => { const d = document.querySelector('details[data-sec="pay-' + t.dataset.tpsetup + '"]'); if (d) d.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 50); return; }
   t.disabled = true;
   const r = t.dataset.rentpay ? await sb.from('rent_payments').insert({ staff_id: t.dataset.rentpay, period: t.dataset.period, amount: +t.dataset.amt }) : await sb.from('rent_payments').delete().eq('id', t.dataset.rentun);
   if (r.error) { A.note('Couldn’t save: ' + r.error.message); t.disabled = false; return; }
@@ -403,7 +418,28 @@ new MutationObserver(() => { iconize(document.body); tidyLabels(document.body); 
 tidyLabels(document.body);
 iconize(document.body);
 
-window.LBP = { draw: () => P.cur && draw(), open, loadFor, badge, settings, settingsRow, staffFields, staffRow, teamPayBox, teamPay };
+// The Team pay page: totals for the month, then how each person is paid
+async function payPage() {
+  const box = $('#payBox'); if (!box) return;
+  if (!canPay()) { box.innerHTML = '<p class="empty">Ask the owner if you need to see team pay.</p>'; return; }
+  box.innerHTML = '<p class="small">Loading…</p>';
+  if (A.loadTeam && !S.staffAll) await A.loadTeam();
+  await loadPay();
+  S.openSec = S.openSec || {}; S.openSec.tpay = true;
+  const ppl = (S.staffAll || []).filter(p => p.active && p.role !== 'developer').map(withPay);
+  box.innerHTML = teamPayBox() + '<h3 class="sec" style="margin:26px 0 10px">How each person is paid</h3>' + (ppl.map(staffFields).join('') || '<p class="empty">Add your team on the Staff tab first.</p>');
+  teamPay();
+}
+document.addEventListener('submit', async e => {
+  const f = e.target; if (!f.classList || !f.classList.contains('payf')) return; e.preventDefault();
+  const id = f.dataset.id, row = staffRow(f), m = $('.msg', f); m.textContent = 'Saving…';
+  const r = P.payTable ? await sb.from('staff_pay').upsert(Object.assign({ staff_id: id }, row)) : await sb.from('staff').update(row).eq('id', id);
+  if (r.error) { m.textContent = 'Couldn’t save: ' + (r.error.message || r.error.code); return; }
+  if (P.payTable) P.payMap[id] = Object.assign({ staff_id: id }, row); else { const p = (S.staffAll || []).find(x => x.id === id); if (p) Object.assign(p, row); }
+  P.openPay = P.openPay || {}; P.openPay[id] = true; await payPage();
+  const f2 = document.querySelector('.payf[data-id="' + id + '"] .msg'); if (f2) f2.textContent = 'Saved ✓';
+});
+window.LBP = { draw: () => P.cur && draw(), open, loadFor, badge, settings, settingsRow, staffFields, staffRow, teamPayBox, teamPay, payPage };
 // The diary may have drawn before this file loaded: draw it again with Take payment and stamp cards
 if (S.admin && S.day && !$("#vDiary").hidden) A.loadDay();
 })();

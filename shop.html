@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<script src="theme.js?v=20261204c"></script>
+<script src="theme.js?v=20261203m"></script>
 <link rel="manifest" href="app-site.webmanifest">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Lunell">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<script src="app.js?v=20261204c" defer></script>
+<script src="app.js?v=20261203m" defer></script>
 <title>Shop – Lunell Beauty</title>
 <link rel="icon" href="favicon.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -18,7 +18,7 @@
 <meta name="color-scheme" content="light dark">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500&family=Jost:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=20261204c">
+<link rel="stylesheet" href="style.css?v=20261203m">
 </head>
 <body data-feature="shop">
 <header class="top band">
@@ -28,14 +28,14 @@
   </div>
 </header>
 <main class="band wrap">
-  <section class="shp-head"><p class="eyebrow">Shop</p><h2 class="shp-t">Take the salon home</h2><p id="shNote" class="small">Pay online now and collect it at your next appointment.</p></section>
+  <section class="shp-head"><p class="eyebrow">Shop</p><h2 class="shp-t">Aftercare, ready to collect</h2><p id="shNote" class="small">Pay online now and collect it at your next appointment.</p></section>
   <div id="shOk"></div>
   <section class="shp-grid" id="shList"><div class="skel" style="height:260px"></div><div class="skel" style="height:260px"></div><div class="skel" style="height:260px"></div></section>
   <section class="card formcard shp-bag" id="shBag" hidden></section>
 </main>
 <footer class="foot"><a href="index.html">Lunell Beauty</a> · <a href="privacy.html">Privacy</a></footer>
-<script src="config.js?v=20261204c"></script>
-<script src="common.js?v=20261204c"></script>
+<script src="config.js?v=20261203m"></script>
+<script src="common.js?v=20261203m"></script>
 <script>
 (function(){
 "use strict";
@@ -48,7 +48,7 @@ window.shpErr=function(i){var s=document.createElement('span');s.className='shp-
 function save(){try{sessionStorage.setItem('bk-bag',JSON.stringify(bag))}catch(e){}}
 function left(p){return p.stock===null||p.stock===undefined?99:p.stock}
 function list(){
-  if(!P.length){$('#shList').innerHTML='<p class="empty">No products just yet. Ask us in the salon.</p>';return}
+  if(!P.length){$('#shList').innerHTML='<p class="empty">No products just yet. Ask us next time you visit.</p>';return}
   $('#shList').innerHTML=P.map(function(p){var n=bag[p.id]||0,out=left(p)<1;
     return '<article class="shp-card'+(out?' out':'')+'">'+(p.photo_url?'<img src="'+esc(img(p.photo_url))+'" alt="'+esc(p.name)+'" loading="lazy" onerror="shpErr(this)">':'<span class="shp-noimg">'+BK.icon('bag',34)+'</span>')
      +'<div class="shp-in"><h3>'+esc(p.name)+'</h3>'+(p.description?'<p>'+esc(p.description)+'</p>':'')+'<div class="shp-row"><b>'+money(p.price)+'</b>'
@@ -63,7 +63,7 @@ function drawBag(){var ids=Object.keys(bag).filter(function(k){return bag[k]>0&&
    +'<div class="shp-li shp-tot"><span>Total</span><b>'+money(tot)+'</b></div>'
    +'<form id="shf" novalidate><div class="grid2"><label>Your name<input name="name" autocomplete="name" required maxlength="80"></label><label><span>Mobile <span class="opt">the number you book with</span></span><input name="phone" type="tel" autocomplete="tel" required></label><label class="full"><span>Email <span class="opt">for your receipt</span></span><input name="email" type="email" autocomplete="email" required maxlength="120"></label></div>'
    +'<label class="hp" aria-hidden="true">Website<input name="website" tabindex="-1" autocomplete="off"></label>'
-   +'<p class="small shp-col">'+BK.icon('store',16)+' Collect in the salon. Nothing is posted.</p><button class="primary">Pay '+money(tot)+'</button><p class="msg" id="shmsg" role="status"></p></form>'}
+   +'<p class="small shp-col">'+BK.icon('store',16)+' Collect when you visit. Nothing is posted.</p><button class="primary">Pay '+money(tot)+'</button><p class="msg" id="shmsg" role="status"></p></form>'}
 document.addEventListener('click',function(e){var b=e.target.closest('button[data-q]');if(!b)return;var id=b.dataset.q,p=P.filter(function(x){return x.id===id})[0];
   bag[id]=Math.max(0,Math.min(left(p),(bag[id]||0)+(+b.dataset.d)));if(!bag[id])delete bag[id];save();list()});
 document.addEventListener('submit',async function(e){var f=e.target;if(f.id!=='shf')return;e.preventDefault();if(f.checkValidity&&!f.checkValidity()){f.reportValidity();return}
@@ -73,7 +73,7 @@ document.addEventListener('submit',async function(e){var f=e.target;if(f.id!=='s
   if(d&&d.url){bag={};save();location.href=d.url;return}m.textContent=(d&&d.error)||'Sorry, something went wrong. Please try again.'});
 (async function(){if(!sb){BK.notConfigured();return}
   var c=await sb.from('settings').select('shop_on,shop_note').eq('id',1).single();
-  if(!BK.feat('shop')||!c.data||!c.data.shop_on){$('#shList').innerHTML='<p class="empty">Our shop isn\'t open online just now. Ask us in the salon.</p>';return}
+  if(!BK.feat('shop')||!c.data||!c.data.shop_on){$('#shList').innerHTML='<p class="empty">Our shop isn\'t open online just now. Ask us next time you visit.</p>';return}
   if(c.data.shop_note)$('#shNote').textContent=c.data.shop_note;
   if(Q.get('paid')){bag={};save();$('#shOk').innerHTML='<p class="ok card" style="padding:16px 20px">Thank you! Your order is paid. We\'ll have it ready for you to collect, and we\'ve emailed your receipt.</p>'}
   var r=await sb.from('products').select('*').eq('active',true).order('sort').order('name');P=(r.data||[]).map(function(p){p.price=+p.price;return p});list()})();

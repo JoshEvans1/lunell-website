@@ -87,6 +87,26 @@ window.BK = (() => {
             saveSession(j); return { data: { session: j }, error: null };
           } catch (e) { return { data: null, error: { message: String(e) } }; }
         },
+        // One-tap sign-in link, and "forgotten password" emails. Both come back to this page with the session in the address.
+        signInWithOtp: async function (o) {
+          try {
+            var r = await fetch(URL + "/auth/v1/otp?redirect_to=" + encodeURIComponent(o.redirectTo || location.href.split("#")[0]), { method: "POST", headers: { apikey: KEY, "Content-Type": "application/json" }, body: JSON.stringify({ email: o.email, create_user: false }) });
+            return r.ok ? { error: null } : { error: (await readJson(r)) || { message: "Couldn't send" } };
+          } catch (e) { return { error: { message: String(e) } }; }
+        },
+        resetPasswordForEmail: async function (email, o) {
+          try {
+            var r = await fetch(URL + "/auth/v1/recover?redirect_to=" + encodeURIComponent((o && o.redirectTo) || location.href.split("#")[0]), { method: "POST", headers: { apikey: KEY, "Content-Type": "application/json" }, body: JSON.stringify({ email: email }) });
+            return r.ok ? { error: null } : { error: (await readJson(r)) || { message: "Couldn't send" } };
+          } catch (e) { return { error: { message: String(e) } }; }
+        },
+        // Arriving from one of those emails: #access_token=…&refresh_token=…&type=magiclink|recovery
+        fromLink: function () {
+          var h = new URLSearchParams(location.hash.slice(1)); if (!h.get("access_token")) return null;
+          saveSession({ access_token: h.get("access_token"), refresh_token: h.get("refresh_token"), expires_at: Math.floor(Date.now() / 1000) + (+h.get("expires_in") || 3600) });
+          try { history.replaceState(null, "", location.pathname + location.search); } catch (e) {}
+          return h.get("type") || "magiclink";
+        },
         signOut: async function () {
           var s = loadSession(); saveSession(null);
           if (s && s.access_token) { try { await fetch(URL + "/auth/v1/logout", { method: "POST", headers: { apikey: KEY, Authorization: "Bearer " + s.access_token } }); } catch (e) {} }
@@ -358,7 +378,11 @@ window.BK = (() => {
     if (st && ((st.plan === "starter" && feats.no_badge !== true) || isDemo || isDiary) && !document.getElementById("jePowered")) { // the diary shows it on every plan (only the business sees it)
       // always bottom right, on every page
       var pw = document.createElement("a"); pw.id = "jePowered"; pw.href = "https://je-design.co.uk/?ref=" + encodeURIComponent(location.hostname); pw.target = "_blank"; pw.rel = "noopener";
-      pw.innerHTML = "Powered by <b>JE<i>.</i> Design</b>"; document.body.appendChild(pw);
+      pw.innerHTML = '<span class="jp-l">Powered by </span><b>JE<i>.</i><span class="jp-l"> Design</span></b>'; document.body.appendChild(pw);
+      if (isDemo) document.body.classList.add("is-demo");
+      // Phones: hide while typing so it never sits over a form box or the keyboard
+      document.addEventListener("focusin", function (e) { if (e.target.matches && e.target.matches("input,textarea,select")) document.body.classList.add("typing"); });
+      document.addEventListener("focusout", function () { document.body.classList.remove("typing"); });
       document.body.classList.add("has-badge");
     }
     // Not on Google until the website provider switches it on
@@ -399,3 +423,15 @@ window.BK = (() => {
     return site;
   }).catch(function () { return cached; });
 })();
+
+// Broken photos (deleted file, slow connection): never show the browser's broken-image icon.
+// Small photos (staff faces) become their first initial; bigger ones become a soft blank tile.
+document.addEventListener("error", function (e) {
+  var im = e.target; if (!im || im.tagName !== "IMG" || im.dataset.fb) return; im.dataset.fb = "1";
+  var w = im.getBoundingClientRect().width || im.width || 0;
+  if (w && w <= 90) {
+    var sib = im.nextElementSibling, near = im.closest("summary,button,a,li,div"), det = !im.closest("summary") && im.closest("details"), dn = det && det.querySelector("summary .ss-t"), st = sib && !/upload|change|remove/i.test(sib.textContent) ? sib.textContent : "", txt = (im.alt || (dn && dn.textContent) || st || (near && near.textContent) || "").trim();
+    var s = document.createElement("span"); s.className = "img-fb-i"; s.textContent = (txt.charAt(0) || "•").toUpperCase();
+    s.style.width = s.style.height = Math.round(w) + "px"; im.replaceWith(s);
+  } else { im.removeAttribute("src"); im.classList.add("img-fb"); }
+}, true);

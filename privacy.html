@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<script src="theme.js?v=20261204c"></script>
+<script src="theme.js?v=20261203m"></script>
 <link rel="manifest" href="app-site.webmanifest">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Lunell">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<script src="app.js?v=20261204c" defer></script>
+<script src="app.js?v=20261203m" defer></script>
 <title>Privacy</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -19,7 +19,7 @@
 <meta name="theme-color" content="#ead9cc" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#6a5249" media="(prefers-color-scheme: dark)">
 <meta name="color-scheme" content="light dark">
-<link rel="stylesheet" href="style.css?v=20261204c">
+<link rel="stylesheet" href="style.css?v=20261203m">
 <style>.doc{max-width:720px}.doc h2{display:block;margin:28px 0 8px}</style>
 </head>
 <body>
@@ -32,8 +32,8 @@
 </header>
 <main class="band wrap doc">
   <h2 class="h" style="display:block">Privacy</h2>
-  <p class="small">Last updated 1 December 2026</p>
-  <p><span data-biz>Lunell Beauty</span> is a beauty business <span data-where>based in CF38, South Wales</span>. We run this website and booking system, and we're responsible for the personal details you give us. This page explains what we collect, why, and your rights.</p>
+  <p class="small">Last updated 3 December 2026</p>
+  <p><span data-biz>This business</span> <span data-where>is a local business in the UK</span>. We run this website and booking system, and we're responsible for the personal details you give us. This page explains what we collect, why, and your rights.</p>
 
   <h2>What we collect</h2>
   <ul>
@@ -45,11 +45,11 @@
 
   <h2>Why we use it</h2>
   <ul>
-    <li>To book, confirm and manage your appointment, send you a text confirmation and reminder, and contact you if something changes. This is needed to provide the service you've asked for.</li>
+    <li>To book, confirm and manage your appointment, send you a confirmation and reminder by text or email, and contact you if something changes. This is needed to provide the service you've asked for.</li>
     <li>To take payments and keep the financial records the law requires.</li>
     <li>To ask how your visit went, about two hours after your appointment, and to show ratings on our website. We do this because it helps us improve and helps other clients choose; you don't have to reply.</li>
   </ul>
-  <p>We don't send marketing messages, and we never sell or share your details for anyone else's marketing.</p>
+  <p>We only send you offers and news (for example a birthday treat or a last-minute gap) if you ticked the box to say yes, and every message has a link to stop them. We never sell or share your details for anyone else's marketing.</p>
 
   <h2>Ratings</h2>
   <p>If you leave a rating, your <b>first name only</b>, your star rating, your comment, the treatment and who it was with may be shown on our website. If you'd like a rating removed, just ask.</p>
@@ -58,9 +58,10 @@
   <p>These companies process data for us only to provide their service, under contracts that protect it:</p>
   <ul>
     <li><b>Supabase</b> – stores bookings, ratings and staff accounts.</li>
-    <li><b>Twilio</b> – sends our text messages.</li>
+    <li><b>Twilio or The SMS Works</b> – send our text messages.</li>
+    <li><b>Resend</b> – sends our emails.</li>
     <li><b>Stripe</b> – takes card payments.</li>
-    <li><b>GitHub Pages</b> – hosts this website. Like any web host, it may log visitors' IP addresses for security.</li>
+    <li><b>Cloudflare</b> – hosts this website. Like any web host, it may log visitors' IP addresses for security.</li>
     <li><b>Google Fonts</b> – supplies the fonts this site uses, so your browser connects to Google when the page loads.</li>
     <li><b>Behold / Instagram</b> – show our Instagram photos on the Gallery page.</li>
   </ul>
@@ -77,21 +78,21 @@
   </ul>
 
   <h2>Your rights</h2>
-  <p>You can ask us for a copy of your details, to correct them, or to delete them, and you can object to us asking for ratings. Contact us <span data-contact>through Instagram or Facebook</span>. We'll reply within one month.</p>
+  <p>You can ask us for a copy of your details, to correct them, or to delete them, and you can object to us asking for ratings or sending offers. Contact us <span data-contact>using the details on our home page</span>. We'll reply within one month.</p>
   <p>If you're unhappy with how we've handled your details, you can complain to the Information Commissioner's Office at <a href="https://ico.org.uk" target="_blank" rel="noopener">ico.org.uk</a>.</p>
 </main>
 <footer class="foot"><a href="book.html">Book online</a> · <a href="index.html">Home</a> · <a href="admin.html">Owner login</a></footer>
-<script src="config.js?v=20261204c"></script>
-<script src="common.js?v=20261204c"></script>
+<script src="config.js?v=20261203m"></script>
+<script src="common.js?v=20261203m"></script>
 <script>
 (function(){
 "use strict";
 // Fill in contact details from Settings so this page stays up to date
 var BK=window.BK;if(!BK||!BK.sb)return;
-BK.sb.from('settings').select('business_name,phone,email,address,instagram,facebook').eq('id',1).single().then(function(r){
-  var c=r&&r.data;if(!c)return;var esc=BK.esc,ways=[];
+BK.sb.from('settings').select('*').eq('id',1).single().then(function(r){
+  var c=r&&r.data;if(!c)return;var esc=BK.esc,ways=[];if(BK.header)BK.header(c);
   if(c.business_name)Array.prototype.forEach.call(document.querySelectorAll('[data-biz]'),function(e){e.textContent=c.business_name});
-  if(c.address)document.querySelector('[data-where]').textContent='at '+c.address;
+  if(c.address)document.querySelector('[data-where]').textContent='is based at '+c.address;
   if(c.email)ways.push('by email at <a href="mailto:'+esc(c.email)+'">'+esc(c.email)+'</a>');
   if(c.phone)ways.push('by phone or text on <a href="tel:'+esc(String(c.phone).replace(/\s/g,''))+'">'+esc(c.phone)+'</a>');
   var ig=String(c.instagram||'').replace(/^https?:\/\/(www\.)?instagram\.com\//i,'').replace(/^@/,'').replace(/[\/?#].*$/,'');
