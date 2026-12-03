@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<script src="theme.js?v=20261203q"></script>
+<script src="theme.js?v=20261203r"></script>
 <link rel="manifest" href="app-diary.webmanifest">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Lunell">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<script src="app.js?v=20261203q" defer></script>
+<script src="app.js?v=20261203r" defer></script>
 <meta name="robots" content="noindex">
 <title>Diary</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -20,7 +20,7 @@
 <meta name="theme-color" content="#ead9cc" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#6a5249" media="(prefers-color-scheme: dark)">
 <meta name="color-scheme" content="light dark">
-<link rel="stylesheet" href="style.css?v=20261203q">
+<link rel="stylesheet" href="style.css?v=20261203r">
 <script>
 /* Shows any loading problem on the page (helps with older browsers) */
 (function(){
@@ -163,12 +163,12 @@
   </section>
 </main>
 
-<script src="config.js?v=20261203q"></script>
-<script src="common.js?v=20261203q"></script>
-<script src="extras.js?v=20261203q" defer></script>
-<script src="qr.js?v=20261203q" defer></script>
-<script src="pay.js?v=20261203q" defer></script>
-<script src="grow.js?v=20261203q" defer></script>
+<script src="config.js?v=20261203r"></script>
+<script src="common.js?v=20261203r"></script>
+<script src="extras.js?v=20261203r" defer></script>
+<script src="qr.js?v=20261203r" defer></script>
+<script src="pay.js?v=20261203r" defer></script>
+<script src="grow.js?v=20261203r" defer></script>
 <script>
 (function(){
 "use strict";
@@ -1049,7 +1049,7 @@ function renderStaff(){
       ${mine?'':`<div class="stf-del"><button type="button" class="ab ab-cx" data-stfdel="${esc(p.id)}"><span class="ai" aria-hidden="true">✕</span>Delete ${esc(p.name)}</button><span class="small">Removes them and their login. Past appointments and ratings are kept.</span><p class="msg stf-dmsg"></p></div>`}
       </div></details>`;
   }).join('')+(()=>{const cap=BK.site&&BK.site.max_staff,used=(S.staffAll||[]).filter(x=>x.active).length;
-    if(cap&&used>=cap){const pl=BK.site&&BK.site.plan,nx=pl==='starter'?'Team includes up to 3 team members':pl==='plus'?'Max includes up to 20 team members':'';
+    if(cap&&used>=cap){const pl=BK.site&&BK.site.plan,nx=pl==='starter'?'Team includes up to 3 team members':pl==='plus'?'Max includes up to 10 team members':'';
       return `<p class="note">Your plan includes ${cap} team member${cap===1?'':'s'} and you're using ${used}. You can untick <b>Active team member</b> on someone who's left to free up a space.${nx?` Growing the team? ${nx}. <a href="https://je-design.co.uk/${window.BOOKING_CONFIG&&window.BOOKING_CONFIG.DEMO?'pricing.html':'account.html#plan'}" target="_blank" rel="noopener">See plans</a>`:` Growing the team? <a href="https://je-design.co.uk/account.html#messages" target="_blank" rel="noopener">Ask us about a custom plan</a>`}</p>`;}
     return ''})();
   $$('#stfList details.sset').forEach(d=>d.addEventListener('toggle',()=>{S.openSec[d.dataset.sec]=d.open}));
