@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<script src="theme.js?v=20261204b"></script>
+<script src="theme.js?v=20261204c"></script>
 <link rel="manifest" href="app-site.webmanifest">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Lunell">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<script src="app.js?v=20261204b" defer></script>
+<script src="app.js?v=20261204c" defer></script>
 <title>Consultation form – Lunell Beauty</title>
 <meta name="robots" content="noindex">
 <link rel="icon" href="favicon.png">
@@ -19,7 +19,7 @@
 <meta name="color-scheme" content="light dark">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500&family=Jost:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=20261204b">
+<link rel="stylesheet" href="style.css?v=20261204c">
 </head>
 <body>
 <header class="top band">
@@ -31,8 +31,8 @@
   <div class="card formcard" id="box"><p class="small">Loading…</p></div>
 </main>
 <footer class="foot"><a href="index.html">Lunell Beauty</a> · <a href="privacy.html">Privacy</a></footer>
-<script src="config.js?v=20261204b"></script>
-<script src="common.js?v=20261204b"></script>
+<script src="config.js?v=20261204c"></script>
+<script src="common.js?v=20261204c"></script>
 <script>
 (function(){
 "use strict";
@@ -42,6 +42,7 @@ var t=(Q.get('t')||'').toLowerCase().replace(/[^0-9a-f-]/g,''),D=null,idx=0;
 function show(h){$('#box').innerHTML=h}
 function field(q){var id='f_'+esc(q.id),req=q.required?'':' <span class="opt">optional</span>';
   if(q.type==='yesno')return '<fieldset class="fq"><legend>'+esc(q.label)+req+'</legend><div class="yn"><label><input type="radio" name="'+esc(q.id)+'" value="yes"'+(q.required?' required':'')+'> Yes</label><label><input type="radio" name="'+esc(q.id)+'" value="no"> No</label></div></fieldset>';
+  if(q.type==='choice')return '<fieldset class="fq"><legend>'+esc(q.label)+req+'</legend><div class="yn">'+(q.options||[]).map(function(o,i){return '<label><input type="radio" name="'+esc(q.id)+'" value="'+esc(o)+'"'+(q.required&&!i?' required':'')+'> '+esc(o)+'</label>'}).join('')+'</div></fieldset>';
   if(q.type==='long')return '<label class="fq">'+esc(q.label)+req+'<textarea name="'+esc(q.id)+'" rows="3" maxlength="2000"'+(q.required?' required':'')+'></textarea></label>';
   if(q.type==='date')return '<label class="fq">'+esc(q.label)+req+'<input type="date" name="'+esc(q.id)+'"'+(q.required?' required':'')+'></label>';
   return '<label class="fq">'+esc(q.label)+req+'<input name="'+esc(q.id)+'" maxlength="300"'+(q.required?' required':'')+'></label>'}
@@ -53,7 +54,7 @@ function render(){
     +'<button class="primary">Send</button><p class="msg" id="fmsg" role="status"></p></form>')}
 document.addEventListener('submit',async function(e){if(e.target.id!=='ff')return;e.preventDefault();
   var f=D.forms[idx],fm=e.target,ans={},miss=null;
-  f.questions.forEach(function(q){var v='';if(q.type==='yesno'){var c=fm.querySelector('input[name="'+q.id+'"]:checked');v=c?c.value:''}else v=(fm.elements[q.id].value||'').trim();ans[q.id]=v;if(q.required&&!v&&!miss)miss=q.label});
+  f.questions.forEach(function(q){var v='';if(q.type==='yesno'||q.type==='choice'){var c=fm.querySelector('input[name="'+q.id+'"]:checked');v=c?c.value:''}else v=(fm.elements[q.id].value||'').trim();ans[q.id]=v;if(q.required&&!v&&!miss)miss=q.label});
   if(miss){$('#fmsg').textContent='Please answer: '+miss;return}
   var sign=(fm.elements.__sign.value||'').trim();if(sign.length<2){$('#fmsg').textContent='Please type your name to sign.';return}
   $('#fmsg').textContent='Sending…';

@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<script src="theme.js?v=20261204b"></script>
+<script src="theme.js?v=20261204c"></script>
 <link rel="manifest" href="app-diary.webmanifest">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Lunell">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<script src="app.js?v=20261204b" defer></script>
+<script src="app.js?v=20261204c" defer></script>
 <meta name="robots" content="noindex">
 <title>Diary – owner</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -20,7 +20,7 @@
 <meta name="theme-color" content="#ead9cc" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#6a5249" media="(prefers-color-scheme: dark)">
 <meta name="color-scheme" content="light dark">
-<link rel="stylesheet" href="style.css?v=20261204b">
+<link rel="stylesheet" href="style.css?v=20261204c">
 <script>
 /* Shows any loading problem on the page (helps with older browsers) */
 (function(){
@@ -92,7 +92,6 @@
       <div class="acts"><button class="primary">Create payment link</button><button type="button" class="ghost" id="payClose">Close</button><span class="msg" id="payMsg"></span></div>
       <div class="w" id="payResult" hidden></div>
     </form>
-    <div id="dStats" class="dstats"></div>
     <div id="dWho" class="dwho" hidden></div>
     <div id="dFil" class="subtabs dfil" role="group" aria-label="Show"></div>
     <div id="dList"><div class="skel" role="status" aria-label="Loading"><span class="sk-row"><i></i><i></i></span><span class="sk-row"><i></i><i></i></span><span class="sk-row"><i></i><i></i></span></div></div>
@@ -151,12 +150,12 @@
   </section>
 </main>
 
-<script src="config.js?v=20261204b"></script>
-<script src="common.js?v=20261204b"></script>
-<script src="extras.js?v=20261204b" defer></script>
-<script src="qr.js?v=20261204b" defer></script>
-<script src="pay.js?v=20261204b" defer></script>
-<script src="grow.js?v=20261204b" defer></script>
+<script src="config.js?v=20261204c"></script>
+<script src="common.js?v=20261204c"></script>
+<script src="extras.js?v=20261204c" defer></script>
+<script src="qr.js?v=20261204c" defer></script>
+<script src="pay.js?v=20261204c" defer></script>
+<script src="grow.js?v=20261204c" defer></script>
 <script>
 (function(){
 "use strict";
@@ -266,53 +265,95 @@ function renderDiary(){
   const tb=$('#dToday');tb.textContent=isToday?'Today':'Back to today';tb.classList.toggle('on',isToday);tb.disabled=isToday;
   const pct=openMins?Math.min(100,Math.round(bookedMins/openMins*100)):0;
   const paidOn=S.pay.filter(p=>p.status==='paid').reduce((t,p)=>t+(+p.amount||0),0),owed=S.pay.filter(p=>p.status==='pending').reduce((t,p)=>t+(+p.amount||0),0);
+  // Summary strip: one tidy row
+  const hasPay=S.pay.some(p=>p.status!=='cancelled');
   $('#dStats').innerHTML=`<div class="dh-st"><b>${live.length}</b><span>appointment${live.length===1?'':'s'}</span></div>
-    <div class="dh-st dh-fill"><b>${esc(dur(bookedMins)||'0 min')}${openMins?` <i>of ${esc(dur(openMins))}</i>`:''}</b><span class="dh-bar" aria-hidden="true"><span style="width:${pct}%"></span></span><span>${openMins?pct+'% booked':'booked'}${multi?(allView?' · team hours':' · their hours'):''}</span></div>
+    <div class="dh-st dh-fill"><b>${esc(dur(bookedMins)||'0 min')}${openMins?` <i>of ${esc(dur(openMins))}</i>`:''}</b><span class="dh-bar" aria-hidden="true"><span style="width:${pct}%"></span></span><span>${openMins?pct+'% booked':'booked'}${multi?(allView?' · whole team':' · their hours'):''}</span></div>
     <div class="dh-st"><b>${esc(money(takings))}</b><span>takings</span></div>
-    ${allView&&perStaff.length>1?`<div class="dh-team">${perStaff.map(x=>{const q=x.a?Math.min(100,Math.round(x.b/x.a*100)):0,c=!x.a?'':q>=75?' hi':q>=40?' md':' lo';return `<button type="button" class="dh-p${c}" data-dstaff="${esc(x.p.id)}" title="Show ${esc(x.p.name)}’s diary"><span class="dh-pn">${esc(x.p.name)}</span><span class="dh-pv">${esc(dur(x.b)||'0 min')} <i>of ${x.a?esc(dur(x.a)):'not working'}</i></span><span class="dh-bar" aria-hidden="true"><span style="width:${q}%"></span></span></button>`}).join('')}</div>`:''}
-    ${S.pay.some(p=>p.status!=='cancelled')?`<div class="dh-st"><b class="pd">${esc(money(paidOn))}</b><span>paid online</span></div><div class="dh-st"><b${owed?' class="du"':''}>${esc(money(owed))}</b><span>awaiting payment</span></div>`:''}`;
+    ${hasPay?`<div class="dh-st"><b class="pd">${esc(money(paidOn))}</b><span>paid online</span></div><div class="dh-st"><b${owed?' class="du"':''}>${esc(money(owed))}</b><span>awaiting payment</span></div>`:''}`;
   const dlab={all:'All',booked:'Booked',done:'Done',no_show:'No-show',cancelled:'Cancelled'};
   const cnt=k=>k==='all'?day.length:day.filter(b=>b.status===k).length;
-  $('#dFil').innerHTML=Object.keys(dlab).map(k=>`<button type="button" data-df="${k}" aria-pressed="${dFilter===k}">${dlab[k]} <span class="cn">${cnt(k)}</span></button>`).join('');
+  let dview='timeline';try{dview=localStorage.getItem('bk-dview')||'timeline'}catch(e){}
+  $('#dFil').innerHTML=`<div class="dview" role="group" aria-label="View"><button type="button" data-dview="timeline" aria-pressed="${dview==='timeline'}">${BK.icon('calendar',16)}Timeline</button><button type="button" data-dview="list" aria-pressed="${dview==='list'}">${BK.icon('list',16)}List</button></div>`+
+    `<div class="dfil-s">${Object.keys(dlab).map(k=>`<button type="button" data-df="${k}" aria-pressed="${dFilter===k}">${dlab[k]} <span class="cn">${cnt(k)}</span></button>`).join('')}</div>`;
   const payAll=id=>S.pay.filter(p=>p.booking_id===id);
-  // Build the day: appointments plus the free gaps between them
-  const rows=[];let cur=h?h[0]:(live[0]?live[0].start_min:0);
-  if(allView)cur=1e9; // several diaries at once: list appointments only, no free gaps
-  for(const b of live){
-    if(b.start_min>cur)rows.push({from:cur,to:b.start_min});
-    rows.push({b});cur=Math.max(cur,b.end_min);
-  }
-  if(h&&cur<h[1]&&!allView)rows.push({from:cur,to:h[1]});
-  const shownRows=dFilter==='all'?rows:dFilter==='cancelled'?[]:rows.filter(r=>r.b&&r.b.status===dFilter);
   const label={booked:'Booked',done:'Done',no_show:'No-show'};
-  const body=shownRows.map(r=>{
-    if(!r.b){const free=r.to-r.from;if(free<5)return'';
-      return `<tr class="free"><td class="t" data-l="Time">${hm(r.from)}–${hm(r.to)}</td><td colspan="5" class="fr">Free · ${esc(dur(free))}</td><td class="act">${free>=step?`<button type="button" class="ghost sm" data-addat="${r.from}">+ Add</button>${window.LBP&&BK.feat('offers')&&'gap_discount' in S.cfg&&can('admin')&&diaryDate>=localNow(S.cfg.timezone).date?` <button type="button" class="ghost sm gapbtn" data-gapoffer="${r.from}-${r.to}">Offer</button>`:''}`:''}</td></tr>`}
-    const b=r.b;
-    const id=esc(b.id);
-    const reqBtn=window.LBP&&'tips_on' in S.cfg?`<button type="button" class="ab ab-pay" data-take="${id}"><span class="ai" aria-hidden="true">£</span>Take payment</button>`:BK.feat('payments')?`<button type="button" class="ab ab-pay" data-pay="${id}"><span class="ai" aria-hidden="true">£</span>Request</button>`:'';
-    const acts=`<div class="abar">`+(b.status==='booked'
-      ?`${reqBtn}<button type="button" class="ab ab-done" data-st="done" data-id="${id}"><span class="ai" aria-hidden="true">✓</span>Done</button><button type="button" class="ab ab-ns ab-2" data-st="no_show" data-id="${id}">No-show</button><button type="button" class="ab ab-cx ab-2" data-cancel="${id}"><span class="ai" aria-hidden="true">✕</span>Cancel</button><button type="button" class="ab ab-more" data-abmore aria-label="More actions" aria-expanded="false">⋯</button>`
-      :`${b.status==='done'?reqBtn:''}<button type="button" class="ab ab-ns" data-st="booked" data-id="${id}"><span class="ai" aria-hidden="true">↺</span>Undo</button>`)+`</div>`;
-    const rid='dx-'+b.id;
-    return `<tr class="bk ${esc(b.status)}">
-      <td class="t" data-l="Time">${tgBtn(rid)}${hm(b.start_min)}–${hm(b.end_min)}</td>
-      <td data-l="Client"><button type="button" class="cl-name" data-cprof="${esc(b.id)}" title="Open ${esc(b.name)}’s client profile">${esc(b.name)}</button>${window.LBX?LBX.badge(b):''}${window.LBP?LBP.badge(b):''}${window.LBG?LBG.badge(b):''}${allView&&b.staff_id?`<div class="sub">${chip(b.staff_id)}</div>`:''}${b.overlap_ok?'<div class="sub ovl">Double booking</div>':''}${b.notes?`<div class="nt">“${esc(b.notes)}”</div>`:''}</td>
-      <td data-l="Service">${esc(b.service_name)}<div class="sub">${esc(dur(b.end_min-b.start_min))}${b.source==='admin'?' · added by you':''}${b.confirmed_at?' · <span class="cfm" title="They replied Y to their reminder">✓ Confirmed by text</span>':''}</div></td>
-      <td data-l="Phone"><a href="tel:${esc(b.phone)}">${esc(b.phone)}</a>${b.email?`<div class="sub">${esc(b.email)}</div>`:''}</td>
-      <td data-l="Price" class="num">${esc(price(b.price,svcFrom(b.service_id)))}</td>
-      <td data-l="Status"><span class="st st-${esc(b.status)}">${label[b.status]||esc(b.status)}</span><div class="sub">${b.confirmation_sent_at?'Texted':'Not texted'}${b.reminder_sent_at?' · reminded':''}</div></td>
-      <td class="act">${acts}</td></tr>`+detailRow(b,payAll(b.id),label[b.status]||b.status,7,rid)}).join('');
-  const main=dFilter==='cancelled'?''
-    :shownRows.length?`<table class="dtable"><thead><tr><th>Time</th><th>Client</th><th>Service</th><th>Phone</th><th class="num">Price</th><th>Status</th><th></th></tr></thead><tbody>${body}</tbody></table>`
-    :dFilter==='all'?`<p class="empty">Closed this day, nothing booked.</p>`:`<p class="empty">No ${esc(dlab[dFilter].toLowerCase())} appointments this day.</p>`;
+  const PAYON=!!(window.LBP&&'tips_on' in S.cfg), REQON=BK.feat('payments');
+  // One booking as a card: main button, everything else in a "More" menu
+  const card=(b,open)=>{
+    const id=esc(b.id),rid='dx-'+b.id;
+    const pay=PAYON?`<button type="button" class="ab ab-pay" data-take="${id}"><span class="ai" aria-hidden="true">£</span>Take payment</button>`:REQON?`<button type="button" class="ab ab-pay" data-pay="${id}"><span class="ai" aria-hidden="true">£</span>Request</button>`:'';
+    const main=b.status==='booked'?(pay||`<button type="button" class="ab ab-done" data-st="done" data-id="${id}"><span class="ai" aria-hidden="true">✓</span>Done</button>`):b.status==='done'?pay:'';
+    const more=b.status==='booked'
+      ?`${pay?`<button type="button" data-st="done" data-id="${id}"><b>✓ Mark as done</b><small>They’ve been, payment sorted</small></button>`:''}<button type="button" data-st="no_show" data-id="${id}"><b>No-show</b><small>They didn’t turn up</small></button>${REQON&&PAYON?`<button type="button" data-pay="${id}"><b>Send a payment link</b><small>By text, e.g. for a deposit</small></button>`:''}<button type="button" class="bkm-x" data-cancel="${id}"><b>Cancel booking</b><small>The client gets a text</small></button>`
+      :`<button type="button" data-st="booked" data-id="${id}"><b>↺ Undo</b><small>Back to booked</small></button>`;
+    return `<article class="bkc st-${esc(b.status)}${open?' sel':''}" data-bk="${id}">
+      <div class="bkc-t"><b>${hm(b.start_min)}</b><small>${hm(b.end_min)}</small><small class="bkc-d">${esc(dur(b.end_min-b.start_min))}</small></div>
+      <div class="bkc-m"><div class="bkc-n"><button type="button" class="cl-name" data-cprof="${id}" title="Open ${esc(b.name)}’s client profile">${esc(b.name)}</button><span class="bkc-bd">${window.LBX?LBX.badge(b):''}${window.LBP?LBP.badge(b):''}${window.LBG?LBG.badge(b):''}</span></div>
+        <div class="bkc-s">${esc(b.service_name)} <span class="bkc-p">${esc(price(b.price,svcFrom(b.service_id)))}</span></div>
+        <div class="bkc-sub">${multi&&b.staff_id?chip(b.staff_id):''}${b.confirmed_at?'<span class="cfm" title="They replied Y to their reminder">✓ Confirmed</span>':''}<span>${b.confirmation_sent_at?'Texted':'Not texted'}${b.reminder_sent_at?' · reminded':''}</span>${b.source==='admin'?'<span>Added by you</span>':''}${b.overlap_ok?'<span class="ovl">Double booking</span>':''}<a href="tel:${esc(b.phone)}">${esc(b.phone)}</a></div>
+        ${b.notes?`<div class="nt">“${esc(b.notes)}”</div>`:''}${payCell(b)}</div>
+      <div class="bkc-r"><span class="st st-${esc(b.status)}">${label[b.status]||esc(b.status)}</span><div class="bkc-a">${main}<div class="bkm"><button type="button" class="ab ab-ns bkm-b" data-bkm aria-haspopup="true" aria-expanded="false">More<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button><div class="bkm-l" role="menu" hidden>${more}</div></div><button type="button" class="cx-tg bkc-tg" aria-expanded="${open?'true':'false'}" aria-controls="${esc(rid)}" title="Show details"><span class="ar" aria-hidden="true">▸</span><span>Details</span></button></div></div>
+      ${detailRow(b,payAll(b.id),label[b.status]||b.status,1,rid,true).replace(' hidden>',open?'>':' hidden>')}</article>`;
+  };
+  const match=b=>dFilter==='all'||b.status===dFilter;
+  let main='';
+  if(dview==='timeline'&&dFilter!=='cancelled'){
+    // Timeline: a column per person (or one column), bookings placed by time
+    const cols=multi?(allView?crew.filter(p=>availFor(p)||live.some(b=>b.staff_id===p.id)):[person(S.dStaff)].filter(Boolean)):[null];
+    if(multi&&allView&&live.some(b=>!b.staff_id||!crew.some(p=>p.id===b.staff_id)))cols.push({id:'_none',name:'Not assigned'});
+    let lo=h?h[0]:540,hi=h?h[1]:1080;live.forEach(b=>{lo=Math.min(lo,b.start_min);hi=Math.max(hi,b.end_min)});
+    cols.forEach(p=>{if(!p||!p.work_hours)return;const w=p.work_hours[wd];if(Array.isArray(w)&&w.length>1){lo=Math.min(lo,+w[0]);hi=Math.max(hi,+w[1])}});
+    lo=Math.floor(lo/60)*60;hi=Math.ceil(hi/60)*60;const PX=1.6,H=(hi-lo)*PX,y=m=>((m-lo)*PX).toFixed(1)+'px';
+    const nowM=isToday?localNow(S.cfg.timezone).min:-1;
+    let axis='';for(let m=lo;m<hi;m+=60)axis+=`<span style="top:${y(m)}">${hm(m)}</span>`;
+    let lines='';for(let m=lo;m<hi;m+=30)lines+=`<i class="${m%60?'h':''}" style="top:${y(m)}"></i>`;
+    const colHtml=p=>{
+      const mine=live.filter(b=>p===null?true:p.id==='_none'?(!b.staff_id||!crew.some(c=>c.id===b.staff_id)):b.staff_id===p.id);
+      // Working time (light) vs not working (striped)
+      let on='';if(p&&p.id!=='_none'){const off=(S.timeOff||[]).some(t=>t.staff_id===p.id&&t.from_date<=diaryDate&&t.to_date>=diaryDate);const own=p.work_hours&&typeof p.work_hours==='object',w=own?p.work_hours[wd]:(S.cfg.hours||{})[wd];
+        if(!off&&Array.isArray(w)&&w.length>1){on=`<span class="tl-on" style="top:${y(+w[0])};height:${((+w[1]-+w[0])*PX).toFixed(1)}px"></span>`;(Array.isArray(p.breaks)?p.breaks:[]).forEach(k=>{if(k.day!==null&&k.day!==undefined&&k.day!==''&&+k.day!==wd)return;on+=`<span class="tl-br" style="top:${y(+k.start)};height:${((+k.end-+k.start)*PX).toFixed(1)}px"><em>Break</em></span>`})}
+        if(off)on=`<span class="tl-offd"><em>Off today</em></span>`}
+      else if(h)on=`<span class="tl-on" style="top:${y(h[0])};height:${((h[1]-h[0])*PX).toFixed(1)}px"></span>`;
+      // Side-by-side lanes when bookings overlap
+      const lanes=[];mine.forEach(b=>{let i=lanes.findIndex(e=>e<=b.start_min);if(i<0){i=lanes.length;lanes.push(0)}lanes[i]=b.end_min;b._lane=i});
+      const n=Math.max(1,lanes.length);
+      const blocks=mine.map(b=>{const ht=Math.max(30,(b.end_min-b.start_min)*PX-3);return `<button type="button" class="tl-b st-${esc(b.status)}${match(b)?'':' dim'}${S.tlSel===b.id?' sel':''}" data-tlsel="${esc(b.id)}" style="top:${y(b.start_min)};height:${ht.toFixed(1)}px;left:calc(${(b._lane/n*100).toFixed(2)}% + 4px);width:calc(${(100/n).toFixed(2)}% - 8px)"><b>${esc(b.name)}</b><small>${hm(b.start_min)}–${hm(b.end_min)} · ${esc(b.service_name)}</small>${ht>66?`<small class="tl-x">${esc(price(b.price,svcFrom(b.service_id)))}${b.status!=='booked'?' · '+(label[b.status]||''):''}${b.confirmed_at?' · ✓':''}</small>`:''}</button>`}).join('');
+      const pb=p&&p.id!=='_none'?perStaff.find(x=>x.p.id===p.id):null,q=pb&&pb.a?Math.min(100,Math.round(pb.b/pb.a*100)):0;
+      const hd=p===null?`<b>${esc(S.cfg.business_name||'Diary')}</b><small>${h?hm(h[0])+'–'+hm(h[1]):'Closed'}</small>`:p.id==='_none'?`<b>Not assigned</b><small>Needs someone</small>`:`<button type="button" class="tl-who" data-dstaff="${esc(p.id)}" title="Show only ${esc(p.name)}">${p.photo_url?`<img src="${esc(p.photo_url)}" alt="" onerror="this.outerHTML='<i>${esc(p.name.charAt(0))}</i>'">`:`<i>${esc(p.name.charAt(0))}</i>`}<span><b>${esc(p.name)}</b><small>${pb?esc(dur(pb.b)||'0 min')+' of '+(pb.a?esc(dur(pb.a)):'not working'):'Not working'}</small></span></button>${pb&&pb.a?`<span class="dh-bar" aria-hidden="true"><span style="width:${q}%"></span></span>`:''}`;
+      return `<div class="tl-col"><div class="tl-h">${hd}</div><div class="tl-body" data-tlwho="${p&&p.id!=='_none'?esc(p.id):''}" style="height:${H}px">${on}${blocks}</div></div>`;
+    };
+    const selB=S.tlSel&&live.find(b=>b.id===S.tlSel);
+    main=`<div class="tl" style="--n:${cols.length}" data-lo="${lo}" data-px="${PX}" data-step="${step}"><div class="tl-axis" style="height:${H}px">${axis}</div><div class="tl-cols">${cols.map(colHtml).join('')}<div class="tl-lines" style="height:${H}px">${lines}${nowM>lo&&nowM<hi?`<b class="tl-now" style="top:${y(nowM)}"></b>`:''}</div></div></div>
+      <p class="tl-tip small">${live.length?'Tap a booking for details and actions. ':''}Tap an empty space to add a booking there.</p>`+(selB?`<div class="bkl tl-sel">${card(selB,true)}</div>`:'');
+  }else{
+    // List: tidy cards, with free gaps between them
+    const rows=[];let cur=h?h[0]:(live[0]?live[0].start_min:0);
+    if(allView)cur=1e9;
+    for(const b of live){if(b.start_min>cur)rows.push({from:cur,to:b.start_min});rows.push({b});cur=Math.max(cur,b.end_min)}
+    if(h&&cur<h[1]&&!allView)rows.push({from:cur,to:h[1]});
+    const shown=dFilter==='all'?rows:dFilter==='cancelled'?[]:rows.filter(r=>r.b&&r.b.status===dFilter);
+    main=dFilter==='cancelled'?'':shown.length?`<div class="bkl">${shown.map(r=>{
+      if(!r.b){const free=r.to-r.from;if(free<5)return'';return `<div class="bkfree"><span>${hm(r.from)}–${hm(r.to)}</span><span class="fr">Free · ${esc(dur(free))}</span>${free>=step?`<span><button type="button" class="ghost sm" data-addat="${r.from}">+ Add</button>${window.LBP&&BK.feat('offers')&&'gap_discount' in S.cfg&&can('admin')&&diaryDate>=localNow(S.cfg.timezone).date?` <button type="button" class="ghost sm gapbtn" data-gapoffer="${r.from}-${r.to}">Offer</button>`:''}</span>`:''}</div>`}
+      return card(r.b,false)}).join('')}</div>`
+      :dFilter==='all'?`<p class="empty">Closed this day, nothing booked.</p>`:`<p class="empty">No ${esc(dlab[dFilter].toLowerCase())} appointments this day.</p>`;
+  }
   const showCx=dFilter==='all'||dFilter==='cancelled';
-  const cxHtml=showCx&&cancelled.length?`<h3 class="ch">Cancelled (${cancelled.length})</h3><table class="dtable cx"><tbody>${cancelled.map(b=>{const rid='dx-'+b.id;return `<tr class="cxr"><td class="t" data-l="Time">${tgBtn(rid)}<s>${hm(b.start_min)}–${hm(b.end_min)}</s></td><td data-l="Client"><s>${esc(b.name)}</s>${window.LBP?LBP.badge(b):''}</td><td data-l="Service"><s>${esc(b.service_name)}</s></td><td data-l="Phone"><s>${esc(b.phone)}</s></td></tr>`+detailRow(b,payAll(b.id),'Cancelled',4,rid)}).join('')}</tbody></table>`
+  const cxHtml=showCx&&cancelled.length?`<details class="cxw"${dFilter==='cancelled'?' open':''}><summary>Cancelled (${cancelled.length})</summary><div class="bkl">${cancelled.map(b=>{const rid='dx-'+b.id;return `<article class="bkc st-cancelled"><div class="bkc-t"><s>${hm(b.start_min)}</s><small>${hm(b.end_min)}</small></div><div class="bkc-m"><div class="bkc-n"><s>${esc(b.name)}</s>${window.LBP?LBP.badge(b):''}</div><div class="bkc-s"><s>${esc(b.service_name)}</s></div></div><div class="bkc-r"><span class="st st-cancelled">Cancelled</span><div class="bkc-a"><button type="button" class="cx-tg bkc-tg" aria-expanded="false" aria-controls="${esc(rid)}"><span class="ar" aria-hidden="true">▸</span><span>Details</span></button></div></div>${detailRow(b,payAll(b.id),'Cancelled',1,rid,true)}</article>`}).join('')}</div></details>`
     :dFilter==='cancelled'?`<p class="empty">No cancellations this day.</p>`:'';
   const keep=[].slice.call(document.querySelectorAll('#dList .cx-tg[aria-expanded="true"]')).map(x=>x.getAttribute('aria-controls'));
   $('#dList').innerHTML=main+cxHtml;
   keep.forEach(id=>{const r=document.getElementById(id),t=document.querySelector('#dList [aria-controls="'+id+'"]');if(r&&t){r.hidden=false;t.setAttribute('aria-expanded','true')}});
 }
+// Timeline: tap a booking to see it, tap empty space to add one; More menus on cards
+document.addEventListener('click',e=>{
+  const v=e.target.closest('[data-dview]');if(v){try{localStorage.setItem('bk-dview',v.dataset.dview)}catch(x){}renderDiary();return}
+  const sel=e.target.closest('[data-tlsel]');if(sel){S.tlSel=S.tlSel===sel.dataset.tlsel?null:sel.dataset.tlsel;renderDiary();const c=$('#dList .tl-sel');if(c&&S.tlSel)c.scrollIntoView({behavior:'smooth',block:'nearest'});return}
+  const body=e.target.closest('.tl-body');if(body&&!e.target.closest('.tl-b')){const tl=body.closest('.tl'),lo=+tl.dataset.lo,px=+tl.dataset.px,st=+tl.dataset.step||15;const r=body.getBoundingClientRect();let m=lo+Math.floor((e.clientY-r.top)/px/st)*st;openAdd(m,body.dataset.tlwho||null);return}
+  const mb=e.target.closest('[data-bkm]');
+  document.querySelectorAll('.bkm-l').forEach(l=>{if(!mb||l!==mb.nextElementSibling){l.hidden=true;const b=l.previousElementSibling;if(b)b.setAttribute('aria-expanded','false')}});
+  if(mb){const l=mb.nextElementSibling;l.hidden=!l.hidden;mb.setAttribute('aria-expanded',String(!l.hidden));return}
+});
 function arm(btn,label,fn){
   if(btn.dataset.arm==='1'){btn.dataset.arm='';fn();return}
   const t=btn.innerHTML;btn.dataset.arm='1';btn.classList.add('armed');btn.textContent=label;
@@ -328,13 +369,13 @@ async function cancelBooking(id){
   catch(err){note(err.message)}
   loadDay();
 }
-function openAdd(at){
+function openAdd(at,who){
   const f=$('#addForm');f.hidden=false;
   f.service.innerHTML=S.services.filter(s=>s.active).map(s=>`<option value="${esc(s.id)}">${esc(s.name)} (${esc(dur(s.mins))}, ${esc(price(s.price,s.price_from))})</option>`).join('');
   const people=workers().filter(p=>S.me.role!=='staff'||S.me.seeAll||p.id===S.me.id);
   $('#addWhoL').hidden=!S.staffOn||!people.length;
   f.who.innerHTML=people.map(p=>`<option value="${esc(p.id)}">${esc(p.name)}</option>`).join('');
-  const pref=S.dStaff&&S.dStaff!=='all'?S.dStaff:S.me.id;if(pref&&people.some(p=>p.id===pref))f.who.value=pref;
+  const pref=who||(S.dStaff&&S.dStaff!=='all'?S.dStaff:S.me.id);if(pref&&people.some(p=>p.id===pref))f.who.value=pref;
   $('#addOvL').hidden=!(S.staffOn&&isTop(S.me.role));f.overlap.checked=false;
   const h=hoursFor(S.cfg,diaryDate);if(at!=null)f.time.value=hm(at);else if(!f.time.value)f.time.value=hm(h?h[0]:540);f.scrollIntoView({block:'nearest'});$('#addMsg').textContent='';f.name.focus();
 }
@@ -633,7 +674,7 @@ document.addEventListener('click',async e=>{
 $('#dDate').addEventListener('change',e=>{if(e.target.value){diaryDate=e.target.value;loadDay()}});
 
 /* ---------- booking details drop-down (diary + clients) ---------- */
-function detailRow(b,ps,st,cols,rid){
+function detailRow(b,ps,st,cols,rid,asDiv){
   const isCx=b.status==='cancelled';
   const kv=(k,v)=>`<div><dt>${k}</dt><dd>${v}</dd></div>`;
   const tel=String(b.phone||'').replace(/[^\d+]/g,'');
@@ -641,7 +682,7 @@ function detailRow(b,ps,st,cols,rid){
   const owed=ps.filter(p=>p.status==='pending').reduce((t,p)=>t+(+p.amount||0),0);
   const payRows=ps.length?ps.map(p=>kv(esc(p.note||'Payment'),`${esc(money(p.amount))}${+p.tip?` + ${esc(money(p.tip))} tip`:''}${+p.reward?` <span class="bd-mu">(${esc(money(p.reward))} stamp-card reward)</span>`:''} <span class="bd-pill ${p.status==='paid'?'ok':p.status==='pending'?'due':'off'}">${p.status==='paid'?'Paid':p.status==='pending'?'Unpaid':'Cancelled'}</span>${p.status==='paid'&&p.paid_at?`<div class="bd-sm">${esc(stamp(p.paid_at))}</div>`:''}${p.status==='pending'&&p.url?`<div class="bd-pa"><button type="button" class="bd-btn sm" data-copy="${esc(p.code?location.origin+'/pay.html?c='+p.code:p.url)}">Copy pay link</button><button type="button" class="bd-btn sm warn" data-paycancel="${esc(p.id)}">Cancel request</button></div>`:''}`)).join(''):kv('Payments','<span class="bd-mu">None taken</span>');
   const texts=[`<span class="${b.confirmation_sent_at?'t-ok':'t-no'}">${b.confirmation_sent_at?'✓':'–'} Confirmation${b.confirmation_sent_at?' · '+esc(stamp(b.confirmation_sent_at)):''}</span>`,`<span class="${b.reminder_sent_at?'t-ok':'t-no'}">${b.reminder_sent_at?'✓':'–'} Reminder${b.reminder_sent_at?' · '+esc(stamp(b.reminder_sent_at)):''}</span>`].join('');
-  return `<tr class="cx-more" id="${esc(rid)}" hidden><td colspan="${cols}"><div class="bd${isCx?' bd-cx':''}">
+  const html=`<div class="bd${isCx?' bd-cx':''}">
     ${window.LBX?LBX.detail(b):''}${window.LBG?LBG.detail(b):''}
     <div class="bd-cols">
       <section class="bd-g"><h4>Client</h4><dl>
@@ -668,7 +709,8 @@ function detailRow(b,ps,st,cols,rid){
     </div>
     ${b.notes?`<div class="bd-note"><span>Client’s note</span>“${esc(b.notes)}”</div>`:''}
     ${BK.feat('texts')?`<div class="bd-foot"><span class="bd-fl">Texts</span>${texts}</div>`:''}
-  </div></td></tr>`;
+  </div>`;
+  return asDiv?`<div class="cx-more" id="${esc(rid)}" hidden>${html}</div>`:`<tr class="cx-more" id="${esc(rid)}" hidden><td colspan="${cols}">${html}</td></tr>`;
 }
 const tgBtn=rid=>`<button type="button" class="cx-tg" aria-expanded="false" aria-controls="${esc(rid)}" title="Show details"><span class="ar" aria-hidden="true">▸</span><span class="sr">Show details</span></button>`;
 document.addEventListener('click',e=>{const ds=e.target.closest('[data-dstaff]');if(ds){S.dStaff=ds.dataset.dstaff;renderDiary();return}const f=e.target.closest('[data-df]');if(f){dFilter=f.dataset.df;renderDiary();return}const t=e.target.closest('.cx-tg');if(!t)return;const row=document.getElementById(t.getAttribute('aria-controls'));const open=t.getAttribute('aria-expanded')!=='true';t.setAttribute('aria-expanded',open?'true':'false');if(row)row.hidden=!open});
