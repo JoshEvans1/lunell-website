@@ -266,21 +266,23 @@ async function setupHelp(force) {
   const c = S.cfg, st = Object.assign({}, c.setup || {});
   if (st.hidden && !force) { box.innerHTML = ''; return; }
   if (G.bkCount === undefined) { const r = await sb.from('bookings').select('id').limit(1); G.bkCount = (r.data || []).length; }
+  if (G.impCount === undefined) { const r = await sb.from('client_profiles').select('key').eq('imported', true).limit(1); G.impCount = (r.data || []).length; }
   const svcs = S.services || [], staffOn = feat('staff_accounts');
   const steps = [
     ['biz', 'Business details', 'Name, phone and address', !!(c.business_name && c.phone && (c.addr_street || c.address)), '#settings', 'biz'],
     ['hrs', 'Opening hours', 'When people can book', Object.keys(c.hours || {}).some(k => Array.isArray(c.hours[k])) && !!st.hrs, '#settings', 'hrs', true],
-    ['svc', 'Your treatments and prices', 'Add what you offer', svcs.filter(x => x.active).length >= 3, '#services'],
+    ['svc', 'Your treatments and prices', 'Pick a ready-made list for your type of business, then tweak the prices', svcs.filter(x => x.active).length >= 3, '#services'],
+    ['imp', 'Bring your clients over', 'Upload your client list from your old booking app', G.impCount > 0 || !!st.imp, '#settings', 'imp', true],
     ['look', 'Photos and your story', 'Home page photo and a few lines about you', !!(c.about && (c.home_photo || c.about_photo)), '#settings', 'home'],
     staffOn ? ['team', 'Your team', 'Add the people who take bookings', (S.team || []).length > 1 || !!st.team, '#staff', null, true] : null,
     ['mail', 'Emails', 'Where client replies should go', !!c.reply_email, '#settings', 'mail'],
-    feat('payments') || feat('take_payments') ? ['pay', 'Card payments', 'Connect Stripe so clients can pay by card (we help with this)', !!st.pay, '#settings', 'tips', true] : null,
+    feat('payments') || feat('take_payments') ? ['pay', 'Card payments', 'Connect Stripe so clients can pay by card and leave deposits', !!st.pay, '#settings', 'tips', true] : null,
     ['test', 'Make a test booking', 'Book yourself in from your website, then cancel it', G.bkCount > 0 || !!st.test, 'index.html', null, true],
     ['share', 'Share your booking link', 'Instagram bio, Facebook and Google', !!st.share, '#settings', 'links', true]
   ].filter(Boolean);
   const done = steps.filter(x => x[3]).length, all = done === steps.length;
   if (all && !force) { box.innerHTML = ''; return; }
-  const ICO = { biz: 'store', hrs: 'clock', svc: 'scissors', look: 'image', team: 'users', mail: 'message', pay: 'card', test: 'calendar', share: 'share' };
+  const ICO = { imp: 'users', biz: 'store', hrs: 'clock', svc: 'scissors', look: 'image', team: 'users', mail: 'message', pay: 'card', test: 'calendar', share: 'share' };
   const pct = Math.round(done / steps.length * 100), R = 26, L = 2 * Math.PI * R, next = steps.find(x => !x[3]);
   const go = (x, big) => `<a class="${big ? 'primary sh-go' : 'sh-lk'}" href="${x[4]}"${x[4].indexOf('.html') > 0 ? ' target="_blank" rel="noopener"' : ''} data-shgo="${x[5] || ''}">${x[0] === 'test' ? 'Open website' : big ? 'Let’s do it' : 'Go'}${big ? '' : ' →'}</a>`;
   const mark = x => x[6] ? `<button type="button" class="linkbtn sh-md" data-shdone="${x[0]}">${x[0] === 'test' ? 'I’ve done this' : 'Mark done'}</button>` : '';

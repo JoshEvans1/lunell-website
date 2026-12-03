@@ -1619,3 +1619,10 @@ img.img-fb{background:color-mix(in srgb,var(--accent) 14%,var(--bg));color:trans
 .tl-b.sm{flex-direction:row;align-items:center;gap:8px;padding:2px 9px}
 .tl-b.sm b{font-size:12.5px;flex:0 1 auto}
 .tl-b.sm small{flex:1 1 0;min-width:0}
+
+/* starter price lists */
+.stbox .stchips{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 10px}
+.stchip{display:inline-flex;align-items:center;gap:8px;padding:10px 16px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-weight:600;cursor:pointer;transition:border-color .2s,transform .2s,box-shadow .2s}
+.stchip:hover{border-color:var(--accent-strong);transform:translateY(-1px);box-shadow:0 8px 18px -12px rgba(0,0,0,.4)}
+.stchip:disabled{opacity:.5;cursor:wait}
+.stlive{display:flex;align-items:center;gap:8px;margin:0}

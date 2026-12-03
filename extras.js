@@ -394,7 +394,7 @@ async function xWaitlist() {
 }
 
 function xImport() {
-  return `<div class="xcard"><h3>Import clients</h3><p class="small">Moving from another booking app? Export your client list from it as a CSV file (most apps have an “Export clients” option), then choose it here. We'll pick up names, mobile numbers, emails, birthdays and notes. Clients you import <b>won't</b> get offers unless they've said yes.</p>
+  return `<div class="xcard"><h3>Import clients</h3><p class="small">Moving from Fresha, Booksy, Treatwell, Timely or Square? Export your client list from it as a CSV file (it’s usually under Clients → Export; if you get an Excel file, open it and Save As → CSV), then choose it here. We'll pick up names, mobile numbers, emails, birthdays and notes. Clients you import <b>won't</b> get offers unless they've said yes.</p>
     <label class="ab ab-pay upl">Choose CSV file<input type="file" accept=".csv,text/csv" id="xCsv" hidden></label><div id="xImp"></div></div>`;
 }
 function parseCSV(txt) {
@@ -416,11 +416,11 @@ document.addEventListener('change', async e => {
   const f = e.target.files[0]; if (!f) return;
   const rows = parseCSV(await f.text()); if (rows.length < 2) { $('#xImp').innerHTML = '<p class="msg">That file looks empty.</p>'; return; }
   const H = rows[0].map(h => h.trim().toLowerCase()), col = re => H.findIndex(h => re.test(h));
-  const ci = { first: col(/^first|forename|given/), last: col(/^last|surname|family/), name: col(/^(full )?name$|client name|customer name/), phone: col(/mobile|phone|tel|cell/), email: col(/e-?mail/), notes: col(/note|comment/), birthday: col(/birth|dob/) };
+  const ci = { first: col(/^first|forename|given/), last: col(/^last|surname|family/), name: col(/^(full )?name$|client name|customer name/), phone: col(/mobile|phone|tel|cell|contact number/), email: col(/e-?mail/), notes: col(/note|comment|allerg/), birthday: col(/birth|dob/) };
   const get = (r, k) => ci[k] >= 0 ? String(r[ci[k]] || '').trim() : '';
   const list = rows.slice(1).map(r => {
     const name = get(r, 'name') || [get(r, 'first'), get(r, 'last')].filter(Boolean).join(' '), phone = get(r, 'phone'), email = get(r, 'email').toLowerCase();
-    let bd = get(r, 'birthday'), m = bd.match(/^(\d{1,2})[\/.\-](\d{1,2})[\/.\-](\d{2,4})$/);
+    let bd = get(r, 'birthday').replace(/[T ].*$/, ''), m = bd.match(/^(\d{1,2})[\/.\-](\d{1,2})[\/.\-](\d{2,4})$/);
     bd = m ? (m[3].length === 2 ? '19' + m[3] : m[3]) + '-' + m[2].padStart(2, '0') + '-' + m[1].padStart(2, '0') : /^\d{4}-\d{2}-\d{2}$/.test(bd) ? bd : null;
     return { key: clientKey(phone, name, email), name, phone, email, notes: get(r, 'notes').slice(0, 3000), birthday: bd, imported: true };
   }).filter(c => c.name && (c.phone || c.email));

@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<script src="theme.js?v=20261203t"></script>
+<script src="theme.js?v=20261203u"></script>
 <link rel="manifest" href="app-diary.webmanifest">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Lunell">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<script src="app.js?v=20261203t" defer></script>
+<script src="app.js?v=20261203u" defer></script>
 <meta name="robots" content="noindex">
 <title>Diary</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -20,7 +20,7 @@
 <meta name="theme-color" content="#ead9cc" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#6a5249" media="(prefers-color-scheme: dark)">
 <meta name="color-scheme" content="light dark">
-<link rel="stylesheet" href="style.css?v=20261203t">
+<link rel="stylesheet" href="style.css?v=20261203u">
 <script>
 /* Shows any loading problem on the page (helps with older browsers) */
 (function(){
@@ -112,7 +112,7 @@
       <div class="cbtns"><button class="primary">Search</button></div>
     </form>
     <div class="subtabs cfil" role="group" aria-label="Show"><button type="button" data-cf="all" aria-pressed="true">All clients</button><button type="button" data-cf="upcoming" aria-pressed="false">Upcoming</button><button type="button" data-cf="cancelled" aria-pressed="false">Cancelled</button></div>
-    <p class="small">Search by first name, surname or both, or just tap a filter to see everyone. Upcoming shows soonest first. Tap <b>▸</b> on any booking to see the full details.</p>
+    <p class="small">Search by first name, surname or both, or just tap a filter to see everyone. Upcoming shows soonest first. Tap <b>▸</b> on any booking to see the full details. <a href="#settings" data-shgo="imp" class="link">Moving from another app? Import your clients →</a></p>
     <div id="cList"></div>
   </section>
 
@@ -163,12 +163,12 @@
   </section>
 </main>
 
-<script src="config.js?v=20261203t"></script>
-<script src="common.js?v=20261203t"></script>
-<script src="extras.js?v=20261203t" defer></script>
-<script src="qr.js?v=20261203t" defer></script>
-<script src="pay.js?v=20261203t" defer></script>
-<script src="grow.js?v=20261203t" defer></script>
+<script src="config.js?v=20261203u"></script>
+<script src="common.js?v=20261203u"></script>
+<script src="extras.js?v=20261203u" defer></script>
+<script src="qr.js?v=20261203u" defer></script>
+<script src="pay.js?v=20261203u" defer></script>
+<script src="grow.js?v=20261203u" defer></script>
 <script>
 (function(){
 "use strict";
@@ -503,7 +503,7 @@ function renderSvcs(){
       :`<p class="small" style="margin:0 0 4px">Services not in any section. Open one and pick a section to move it.</p>`;
     return `<details class="sset" data-sec="${esc(key)}"${S.openSec[key]?' open':''}><summary><span class="ss-ic" aria-hidden="true">${esc((c[1]||'?').charAt(0).toUpperCase())}</span><span class="ss-t">${esc(c[1])}<span class="ss-h">${esc(hint)}</span></span><span class="ss-ar" aria-hidden="true"></span></summary>
       <div class="ss-b svlist">${tools}${rows||'<p class="small" style="margin:0 0 4px">No services in this section yet.</p>'}<button type="button" class="ab ab-pay svadd" data-addcat="${esc(c[0])}"><span class="ai" aria-hidden="true">+</span>Add service</button></div></details>`;
-  }).join('')+`<button type="button" class="ab ab-ns catadd" id="catAdd"><span class="ai" aria-hidden="true">+</span>Add a new section</button>`;
+  }).join('')+`<button type="button" class="ab ab-ns catadd" id="catAdd"><span class="ai" aria-hidden="true">+</span>Add a new section</button>`+starterBox();
   $$('#svcEd details.sset').forEach(d=>d.addEventListener('toggle',()=>{S.openSec[d.dataset.sec]=d.open}));
   $$('#svcEd details.svrow').forEach(d=>d.addEventListener('toggle',()=>{S.openSvc[d.dataset.svc]=d.open}));
 }
@@ -542,6 +542,55 @@ async function saveCats(list,msgEl){
   if(error){const m=/categories/.test(error.message||'')?'Run 9_editable_categories.sql in Supabase first (one-off).':'Couldn’t save: '+(error.message||error.code);if(msgEl)msgEl.textContent=m;else note(m);return false}
   S.cfg=data;return true;
 }
+
+/* ---------- starter price lists: one tap loads a ready-made, editable list ---------- */
+const STARTER={
+  salon:{name:'Hair salon',ic:'✂',cats:[['st-cut','Cuts & styling'],['st-col','Colour'],['st-trt','Treatments']],svcs:[
+    ['st-cut','Cut & blow dry',45,40,1],['st-cut','Gents cut',30,20],['st-cut','Blow dry',30,25],['st-cut','Children’s cut (under 12)',30,15],
+    ['st-col','Root colour',90,50,1],['st-col','Full head colour',120,65,1],['st-col','Half head highlights',120,70,1],['st-col','Full head highlights',150,90,1],['st-col','Balayage',180,120,1],['st-col','Toner',30,20],
+    ['st-trt','Olaplex treatment',30,20],['st-trt','Keratin smoothing',150,150,1]]},
+  barber:{name:'Barber',ic:'💈',cats:[['st-hc','Haircuts'],['st-brd','Beards & shaves'],['st-ext','Extras']],svcs:[
+    ['st-hc','Skin fade',45,18],['st-hc','Scissor cut',30,16],['st-hc','Clipper cut',20,12],['st-hc','Kids cut (under 12)',20,10],['st-hc','OAP cut',20,10],
+    ['st-brd','Beard trim & line-up',20,10],['st-brd','Hot towel shave',30,20],['st-brd','Fade & beard trim',60,25],['st-ext','Eyebrow tidy',10,5]]},
+  nails:{name:'Nails',ic:'💅',cats:[['st-hand','Hands'],['st-ext2','Extensions'],['st-feet','Feet']],svcs:[
+    ['st-hand','Gel polish',45,25],['st-hand','BIAB overlay',60,35],['st-hand','BIAB infill',60,32],['st-hand','Gel removal',20,10],['st-hand','Nail art (per nail)',10,2,1],
+    ['st-ext2','Acrylic full set',90,35,1],['st-ext2','Acrylic infill',75,28,1],
+    ['st-feet','Gel toes',45,25],['st-feet','Mini pedicure',45,30],['st-feet','Luxury pedicure',60,40]]},
+  lashes:{name:'Lashes & brows',ic:'👁',cats:[['st-lash','Lashes'],['st-brow','Brows']],svcs:[
+    ['st-lash','Classic full set',120,45],['st-lash','Hybrid full set',120,55],['st-lash','Russian volume full set',150,65],['st-lash','Infill (2–3 weeks)',60,30,1],['st-lash','Lash lift & tint',60,40],['st-lash','Lash removal',20,10],
+    ['st-brow','Brow lamination',45,35],['st-brow','Brow wax & tint',30,18],['st-brow','Brow shape (wax)',15,10],['st-brow','Henna brows',45,25]]},
+  beauty:{name:'Beauty',ic:'✨',cats:[['st-wax','Waxing'],['st-face','Facials'],['st-tan','Tanning']],svcs:[
+    ['st-wax','Full leg wax',45,30],['st-wax','Half leg wax',30,20],['st-wax','Underarm wax',15,10],['st-wax','Bikini wax',15,15],['st-wax','Lip or chin wax',10,7],
+    ['st-face','Express facial',30,30],['st-face','Signature facial',60,50],['st-face','Dermaplaning',45,40],
+    ['st-tan','Spray tan',20,20]]}
+};
+function starterBox(){
+  if(!can('services'))return '';
+  const few=(S.services||[]).length<3,chips=Object.keys(STARTER).map(k=>`<button type="button" class="stchip" data-starter="${k}"><span aria-hidden="true">${STARTER[k].ic}</span>${esc(STARTER[k].name)}</button>`).join('');
+  return `<details class="sset stbox"${few||S.stOpen?' open':''}><summary><span class="ss-ic" aria-hidden="true">⚡</span><span class="ss-t">${few?'Start with a ready-made price list':'Add a ready-made price list'}<span class="ss-h">Pick your type of business. Every treatment and price can be changed after.</span></span><span class="ss-ar" aria-hidden="true"></span></summary><div class="ss-b"><div class="stchips">${chips}</div><label class="chkline"><input type="checkbox" id="stLive" checked> Show them on my booking page straight away</label><p class="msg" id="stMsg"></p></div></details>`;
+}
+async function loadStarter(k,btn){
+  const T=STARTER[k];if(!T)return;const m=$('#stMsg');
+  const have=new Set((S.services||[]).map(x=>String(x.name).trim().toLowerCase()));
+  const list=T.svcs.filter(x=>!have.has(x[1].toLowerCase()));
+  if(!list.length){m.textContent='You already have all of these.';return}
+  $$('[data-starter]').forEach(b=>b.disabled=true);m.textContent='Adding '+list.length+' treatments…';
+  // sections: a brand-new site swaps the sample sections for these; otherwise they're added on
+  const cur=BK.cats(S.cfg),fresh=!(S.services||[]).length,ids=new Set(cur.map(c=>c.id));
+  // a section with the same name already there (e.g. "Brows") is reused, not doubled up
+  const same={};if(!fresh)T.cats.forEach(c=>{const hit=cur.find(x=>String(x.name).trim().toLowerCase()===c[1].toLowerCase());if(hit)same[c[0]]=hit.id});
+  const cats=(fresh?[]:cur).concat(T.cats.filter(c=>fresh||(!ids.has(c[0])&&!same[c[0]])).map(c=>({id:c[0],name:c[1]})));
+  if(!(await saveCats(cats,m))){$$('[data-starter]').forEach(b=>b.disabled=false);return}
+  const live=!$('#stLive')||$('#stLive').checked;let sort=(S.services||[]).reduce((n,x)=>Math.max(n,+x.sort||0),0);
+  const rows=list.map(x=>({category:same[x[0]]||x[0],name:x[1],mins:x[2],price:x[3],price_from:!!x[4],active:live,sort:++sort}));
+  const {error}=await sb.from('services').insert(rows);
+  if(error){m.textContent='Couldn’t add them: '+(error.message||error.code);$$('[data-starter]').forEach(b=>b.disabled=false);return}
+  S.stOpen=true;S.openSec=S.openSec||{};T.cats.forEach(c=>S.openSec['svc-'+(same[c[0]]||c[0])]=true);
+  await reloadSvcs();
+  const m2=$('#stMsg');if(m2)m2.textContent='Added '+rows.length+' treatments. Tap any of them to change the price or time.';
+  if(window.LBG&&LBG.setupHelp)try{LBG.setupHelp()}catch(x){}
+}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-starter]');if(b)loadStarter(b.dataset.starter,b)});
 async function reloadSvcs(){const {data}=await sb.from('services').select('*').order('sort').order('name');S.services=data||[];renderSvcs()}
 
 /* ---------- settings ---------- */
