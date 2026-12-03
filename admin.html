@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<script src="theme.js?v=20261203v"></script>
+<script src="theme.js?v=20261203w"></script>
 <link rel="manifest" href="app-diary.webmanifest">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Lunell">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<script src="app.js?v=20261203v" defer></script>
+<script src="app.js?v=20261203w" defer></script>
 <meta name="robots" content="noindex">
 <title>Diary</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -20,7 +20,7 @@
 <meta name="theme-color" content="#ead9cc" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#6a5249" media="(prefers-color-scheme: dark)">
 <meta name="color-scheme" content="light dark">
-<link rel="stylesheet" href="style.css?v=20261203v">
+<link rel="stylesheet" href="style.css?v=20261203w">
 <script>
 /* Shows any loading problem on the page (helps with older browsers) */
 (function(){
@@ -163,12 +163,12 @@
   </section>
 </main>
 
-<script src="config.js?v=20261203v"></script>
-<script src="common.js?v=20261203v"></script>
-<script src="extras.js?v=20261203v" defer></script>
-<script src="qr.js?v=20261203v" defer></script>
-<script src="pay.js?v=20261203v" defer></script>
-<script src="grow.js?v=20261203v" defer></script>
+<script src="config.js?v=20261203w"></script>
+<script src="common.js?v=20261203w"></script>
+<script src="extras.js?v=20261203w" defer></script>
+<script src="qr.js?v=20261203w" defer></script>
+<script src="pay.js?v=20261203w" defer></script>
+<script src="grow.js?v=20261203w" defer></script>
 <script>
 (function(){
 "use strict";
@@ -604,7 +604,7 @@ function renderSettings(){
   // Plan & extras: what's on, and one tap to add or change it in their JE Design account (where billing lives)
   const planLine=(()=>{if(!site.plan_name)return '';const F=site.features||{},demo=!!(window.BOOKING_CONFIG||{}).DEMO,acc='https://je-design.co.uk/account.html',je=/je-design\.co\.uk/.test(site.credit_url||'https://je-design.co.uk');
     if(!je)return `<p class="planline"><span>Your plan: <b>${esc(site.plan_name)}</b></span><span>To change your plan, get in touch with your website provider.</span></p>`;
-    const X=[['texts','Text reminders','About 150 texts a month','£10'],['reports','Accountant reports','Takings for your accountant','£5']].concat(site.plan!=='pro'?[['nobadge','Remove the JE Design badge','From the corner of your website','£2']]:[]);
+    const X=[['texts','More text reminders','150 extra texts a month','£10']].concat(true?[['nobadge','Remove the JE Design badge','From the corner of your website','£2']]:[]);
     const inc=k=>site.plan==='pro'&&k!=='nobadge',on=k=>inc(k)||(k==='nobadge'?F.no_badge===true:F[k]===true);
     const link=k=>demo?'https://je-design.co.uk/pricing.html':acc+'?add='+k+'#plan';
     return `<div class="pex"><div class="pex-h"><div><span class="opt">Your plan</span><b>${esc(site.plan_name)}</b></div><div class="pex-a"><a class="ab ab-ns" href="https://je-design.co.uk/plans.html" target="_blank" rel="noopener">Compare plans</a><a class="ab ab-pay" href="${demo?'https://je-design.co.uk/pricing.html':acc+'#plan'}" target="_blank" rel="noopener">${site.plan==='pro'?'Manage plan':'Upgrade'}</a></div></div>
@@ -1215,7 +1215,7 @@ document.addEventListener('click',async e=>{
 const DEV_FEATS=[['Pages',[['page_gallery','Gallery page'],['page_about','About page'],['page_services','Services page'],['home_reviews','Reviews on the home page']]],
   ['Admin tabs',[['tab_clients','Clients tab'],['tab_reviews','Reviews tab'],['tab_services','Services tab']]],
   ['Features',[['payments','Online payments (Stripe links)'],['staff_accounts','Staff accounts (team, roles, Staff tab, “Who with?”)'],['phone_calendar','Phone calendar sync'],['app','Home-screen app']]]];
-DEV_FEATS.push(['Extras',[['colours','Owner can change colours'],['forms','Consultation forms & patch tests'],['rebooking','“Time to rebook” reminders'],['waitlist','Waiting list'],['vouchers','Gift vouchers'],['packages','Packages'],['reports','Accountant reports (£5 add-on)'],['offers','Offers to clients'],['loyalty','Stamp card'],['noshow','No-show protection (saved card)'],['take_payments','Card payments by QR code and text link (all plans)'],['staff_pay','Team pay (commission, wages, tips, chair rent)'],['refer','Refer a friend'],['photos','Photos when booking'],['shop','Sell products (collect in salon)'],['insights','Owner insights']]]);
+DEV_FEATS.push(['Extras',[['colours','Owner can change colours'],['forms','Consultation forms & patch tests'],['rebooking','“Time to rebook” reminders'],['waitlist','Waiting list'],['vouchers','Gift vouchers'],['packages','Packages'],['reports','Accountant reports'],['offers','Offers to clients'],['loyalty','Stamp card'],['noshow','No-show protection (saved card)'],['take_payments','Card payments by QR code and text link (all plans)'],['staff_pay','Team pay (commission, wages, tips, chair rent)'],['refer','Refer a friend'],['photos','Photos when booking'],['shop','Sell products (collect in salon)'],['insights','Owner insights']]]);
 const DEV_TEXTS=[['text_rebook','“Time to rebook” texts'],['text_waitlist','Waiting list texts'],['text_offer','Offer texts'],['text_confirm','Booking confirmations & cancellations'],['text_reminder','Appointment reminders'],['text_review','Rating requests'],['text_alerts','Alerts to owner & staff'],['text_payment','Payment links']];
 const planKeys=()=>DEV_FEATS.reduce((a,g)=>a.concat(g[1].map(x=>x[0])),[]);
 async function loadDev(){

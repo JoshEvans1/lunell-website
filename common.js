@@ -380,7 +380,7 @@ window.BK = (() => {
     var st = window.BK && window.BK.site, feats = (st && st.features) || {};
     var isDemo = !!(window.BOOKING_CONFIG && window.BOOKING_CONFIG.DEMO), isDiary = /\/admin(\.html)?$/.test(location.pathname);
     // Every page: public pages, booking, payments and the diary
-    if (st && (((st.plan === "starter" || st.plan === "plus") && feats.no_badge !== true) || isDemo || isDiary) && !document.getElementById("jePowered")) { // the diary shows it on every plan (only the business sees it)
+    if (st && ((feats.no_badge !== true) || isDemo || isDiary) && !document.getElementById("jePowered")) { // the diary shows it on every plan (only the business sees it)
       // always bottom right, on every page
       var pw = document.createElement("a"); pw.id = "jePowered"; pw.href = "https://booked.je-design.co.uk/?ref=" + encodeURIComponent(location.hostname); pw.target = "_blank"; pw.rel = "noopener";
       pw.innerHTML = '<span class="jp-l">Powered by </span><b>JE<i>.</i><span class="jp-l"> Design</span></b>'; document.body.appendChild(pw);
