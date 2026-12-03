@@ -1383,3 +1383,4 @@ a.sh-go{background:var(--accent-strong);color:#fff;font-weight:600;font-size:14.
 a.sh-go:hover{filter:brightness(1.06)}
 .pw-wrap:has(> input[hidden]){display:none}
 .demo-back{margin:14px 0 0;text-align:center}.demo-back a{color:inherit}
+.sh-ni{background:var(--accent-strong);color:#fff}.sh-ni svg{stroke:currentColor}

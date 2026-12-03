@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<script src="theme.js?v=20261204a"></script>
+<script src="theme.js?v=20261204b"></script>
 <link rel="manifest" href="app-diary.webmanifest">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Lunell">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<script src="app.js?v=20261204a" defer></script>
+<script src="app.js?v=20261204b" defer></script>
 <meta name="robots" content="noindex">
 <title>Diary – owner</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -20,7 +20,7 @@
 <meta name="theme-color" content="#ead9cc" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#6a5249" media="(prefers-color-scheme: dark)">
 <meta name="color-scheme" content="light dark">
-<link rel="stylesheet" href="style.css?v=20261204a">
+<link rel="stylesheet" href="style.css?v=20261204b">
 <script>
 /* Shows any loading problem on the page (helps with older browsers) */
 (function(){
@@ -151,12 +151,12 @@
   </section>
 </main>
 
-<script src="config.js?v=20261204a"></script>
-<script src="common.js?v=20261204a"></script>
-<script src="extras.js?v=20261204a" defer></script>
-<script src="qr.js?v=20261204a" defer></script>
-<script src="pay.js?v=20261204a" defer></script>
-<script src="grow.js?v=20261204a" defer></script>
+<script src="config.js?v=20261204b"></script>
+<script src="common.js?v=20261204b"></script>
+<script src="extras.js?v=20261204b" defer></script>
+<script src="qr.js?v=20261204b" defer></script>
+<script src="pay.js?v=20261204b" defer></script>
+<script src="grow.js?v=20261204b" defer></script>
 <script>
 (function(){
 "use strict";
@@ -471,10 +471,10 @@ function renderSettings(){
   const planLine=(()=>{if(!site.plan_name)return '';const F=site.features||{},demo=!!(window.BOOKING_CONFIG||{}).DEMO,acc='https://je-design.co.uk/account.html',je=/je-design\.co\.uk/.test(site.credit_url||'https://je-design.co.uk');
     if(!je)return `<p class="planline"><span>Your plan: <b>${esc(site.plan_name)}</b></span><span>To change your plan, get in touch with your website provider.</span></p>`;
     const X=[['texts','Text reminders','About 150 texts a month','£10'],['reports','Accountant reports','Takings for your accountant','£5']].concat(site.plan==='starter'?[['nobadge','Remove the JE Design badge','From the corner of your website','£2']]:[]);
-    const on=k=>k==='nobadge'?F.no_badge===true:F[k]===true;
+    const inc=k=>site.plan==='pro'&&k!=='nobadge',on=k=>inc(k)||(k==='nobadge'?F.no_badge===true:F[k]===true);
     const link=k=>demo?'https://je-design.co.uk/pricing.html':acc+'?add='+k+'#plan';
     return `<div class="pex"><div class="pex-h"><div><span class="opt">Your plan</span><b>${esc(site.plan_name)}</b></div><div class="pex-a"><a class="ab ab-ns" href="https://je-design.co.uk/plans.html" target="_blank" rel="noopener">Compare plans</a><a class="ab ab-pay" href="${demo?'https://je-design.co.uk/pricing.html':acc+'#plan'}" target="_blank" rel="noopener">${site.plan==='pro'?'Manage plan':'Upgrade'}</a></div></div>
-      <div class="pex-x">${X.map(x=>`<div class="pex-i${on(x[0])?' on':''}"><div><b>${x[1]}</b><span>${x[2]}</span></div>${on(x[0])?'<span class="pex-on">'+BK.icon('check',14)+' On</span>':`<a class="ab ab-ns" href="${link(x[0])}" target="_blank" rel="noopener">Add · ${x[3]}/mo</a>`}</div>`).join('')}</div>
+      <div class="pex-x">${X.map(x=>`<div class="pex-i${on(x[0])?' on':''}"><div><b>${x[1]}</b><span>${x[2]}</span></div>${on(x[0])?'<span class="pex-on">'+BK.icon('check',14)+(inc(x[0])?' Included':' On')+'</span>':`<a class="ab ab-ns" href="${link(x[0])}" target="_blank" rel="noopener">Add · ${x[3]}/mo</a>`}</div>`).join('')}</div>
       <p class="small" style="margin:8px 0 0">Extras and plan changes are handled in your JE Design account, and switch on here straight away.</p></div>`})();
   const quals=Array.isArray(c.qualifications)?c.qualifications:[];
   $('#setForm').innerHTML=planLine+
