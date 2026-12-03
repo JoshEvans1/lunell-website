@@ -247,7 +247,7 @@ window.BK = (() => {
   var BK = window.BK; if (!BK) return;
   var cached = window.LBTheme ? window.LBTheme.cached() : null;
   BK.site = cached;
-  // A feature not set on the site falls back to what its plan includes (texts and reports are paid extras below Studio)
+  // A feature not set on the site falls back to what its plan includes (texts and reports are paid extras below Max)
   var PLAN_OFF = { starter: ["home_reviews", "tab_reviews", "payments", "staff_accounts", "phone_calendar", "app", "texts", "rebooking", "waitlist", "vouchers", "packages", "reports", "offers", "colours", "loyalty", "staff_pay", "refer", "photos", "shop", "noshow"], plus: ["payments", "noshow", "reports", "texts"] };
   BK.feat = function (k) { var st = BK.site, f = st && st.features; if (!f) return true; if (k in f) return f[k] !== false; var off = PLAN_OFF[st.plan]; return !(off && off.indexOf(k) >= 0); };
   // ---- Line icons (one style everywhere): BK.icon("card") ----
@@ -376,7 +376,7 @@ window.BK = (() => {
       sheet.addEventListener("click", function (e) { if (e.target === sheet || (e.target.closest && e.target.closest(".bn-grab"))) { sheet.classList.remove("on"); setTimeout(function () { sheet.hidden = true; }, 200); } });
     }
     each("[data-pkgs]", function (el) { if (!on("packages")) el.hidden = true; });
-    // "Powered by JE Desigd" on the Solo plan's public pages (Team and Studio don't show it)
+    // "Powered by JE Desigd" on the Solo plan's public pages (Team and Max don't show it)
     var st = window.BK && window.BK.site, feats = (st && st.features) || {};
     var isDemo = !!(window.BOOKING_CONFIG && window.BOOKING_CONFIG.DEMO), isDiary = /\/admin(\.html)?$/.test(location.pathname);
     // Every page: public pages, booking, payments and the diary

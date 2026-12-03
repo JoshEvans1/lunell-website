@@ -88,13 +88,13 @@
     peach: { t: "p", name: "Peach", sw: ["#f9ded3", "#f2b8a0", "#4a2a1e"], make: ["#f2b8a0", "#fef8f5", "#4a2a1e"] },
     terracotta: { t: "p", name: "Terracotta", sw: ["#ecd2c6", "#d39b80", "#3e2419"], make: ["#d39b80", "#fcf7f4", "#3e2419"] },
     berry: { t: "p", name: "Berry", sw: ["#edd4e4", "#d6a1c4", "#43233a"], make: ["#d6a1c4", "#fcf6fa", "#43233a"] },
-    // Premium (Studio plan)
+    // Premium (Max plan)
     noir: { t: "x", name: "Noir & Gold", sw: ["#e9e4da", "#c8a96a", "#141414"], make: ["#c8a96a", "#f8f6f1", "#141414"] },
     rosegold: { t: "x", name: "Rose Gold", sw: ["#f4e1dc", "#d4a59a", "#3d2622"], make: ["#d4a59a", "#fdf7f5", "#3d2622"] },
     emerald: { t: "x", name: "Emerald", sw: ["#d5e6dd", "#5fa883", "#12291f"], make: ["#5fa883", "#f6faf8", "#12291f"] },
     midnight: { t: "x", name: "Midnight", sw: ["#d9dde8", "#7d8bb0", "#141b33"], make: ["#7d8bb0", "#f5f6fa", "#141b33"] }
   };
-  // Which colour schemes each plan can use: Solo the core six, Team all standard ones, Studio the premium ones too
+  // Which colour schemes each plan can use: Solo the core six, Team all standard ones, Max the premium ones too
   function allowed(plan) { var lvl = plan === "pro" ? 3 : plan === "plus" ? 2 : 1, rank = { b: 1, p: 2, x: 3 }; return Object.keys(PRESETS).filter(function (k) { return (rank[PRESETS[k].t] || 1) <= lvl; }); }
   var FONTS = {
     elegant: { name: "Elegant (Cormorant + Jost)", head: '"Cormorant Garamond",Georgia,serif', body: '"Jost",system-ui,sans-serif', url: "" },
