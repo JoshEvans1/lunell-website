@@ -36,7 +36,16 @@ async function loadFor(rows) {
   }
 }
 function dots(l) { let h = ''; for (let i = 0; i < l.every; i++) h += `<i class="${i < l.stamps ? 'on' : ''}"></i>`; return `<span class="lc-dots" aria-hidden="true">${h}</span>`; }
+function depChip(b) {
+  const d = b.deposit_status; if (!d) return '';
+  const full = +b.deposit_amount >= +b.price, what = full ? 'Paid in full' : 'Deposit';
+  if (d === 'pending') return '<span class="xb">Waiting for ' + (full ? 'payment' : 'deposit') + '</span>';
+  if (d === 'expired') return '<span class="xb">' + (full ? 'Payment' : 'Deposit') + ' not paid</span>';
+  if (d === 'refunded') return `<span class="xb">${BK.icon('card', 14)} ${full ? 'Payment' : 'Deposit'} refunded</span>`;
+  return `<span class="xb xb-ok">${BK.icon('card', 14)} ${full ? 'Paid in full' : 'Deposit'} ${esc(money(+b.deposit_amount || 0))}</span>` + (can('admin') && b.deposit_payment ? `<button type="button" class="xb xb-btn" data-refund="${esc(b.deposit_payment)}" data-amt="${esc(+b.deposit_amount || 0)}">Refund</button>` : '');
+}
 function cardChip(b) {
+  const dc = depChip(b); if (dc) return dc;
   if (!b.card_status || b.card_status === 'pending') return b.card_status === 'pending' ? '<span class="xb">Waiting for card</span>' : '';
   const fee = r2((+b.price || 0) * (+S.cfg.noshow_pct || 50) / 100);
   if (b.card_status === 'saved' && (b.status === 'no_show' || b.status === 'cancelled') && can('admin')) return `<button type="button" class="xb xb-warn xb-btn" data-nscharge="${esc(b.id)}">${BK.icon('card', 14)} Charge ${b.status === 'no_show' ? 'no-show' : 'late cancel'} fee ${esc(money(fee))}</button>`;
@@ -192,10 +201,17 @@ function settings(sec) {
     <p class="small" style="margin:8px 0 0">A stamp is added when an appointment is marked <b>done</b>. When the card is full, the diary shows <b>🎁 reward ready</b> and you can take it off when they pay. ${c.loyalty_on ? '' : 'Only visits from the day you switch this on count.'}</p>`));
   if (feat('noshow') && feat('payments') && 'noshow_mode' in c) {
     const M = { off: 'Off', new: 'New clients only', services: 'Chosen treatments only', all: 'Every online booking' };
-    out.push(sec('noshow', '🛡', 'No-show protection', c.noshow_mode === 'off' ? 'Off · clients save a card to hold a booking' : M[c.noshow_mode] + ' · ' + c.noshow_pct + '% fee', `
-    <p class="small" style="margin:0 0 10px">Clients save a card when they book online. It isn’t charged unless they don’t turn up, or cancel less than ${esc(c.cancel_cutoff_hours)} hours before. Then you tap <b>Charge fee</b> in the diary. Clients see this clearly before they book.</p>
-    <div class="grid2"><label>Ask for a card<select data-cfg="noshow_mode" data-txt>${Object.keys(M).map(k => `<option value="${k}"${c.noshow_mode === k ? ' selected' : ''}>${M[k]}</option>`).join('')}</select></label>
-    <label>Fee<span class="tp-in"><input data-cfg="noshow_pct" data-num type="number" min="5" max="100" step="5" value="${esc(c.noshow_pct)}"><span>% of the price</span></span></label></div>
+    const hasK = 'protect_kind' in c, K = { card: 'Save a card (charge a fee if they don’t show)', deposit: 'Take a deposit when they book', full: 'Take full payment when they book' }, k = hasK ? (c.protect_kind || 'card') : 'card';
+    const depTxt = c.deposit_type === 'fixed' ? money(+c.deposit_value || 0) : (+c.deposit_value || 0) + '%';
+    const sumTxt = c.noshow_mode === 'off' ? 'Off · save a card, take a deposit or full payment' : M[c.noshow_mode] + ' · ' + (k === 'deposit' ? depTxt + ' deposit' : k === 'full' ? 'paid in full' : c.noshow_pct + '% fee');
+    out.push(sec('noshow', '🛡', 'No-show protection & deposits', sumTxt, `
+    <p class="small" style="margin:0 0 10px" data-nsk="card"${k === 'card' ? '' : ' hidden'}>Clients save a card when they book online. It isn’t charged unless they don’t turn up, or cancel less than ${esc(c.cancel_cutoff_hours)} hours before. Then you tap <b>Charge fee</b> in the diary.</p>
+    <p class="small" style="margin:0 0 10px" data-nsk="deposit full"${k === 'card' ? ' hidden' : ''}>Clients pay when they book online, and the booking is only confirmed once it’s paid. Their time is held for 15 minutes while they pay. If they cancel at least ${esc(c.cancel_cutoff_hours)} hours before, they get it back automatically. You can also refund any time from the booking.</p>
+    <div class="grid2">${hasK ? `<label>How<select data-cfg="protect_kind" data-txt>${Object.keys(K).map(x => `<option value="${x}"${k === x ? ' selected' : ''}>${K[x]}</option>`).join('')}</select></label>` : ''}
+    <label>For<select data-cfg="noshow_mode" data-txt>${Object.keys(M).map(x => `<option value="${x}"${c.noshow_mode === x ? ' selected' : ''}>${M[x]}</option>`).join('')}</select></label>
+    <label data-nsk="card"${k === 'card' ? '' : ' hidden'}>Fee<span class="tp-in"><input data-cfg="noshow_pct" data-num type="number" min="5" max="100" step="5" value="${esc(c.noshow_pct)}"><span>% of the price</span></span></label>
+    ${hasK ? `<label data-nsk="deposit"${k === 'deposit' ? '' : ' hidden'}>Deposit<span class="tp-in"><select data-cfg="deposit_type" data-txt style="max-width:84px"><option value="pct"${c.deposit_type !== 'fixed' ? ' selected' : ''}>%</option><option value="fixed"${c.deposit_type === 'fixed' ? ' selected' : ''}>£</option></select><input data-cfg="deposit_value" data-num type="number" min="1" step="1" value="${esc(+c.deposit_value || 25)}"></span></label>` : ''}</div>
+    ${hasK ? `<p class="small" data-nsk="deposit full"${k === 'card' ? ' hidden' : ''} style="margin:8px 0 0">Want a different amount for one treatment? Set it on that treatment in <b>Services</b> (e.g. £10, 25% or none).</p>` : ''}
     <div class="ns-svcs"${c.noshow_mode === 'services' ? '' : ' hidden'}><p class="small" style="margin:10px 0 6px">Which treatments?</p>${(S.services || []).filter(x => x.active !== false).map(x => `<label class="chkline"><input type="checkbox" data-nssvc value="${esc(x.id)}"${(c.noshow_services || []).indexOf(x.id) >= 0 ? ' checked' : ''}> ${esc(x.name)}</label>`).join('')}</div>`));
   }
   if (feat('offers') && 'birthday_on' in c) out.push(sec('auto', '🔔', 'Automatic messages', [c.birthday_on ? 'Birthdays on' : '', c.miss_on ? 'We miss you on' : ''].filter(Boolean).join(' · ') || 'Birthday treats, “we miss you” and last-minute gaps', `
@@ -375,7 +391,7 @@ function gapOpen(from, to) {
     <button type="button" class="primary" data-gapsend>Send offer</button><p class="msg" id="tpMsg" role="status"></p>`;
 }
 document.addEventListener('click', async e => {
-  const t = e.target.closest && e.target.closest('[data-gapoffer],[data-gapsend],[data-nscharge]'); if (!t) return;
+  const t = e.target.closest && e.target.closest('[data-gapoffer],[data-gapsend],[data-nscharge],[data-refund]'); if (!t) return;
   if (t.dataset.gapoffer) { const p = t.dataset.gapoffer.split('-'); gapOpen(+p[0], +p[1]); return; }
   if (t.hasAttribute('data-gapsend')) {
     const m = $('#tpMsg'); t.disabled = true; m.textContent = 'Sending…';
@@ -383,6 +399,13 @@ document.addEventListener('click', async e => {
       $$('#takeBox .grid2, #takeBox .chkline').forEach(x => x.remove()); t.outerHTML = `<div class="tp-done"><span class="tp-tick" aria-hidden="true">${BK.icon('check', 24)}</span><b>Offer sent</b><span>${r.waitlist} on the waiting list told now.${r.later ? ` Goes to ${r.later} more ${r.delay ? 'in ' + r.delay + ' minutes' : 'in a minute'} if it’s still free.` : ''}</span><button type="button" class="ab ab-ns" data-tpclose>Close</button></div>`; m.textContent = '';
     } catch (err) { m.textContent = err.message; t.disabled = false; }
     return;
+  }
+  if (t.dataset.refund) {
+    if (t.dataset.armed !== '1') { t.dataset.armed = '1'; const o = t.innerHTML; t.innerHTML = 'Tap again to refund ' + money(+t.dataset.amt || 0); setTimeout(() => { t.dataset.armed = ''; t.innerHTML = o; }, 4000); return; }
+    t.disabled = true;
+    try { const r = await BK.call('payment-request', { action: 'refund', payment_id: t.dataset.refund }); A.note(money(r.amount) + ' refunded to their card. It can take 5–10 days to show.'); }
+    catch (err) { A.note(err.message); t.disabled = false; }
+    A.loadDay(); return;
   }
   if (t.dataset.nscharge) {
     if (t.dataset.armed !== '1') { t.dataset.armed = '1'; const o = t.innerHTML; t.innerHTML = 'Tap again to charge'; setTimeout(() => { t.dataset.armed = ''; t.innerHTML = o; }, 4000); return; }
@@ -393,6 +416,7 @@ document.addEventListener('click', async e => {
   }
 });
 document.addEventListener('click', e => { const t = e.target.closest && e.target.closest('[data-abmore]'); if (!t) return; const bar = t.closest('.abar'), on = !bar.classList.contains('open'); bar.classList.toggle('open', on); t.setAttribute('aria-expanded', on); });
+document.addEventListener('change', e => { if (e.target.dataset && e.target.dataset.cfg === 'protect_kind') { const v = e.target.value, f = e.target.closest('form') || document; $$('[data-nsk]', f).forEach(x => { x.hidden = x.dataset.nsk.split(' ').indexOf(v) < 0; }); } });
 document.addEventListener('change', e => { if (e.target.dataset && e.target.dataset.cfg === 'noshow_mode') { const b = $('.ns-svcs'); if (b) b.hidden = e.target.value !== 'services'; } });
 
 // ---------- One icon style across the diary: swap the old text symbols for line icons ----------

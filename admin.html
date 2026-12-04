@@ -177,7 +177,7 @@
 </script>
 <script src="extras.js?v=20261203x" defer></script>
 <script src="qr.js?v=20261203x" defer></script>
-<script src="pay.js?v=20261203x" defer></script>
+<script src="pay.js?v=20261204q" defer></script>
 <script src="grow.js?v=20261203x" defer></script>
 <script src="adbot.js?v=20261204a" defer></script>
 <script>
@@ -290,7 +290,7 @@ const svcFrom=id=>{const s=S.services.find(x=>x.id===id);return !!(s&&s.price_fr
 const paysFor=id=>S.pay.filter(p=>p.booking_id===id&&p.status!=='cancelled');
 function payCell(b){
   const ps=paysFor(b.id);if(!ps.length)return'';
-  return ps.map(p=>p.status==='paid'
+  return ps.map(p=>p.status==='refunded'?`<div class="pay">${esc(money(p.amount))} refunded ↩</div>`:p.status==='paid'
     ?`<div class="pay paid">Paid ${esc(money(p.amount))}${+p.tip?` + ${esc(money(p.tip))} tip`:''} ✓${p.method&&p.method!=='link'?` <span class="pm">${esc({qr:'QR',reader:'card machine',cash:'cash',card:'card'}[p.method]||'')}</span>`:''}</div>`
     :`<div class="pay due">${esc(money(p.amount))} requested · unpaid${p.url?` <button type="button" class="linkbtn" data-copy="${esc(p.code?location.origin+'/pay.html?c='+p.code:p.url)}">Copy link</button> <button type="button" class="linkbtn warn" data-paycancel="${esc(p.id)}">Cancel</button>`:''}</div>`).join('');
 }
@@ -490,6 +490,7 @@ function svcForm(s){return `<form class="sed" data-id="${esc(s.id)}">
     ${'rebook_weeks' in s?`<label>Rebook reminder <span class="opt">weeks after, blank = off</span><input name="rebook_weeks" type="number" min="1" max="52" value="${esc(s.rebook_weeks||'')}"></label>
     <label>Needs a patch test <span class="opt">within how many days, blank = no</span><input name="patch_test_days" type="number" min="1" max="730" value="${esc(s.patch_test_days||'')}" placeholder="e.g. 180"></label>
     <label class="chkline w"><input type="checkbox" name="is_patch_test"${s.is_patch_test?' checked':''}> This is a patch test <span class="opt">marking it Done updates the client's patch test date</span></label>`:''}
+    ${'deposit' in s&&['deposit','full'].indexOf(S.cfg.protect_kind)>=0?`<label>${S.cfg.protect_kind==='full'?'Pay in full when booking':'Deposit when booking'} <span class="opt">blank = your default, e.g. £10 or 25%, or none</span><input name="deposit" value="${esc(s.deposit||'')}" maxlength="10" placeholder="${S.cfg.protect_kind==='full'?'Default (full price)':'Default ('+(S.cfg.deposit_type==='fixed'?'£'+(+S.cfg.deposit_value||0):(+S.cfg.deposit_value||0)+'%')+')'}"></label>`:''}
     ${'photo_ask' in s&&BK.feat('photos')?`<label>Ask for a photo when booking<select name="photo_ask"><option value="off"${s.photo_ask==='off'?' selected':''}>No</option><option value="optional"${s.photo_ask==='optional'?' selected':''}>Yes, optional</option><option value="required"${s.photo_ask==='required'?' selected':''}>Yes, they must add one</option></select></label>
     <label class="w">What photo? <span class="opt">shown to the client</span><input name="photo_note" value="${esc(s.photo_note||'')}" maxlength="160" placeholder="e.g. A photo of your hair now, in daylight"></label>`:''}
     <div class="acts"><label class="chkline"><input type="checkbox" name="active"${s.active?' checked':''}> Bookable</label><label class="chkline"><input type="checkbox" name="price_from"${s.price_from?' checked':''}> Starting price (shows £${esc(+s.price||0)}+)</label><button class="primary">Save</button><button type="button" class="ghost warn" data-del="${esc(s.id)}">Delete</button><span class="msg"></span></div>
@@ -761,6 +762,7 @@ document.addEventListener('submit',async e=>{
   const m=$('.msg',f);m.textContent='Saving…';
   const row={name:f.name.value.trim()||'Untitled',mins:Math.min(600,Math.max(5,Math.round(+f.mins.value||30))),price:Math.max(0,+f.price.value||0),description:f.description.value.trim(),active:f.active.checked,price_from:f.price_from.checked,category:f.category.value};
   if(f.photo_ask){row.photo_ask=f.photo_ask.value;row.photo_note=f.photo_note.value.trim()}
+  if(f.deposit){let d=f.deposit.value.trim().toLowerCase().replace(/^£/,'');if(d==='0'||d==='no'||d==='off')d='none';if(d&&d!=='none'&&!/^\d+(\.\d{1,2})?%?$/.test(d)){m.textContent='Deposit: try £10, 25% or none';f.deposit.focus();return}row.deposit=d||null}
   if(f.rebook_weeks){row.rebook_weeks=Math.round(+f.rebook_weeks.value)||null;row.patch_test_days=Math.round(+f.patch_test_days.value)||null;row.is_patch_test=f.is_patch_test.checked}
   const {error}=await sb.from('services').update(row).eq('id',f.dataset.id);
   if(error){m.textContent='Couldn’t save';return}const sv=S.services.find(x=>x.id===f.dataset.id);Object.assign(sv,row);S.openSec=S.openSec||{};S.openSec['svc-'+(svcCats().some(c=>c[0]===row.category)?(row.category||'other'):'other')]=true;renderSvcs();const nf=document.querySelector('.sed[data-id="'+f.dataset.id+'"] .msg');if(nf)nf.textContent='Saved ✓';
@@ -816,7 +818,7 @@ function detailRow(b,ps,st,cols,rid,asDiv){
   const tel=String(b.phone||'').replace(/[^\d+]/g,'');
   const paid=ps.filter(p=>p.status==='paid').reduce((t,p)=>t+(+p.amount||0),0);
   const owed=ps.filter(p=>p.status==='pending').reduce((t,p)=>t+(+p.amount||0),0);
-  const payRows=ps.length?ps.map(p=>kv(esc(p.note||'Payment'),`${esc(money(p.amount))}${+p.tip?` + ${esc(money(p.tip))} tip`:''}${+p.reward?` <span class="bd-mu">(${esc(money(p.reward))} stamp-card reward)</span>`:''} <span class="bd-pill ${p.status==='paid'?'ok':p.status==='pending'?'due':'off'}">${p.status==='paid'?'Paid':p.status==='pending'?'Unpaid':'Cancelled'}</span>${p.status==='paid'&&p.paid_at?`<div class="bd-sm">${esc(stamp(p.paid_at))}</div>`:''}${p.status==='pending'&&p.url?`<div class="bd-pa"><button type="button" class="bd-btn sm" data-copy="${esc(p.code?location.origin+'/pay.html?c='+p.code:p.url)}">Copy pay link</button><button type="button" class="bd-btn sm warn" data-paycancel="${esc(p.id)}">Cancel request</button></div>`:''}`)).join(''):kv('Payments','<span class="bd-mu">None taken</span>');
+  const payRows=ps.length?ps.map(p=>kv(esc(p.note||'Payment'),`${esc(money(p.amount))}${+p.tip?` + ${esc(money(p.tip))} tip`:''}${+p.reward?` <span class="bd-mu">(${esc(money(p.reward))} stamp-card reward)</span>`:''} <span class="bd-pill ${p.status==='paid'?'ok':p.status==='pending'?'due':'off'}">${p.status==='paid'?'Paid':p.status==='pending'?'Unpaid':p.status==='refunded'?'Refunded':'Cancelled'}</span>${p.status==='paid'&&p.paid_at?`<div class="bd-sm">${esc(stamp(p.paid_at))}</div>`:''}${p.status==='paid'&&p.method!=='cash'&&(p.stripe_pi||p.stripe_session_id||p.stripe_link_id)&&can('admin')?`<div class="bd-pa"><button type="button" class="bd-btn sm" data-refund="${esc(p.id)}" data-amt="${esc(+p.amount||0)}">Refund</button></div>`:''}${p.status==='pending'&&p.url?`<div class="bd-pa"><button type="button" class="bd-btn sm" data-copy="${esc(p.code?location.origin+'/pay.html?c='+p.code:p.url)}">Copy pay link</button><button type="button" class="bd-btn sm warn" data-paycancel="${esc(p.id)}">Cancel request</button></div>`:''}`)).join(''):kv('Payments','<span class="bd-mu">None taken</span>');
   const texts=[`<span class="${b.confirmation_sent_at?'t-ok':'t-no'}">${b.confirmation_sent_at?'✓':'–'} Confirmation${b.confirmation_sent_at?' · '+esc(stamp(b.confirmation_sent_at)):''}</span>`,`<span class="${b.reminder_sent_at?'t-ok':'t-no'}">${b.reminder_sent_at?'✓':'–'} Reminder${b.reminder_sent_at?' · '+esc(stamp(b.reminder_sent_at)):''}</span>`].join('');
   const html=`<div class="bd${isCx?' bd-cx':''}">
     ${window.LBX?LBX.detail(b):''}${window.LBG?LBG.detail(b):''}

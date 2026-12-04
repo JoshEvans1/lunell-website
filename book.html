@@ -167,9 +167,15 @@ function renderSum(){
   drawPhotos(s);
   // No-show protection: say up front that a card is needed, and what it could cost
   const c=S.cfg||{},m=c.noshow_mode,cn=$('#cardNote'),need=s&&m&&m!=='off'&&BK.feat('noshow')&&BK.feat('payments')&&(m==='all'||m==='new'||(m==='services'&&(c.noshow_services||[]).indexOf(s.id)>=0));
-  if(cn){cn.hidden=!need;if(need){const fee=Math.round((+s.price||0)*(+c.noshow_pct||50))/100;cn.innerHTML=BK.icon('shield',16)+'<span>'+(m==='new'?'First visit? ':'')+'You’ll save a card to hold this booking. It’s <b>not charged</b> unless you miss it or cancel less than '+esc(c.cancel_cutoff_hours)+' hours before'+(fee?' (then '+esc(BK.money(fee))+')':'')+'.</span>'}
-    $('#bookBtn').textContent=need&&m!=='new'?'Continue – save card':'Confirm booking'}
+  const pk=c.protect_kind||'card',dep=need&&pk!=='card'?depositFor(c,s):0,needDep=need&&pk!=='card';
+  if(cn){cn.hidden=!(need&&(pk==='card'||dep>0));if(need&&pk==='card'){const fee=Math.round((+s.price||0)*(+c.noshow_pct||50))/100;cn.innerHTML=BK.icon('shield',16)+'<span>'+(m==='new'?'First visit? ':'')+'You’ll save a card to hold this booking. It’s <b>not charged</b> unless you miss it or cancel less than '+esc(c.cancel_cutoff_hours)+' hours before'+(fee?' (then '+esc(BK.money(fee))+')':'')+'.</span>'}
+    else if(dep>0){const full=dep>=+s.price,left=Math.max(0,(+s.price||0)-dep);cn.innerHTML=BK.icon('card',16)+'<span>'+(m==='new'?'First visit? ':'')+(full?'You’ll pay <b>'+esc(BK.money(dep))+'</b> now to confirm this booking.':'A <b>'+esc(BK.money(dep))+' deposit</b> confirms this booking'+(left?', and the other '+esc(BK.money(left))+(s.price_from?'+':'')+' is paid on the day':'')+'.')+' Cancel at least '+esc(c.cancel_cutoff_hours)+' hours before and you’ll get it back.</span>'}
+    $('#bookBtn').textContent=need&&m!=='new'?(pk==='card'?'Continue – save card':dep>0?(dep>=+s.price?'Continue – pay '+BK.money(dep):'Continue – pay '+BK.money(dep)+' deposit'):'Confirm booking'):'Confirm booking'}
 }
+// Deposits (31_deposits.sql) – same sums as the booking function
+function depositFor(c,s){const k=c.protect_kind||'card';if(k!=='deposit'&&k!=='full')return 0;const price=+s.price||0,own=String(s.deposit||'').trim().toLowerCase();if(own==='none'||own==='0')return 0;if(k==='full')return price>=0.3?price:0;
+  let type=c.deposit_type||'pct',val=+c.deposit_value||25;if(own){if(own.slice(-1)==='%'){type='pct';val=parseFloat(own)}else{type='fixed';val=parseFloat(own.replace(/[£,\s]/g,''))}}
+  if(!(val>0))return 0;let a=type==='pct'?price*val/100:val;if(price>0)a=Math.min(a,price);a=Math.round(a*100)/100;return a>=0.3?a:0}
 // Photos when booking (24_grow.sql): the owner picks which treatments ask for one
 S.photos=S.photos||[];
 function drawPhotos(s){
@@ -227,6 +233,14 @@ async function load(){
   if(qp)sel.who=qp;
   S.move=Q.get('m')||'';if(S.move){const mv=$('#moveNote');if(mv){mv.hidden=false;mv.innerHTML='<b>Moving your appointment.</b> Pick a new time – your old one is cancelled once the new one is booked.'}}
   note('');render();refInfo();await loadBusy();
+  // Back from paying a deposit (31_deposits.sql)
+  {const ds=Q.get('dep'),dt=Q.get('t');
+  if(ds&&dt){history.replaceState(null,'',location.pathname);
+    if(ds==='ok'){const r=await sb.rpc('booking_by_token',{t:dt}),b=r.data&&r.data[0];
+      if(b){$('#bookForm').hidden=true;$('#sum').hidden=true;$('#done').hidden=false;bookedView(true);
+        $('#done').innerHTML=`<p class="ok">You're booked in.</p><p>${esc(b.service_name)}<br><b>${esc(longDate(b.date))}, ${hm(b.start_min)}–${hm(b.end_min)}</b></p><p class="small">${BK.icon('card',16)} Payment received, thank you. We'll send your confirmation in a moment.</p><div id="appPromo" hidden></div><div class="done-acts"><a class="btn" href="my.html">See my bookings</a><a class="btn ghost" href="cancel.html?t=${esc(dt)}">Add to calendar</a></div>`;
+        if(window.LBApp&&LBApp.promo)LBApp.promo($('#appPromo'))}}
+    else{try{await call('cancel',{token:dt})}catch(e){}loadBusy();note('Your payment wasn’t finished, so that time hasn’t been booked. Pick a time to try again.')}}}
   // Back from saving a card (no-show protection)
   const cs=Q.get('card'),ct=Q.get('t');
   if(cs&&ct){history.replaceState(null,'',location.pathname);
@@ -251,6 +265,7 @@ async function book(f){
     if(S.ref){try{localStorage.removeItem('bk-ref')}catch(e){}S.ref='';$('#refNote').hidden=true}S.photos=[];
     if(r.my_token){try{localStorage.setItem('bk-my',r.my_token)}catch(e){}}
     if(r.card_url){try{localStorage.setItem('bk-me',JSON.stringify({name,phone,email:f.cemail.value.trim()}))}catch(e){}msg.textContent='Taking you to save your card securely…';location.href=r.card_url;return}
+    if(r.pay_url){try{localStorage.setItem('bk-me',JSON.stringify({name,phone,email:f.cemail.value.trim()}))}catch(e){}msg.textContent='Taking you to pay securely… Your time is held for 15 minutes.';location.href=r.pay_url;return}
     const b=r.booking||{};
     const moved=!!(b.moved);S.move='';const mv=$('#moveNote');if(mv)mv.hidden=true;
     try{localStorage.setItem('bk-me',JSON.stringify({name,phone,email:f.cemail.value.trim()}))}catch(e){}
