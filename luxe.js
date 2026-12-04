@@ -54,7 +54,7 @@
       + '<div class="lx-fc"><a class="lx-fbook" href="book.html">Book now ' + ARR + '</a></div>'
       + '<div class="lx-fc"><b>Opening hours</b><div id="lxHours" class="lx-small"></div></div>'
       + '<div class="lx-fc"><b id="lxFName">LUNELL Beauty</b><div id="lxAddr" class="lx-small"></div></div></div>'
-      + '<div class="lx-fl"><a href="privacy.html">Privacy Policy</a><span>|</span><a href="vouchers.html">Gift vouchers</a><span>|</span><a href="admin.html">Owner login</a></div>';
+      + '<div class="lx-fl"><a href="booking-policies.html">Booking policies</a><span>|</span><a href="privacy.html">Privacy Policy</a><span>|</span><a href="vouchers.html">Gift vouchers</a><span>|</span><a href="admin.html">Owner login</a></div>';
     document.body.appendChild(ft);
     // While previewing, the phone bar's Home goes to the new home page too
     if (!window.LUXE_ALWAYS) setTimeout(function () { Array.prototype.forEach.call(document.querySelectorAll('#botNav a[href="index.html"]'), function (a) { a.href = "preview.html"; }); }, 600);

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <script src="theme.js?v=20261203x"></script>
-<script src="luxe.js?v=20261204c"></script>
+<script src="luxe.js?v=20261204d"></script>
 <link rel="manifest" href="app-site.webmanifest">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -94,7 +94,7 @@ var BK=window.BK;if(!BK||!BK.sb)return;
 BK.sb.from('settings').select('*').eq('id',1).single().then(function(r){
   var c=r&&r.data;if(!c)return;var esc=BK.esc,ways=[];if(BK.header)BK.header(c);
   if(c.business_name)Array.prototype.forEach.call(document.querySelectorAll('[data-biz]'),function(e){e.textContent=c.business_name});
-  if(c.address)document.querySelector('[data-where]').textContent='is based at '+c.address;
+  if(c.address&&document.querySelector('[data-where]'))document.querySelector('[data-where]').textContent='is based at '+c.address;
   if(c.email)ways.push('by email at <a href="mailto:'+esc(c.email)+'">'+esc(c.email)+'</a>');
   if(c.phone)ways.push('by phone or text on <a href="tel:'+esc(String(c.phone).replace(/\s/g,''))+'">'+esc(c.phone)+'</a>');
   var ig=String(c.instagram||'').replace(/^https?:\/\/(www\.)?instagram\.com\//i,'').replace(/^@/,'').replace(/[\/?#].*$/,'');

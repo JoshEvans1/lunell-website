@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<script src="theme.js?v=20261203x"></script>
+<script src="luxe.js?v=20261204d"></script>
+<link rel="manifest" href="app-site.webmanifest">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Lunell">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<script src="app.js?v=20261203x" defer></script>
+<title>Booking policies – Lunell Beauty</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Jost:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link rel="icon" href="favicon.png" type="image/png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#ead9cc" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#6a5249" media="(prefers-color-scheme: dark)">
+<meta name="color-scheme" content="light dark">
+<link rel="stylesheet" href="style.css?v=20261203x">
+<link rel="stylesheet" href="luxe.css?v=20261204c">
+<style>.doc{max-width:720px}.doc h2{display:block;margin:28px 0 8px}</style>
+</head>
+<body>
+<header class="top band">
+  <div class="wrap">
+    <div class="bar"><h1 class="adminbrand homebrand"><img class="lg-l" src="logo.png" alt="Lunell Beauty" width="900" height="795"><img class="lg-d" src="logo-light.png" alt="" width="900" height="795"><span class="lbl tagl" id="bizTag">Hair&nbsp;extensions&nbsp;· Brows&nbsp;· Lashes&nbsp;· Spray&nbsp;tans</span><span class="sr" id="bizName">Lunell Beauty</span></h1></div>
+    <p id="bizContact" class="contact hc"></p>
+    <nav class="tabs" aria-label="Views"><a href="index.html">Home</a><a href="services.html">Services</a><a href="gallery.html">Gallery</a><a href="about.html">About me</a><a href="privacy.html">Privacy</a><a class="tab-book" href="book.html">Book online</a></nav>
+  </div>
+</header>
+<main class="band wrap doc">
+  <h2 class="h" style="display:block">Booking policies</h2>
+  <p class="small">Last updated 4 December 2026</p>
+  <p>Thank you for booking with <span data-biz>Lunell Beauty</span>. To keep things fair for everyone, please read these before you book.</p>
+
+  <h2>Deposits</h2>
+  <ul>
+    <li>A deposit is needed to secure your appointment, and it must be paid before your appointment. When you book online, you pay it as part of booking.</li>
+    <li>Your deposit comes off the price of your treatment on the day.</li>
+    <li><b>Deposits are non-refundable.</b></li>
+  </ul>
+
+  <h2>Cancelling or changing your appointment</h2>
+  <ul>
+    <li>Please give at least <b>48 hours' notice</b> if you need to cancel or change your appointment.</li>
+    <li>You can do this from the link in your confirmation text or email, or by getting in touch <span data-contact>using the details on our home page</span>.</li>
+  </ul>
+
+  <h2>Running late</h2>
+  <ul>
+    <li>Please let me know as soon as you can if you're running late.</li>
+    <li>I can wait a maximum of <b>10 minutes</b>. After that I may not be able to go ahead with your appointment.</li>
+  </ul>
+
+  <p style="margin-top:28px"><a class="btn" href="book.html">Book an appointment</a></p>
+</main>
+<footer class="foot"><a href="book.html">Book online</a> · <a href="index.html">Home</a> · <a href="admin.html">Owner login</a></footer>
+<script src="config.js?v=20261203x"></script>
+<script src="common.js?v=20261203x"></script>
+<script>
+(function(){
+"use strict";
+// Fill in contact details from Settings so this page stays up to date
+var BK=window.BK;if(!BK||!BK.sb)return;
+BK.sb.from('settings').select('*').eq('id',1).single().then(function(r){
+  var c=r&&r.data;if(!c)return;var esc=BK.esc,ways=[];if(BK.header)BK.header(c);
+  if(c.business_name)Array.prototype.forEach.call(document.querySelectorAll('[data-biz]'),function(e){e.textContent=c.business_name});
+  if(c.address&&document.querySelector('[data-where]'))document.querySelector('[data-where]').textContent='is based at '+c.address;
+  if(c.email)ways.push('by email at <a href="mailto:'+esc(c.email)+'">'+esc(c.email)+'</a>');
+  if(c.phone)ways.push('by phone or text on <a href="tel:'+esc(String(c.phone).replace(/\s/g,''))+'">'+esc(c.phone)+'</a>');
+  var ig=String(c.instagram||'').replace(/^https?:\/\/(www\.)?instagram\.com\//i,'').replace(/^@/,'').replace(/[\/?#].*$/,'');
+  if(ig)ways.push('by message on Instagram (<a href="https://instagram.com/'+encodeURIComponent(ig)+'" target="_blank" rel="noopener">@'+esc(ig)+'</a>)');
+  if(/^https:\/\//.test(c.facebook||''))ways.push('on <a href="'+esc(c.facebook)+'" target="_blank" rel="noopener">Facebook</a>');
+  if(ways.length)document.querySelector('[data-contact]').innerHTML=ways.length>1?ways.slice(0,-1).join(', ')+' or '+ways[ways.length-1]:ways[0];
+});
+})();
+</script>
+</body>
+</html>
