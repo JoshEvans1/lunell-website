@@ -1301,15 +1301,15 @@ body.has-badge main{padding-bottom:44px}
 #tabs .tgrp.on .tg-b svg{transform:rotate(180deg)}
 #tabs .tgrp.cur .tg-b{background:var(--bg);font-weight:600}
 #tabs .tgrp.on .tg-b{background:color-mix(in srgb,var(--bg) 70%,transparent)}
-#tabs .tg-m{display:none;position:fixed;z-index:1200;min-width:260px;padding:6px;border-radius:16px;background:var(--card);border:1px solid var(--line);box-shadow:0 22px 50px -18px rgba(40,20,10,.35);animation:rise .16s ease-out}
-#tabs .tgrp.on .tg-m{display:block}
-#tabs .tg-m a{display:flex;flex-direction:column;gap:1px;padding:10px 12px;border-radius:11px;min-height:0;color:var(--ink)}
-#tabs .tg-m a b{font-weight:600;font-size:15px}#tabs .tg-m a small{font-size:12.5px;color:var(--mute);font-weight:400}
-#tabs .tg-m a:hover,#tabs .tg-m a:focus-visible{background:var(--panel)}
-#tabs .tg-m a[aria-current=page]{background:var(--soft,var(--panel))}#tabs .tg-m a[aria-current=page] b{color:var(--accent-strong)}
-#tabs .tg-m a[hidden]{display:none}
+#tabs .tg-m,.tg-m{display:none;position:fixed;z-index:2000;text-align:left;max-width:calc(100vw - 20px);max-height:calc(100vh - 120px);overflow-y:auto;min-width:260px;padding:6px;border-radius:16px;background:var(--card);border:1px solid var(--line);box-shadow:0 22px 50px -18px rgba(40,20,10,.35);animation:rise .16s ease-out}
+#tabs .tgrp.on .tg-m,.tg-m.open{display:block}
+#tabs .tg-m a,.tg-m a{text-decoration:none;align-items:flex-start;display:flex;flex-direction:column;gap:1px;padding:10px 12px;border-radius:11px;min-height:0;color:var(--ink)}
+#tabs .tg-m a b,.tg-m a b{font-weight:600;font-size:15px}#tabs .tg-m a small,.tg-m a small{font-size:12.5px;color:var(--mute);font-weight:400}
+.tg-m a:hover,.tg-m a:focus-visible{background:var(--panel)}
+.tg-m a[aria-current=page]{background:var(--soft,var(--panel))}.tg-m a[aria-current=page] b{color:var(--accent-strong)}
+.tg-m a[hidden]{display:none}
 #vExtras .xgroups{display:none}
-@media(max-width:760px){#tabs .tg-b{flex:none;padding:10px 14px;white-space:nowrap;font-size:15px}#tabs .tg-m{min-width:240px}}
+@media(max-width:760px){#tabs .tg-b{flex:none;padding:10px 14px;white-space:nowrap;font-size:15px}.tg-m{min-width:240px}}
 #tabs .tgrp,#tabs>a{flex:none}
 @media(max-width:760px){#tabs{-webkit-mask-image:none;mask-image:none}}
 /* Footer: links on the left, "Powered by JE Design" button on the right */

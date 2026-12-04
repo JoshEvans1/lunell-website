@@ -20,7 +20,7 @@
 <meta name="theme-color" content="#ead9cc" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#6a5249" media="(prefers-color-scheme: dark)">
 <meta name="color-scheme" content="light dark">
-<link rel="stylesheet" href="style.css?v=20261203x">
+<link rel="stylesheet" href="style.css?v=20261204m">
 <script>
 /* Shows any loading problem on the page (helps with older browsers) */
 (function(){
@@ -1409,13 +1409,19 @@ addEventListener('hashchange',route);
 // Grouped menu: each group opens a small themed drop-down (fixed-position, so it works inside the swipeable phone menu too)
 window.LBNav=(function(){
   let open=null;
-  const close=()=>{if(!open)return;open.classList.remove('on');$('.tg-b',open).setAttribute('aria-expanded','false');open=null};
+  // The menu is lifted onto <body> while open: iPhone Safari clips fixed menus inside the swipeable tab row
+  let menu=null;
+  const close=()=>{if(!open)return;open.classList.remove('on');$('.tg-b',open).setAttribute('aria-expanded','false');if(menu){menu.classList.remove('open');open.appendChild(menu);menu=null}open=null};
   const show=g=>{close();open=g;g.classList.add('on');const b=$('.tg-b',g),m=$('.tg-m',g),r=b.getBoundingClientRect();b.setAttribute('aria-expanded','true');
+    menu=m;document.body.appendChild(m);m.classList.add('open');
     m.style.top=Math.round(r.bottom+6)+'px';const w=m.offsetWidth||260;m.style.left=Math.round(Math.max(10,Math.min(r.left,innerWidth-w-10)))+'px'};
+  {let w0=innerWidth;addEventListener('resize',()=>{if(Math.abs(innerWidth-w0)>2){w0=innerWidth;close()}})}
+  {const t=$('#tabs');let x0=0;if(t){t.addEventListener('scroll',()=>{if(!open){x0=t.scrollLeft;return}if(Math.abs(t.scrollLeft-x0)>24)close()},{passive:true});document.addEventListener('pointerdown',()=>{x0=t.scrollLeft},true)}}
+  {let y0=0;addEventListener('scroll',()=>{if(!open){y0=scrollY;return}if(Math.abs(scrollY-y0)>40)close()},{passive:true});document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('#tabs .tg-b'))y0=scrollY},true)}
   document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#tabs .tg-b');if(b){const g=b.parentNode;if(open===g)close();else show(g);return}
     if(open&&!e.target.closest('.tg-m'))close();if(e.target.closest&&e.target.closest('.tg-m a'))close()});
   document.addEventListener('keydown',e=>{if(e.key==='Escape')close()});
-  addEventListener('resize',close);addEventListener('scroll',close);
+
   return {close};
 })();
 setInterval(()=>{if(S.admin&&!$('#vDiary').hidden&&document.visibilityState==='visible')loadDay()},60000);
