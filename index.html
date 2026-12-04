@@ -22,6 +22,7 @@
 <meta name="theme-color" content="#b7a295">
 <link rel="stylesheet" href="style.css?v=20261203x">
 <link rel="stylesheet" href="luxe.css?v=20261204c">
+<style>.lx-hero:not(.has-photo){grid-template-columns:1fr!important}.lx-hp[hidden]{display:none!important}.lx-hero:not(.has-photo) .lx-ht{text-align:center;max-width:780px;margin:0 auto;justify-self:center}.lx-hero:not(.has-photo) .lx-acts{justify-content:center}.lx-hero:not(.has-photo) .lx-rule{margin-left:auto;margin-right:auto}</style>
 </head>
 <body class="home">
 <header class="top band">
@@ -34,8 +35,8 @@
 
 <main class="lx-home">
   <section class="lx-hero" aria-labelledby="lxH">
-    <div class="lx-hp"><img id="lxHeroImg" alt="" fetchpriority="high" hidden></div>
-    <script>(function(){try{var p=localStorage.getItem("lx_home_photo");if(p){var i=document.getElementById("lxHeroImg");i.src=p;i.hidden=false}}catch(e){}})();</script>
+    <div class="lx-hp" id="lxHp" hidden><img id="lxHeroImg" alt="" fetchpriority="high"></div>
+    <script>(function(){try{var p=localStorage.getItem("lx_home_photo");if(p&&p!=="logo.png"){document.getElementById("lxHeroImg").src=p;document.getElementById("lxHp").hidden=false;document.querySelector(".lx-hero").classList.add("has-photo")}}catch(e){}})();</script>
     <div class="lx-ht">
       <p class="lx-wel">Welcome to</p>
       <h1 id="lxH">LUNELL Beauty</h1>
@@ -95,7 +96,7 @@ async function load(){
   var r=await BK.sb.from('settings').select('*').eq('id',1).single();var cfg=r.data;if(!cfg)return;
   BK.header(cfg);tiles(cfg);
   if(cfg.business_name)$('#lxH').textContent=cfg.business_name.replace(/^lunell/i,'LUNELL');
-  {var hp=cfg.home_photo||'logo.png',hi=$('#lxHeroImg');if(hi.getAttribute('src')!==hp)hi.src=hp;hi.hidden=false;try{localStorage.setItem('lx_home_photo',hp)}catch(e){}}
+  {var hp=cfg.home_photo||'',hi=$('#lxHeroImg');if(hp){if(hi.getAttribute('src')!==hp)hi.src=hp}$('#lxHp').hidden=!hp;document.querySelector('.lx-hero').classList.toggle('has-photo',!!hp);try{hp?localStorage.setItem('lx_home_photo',hp):localStorage.removeItem('lx_home_photo')}catch(e){}}
   if(cfg.shop_on&&(!BK.feat||BK.feat('shop')))$('#lxShop').hidden=false;
 }
 // Real reviews only: the section stays hidden until there are some
