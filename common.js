@@ -247,8 +247,8 @@ window.BK = (() => {
   var BK = window.BK; if (!BK) return;
   var cached = window.LBTheme ? window.LBTheme.cached() : null;
   BK.site = cached;
-  // A feature not set on the site falls back to what its plan includes (texts and reports are paid extras below Max)
-  var PLAN_OFF = { starter: ["home_reviews", "tab_reviews", "payments", "staff_accounts", "phone_calendar", "app", "texts", "rebooking", "waitlist", "vouchers", "packages", "reports", "offers", "colours", "loyalty", "staff_pay", "refer", "photos", "shop", "noshow"], plus: ["payments", "noshow", "reports", "texts"] };
+  // A feature not set on the site falls back to what its plan includes (everything, Dec 2026; Solo is one person so no staff logins)
+  var PLAN_OFF = { starter: ["staff_accounts"] };
   BK.feat = function (k) { var st = BK.site, f = st && st.features; if (!f) return true; if (k in f) return f[k] !== false; var off = PLAN_OFF[st.plan]; return !(off && off.indexOf(k) >= 0); };
   // ---- Line icons (one style everywhere): BK.icon("card") ----
   var ICONS = {

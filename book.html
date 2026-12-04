@@ -82,7 +82,7 @@
 <footer class="foot"><a href="vouchers.html">Gift vouchers</a> · <a href="booking-policies.html">Booking policies</a> · <a href="privacy.html">Privacy</a> · <a href="admin.html">Owner login</a></footer>
 
 <script src="config.js?v=20261203x"></script>
-<script src="common.js?v=20261203x"></script>
+<script src="common.js?v=20261204q"></script>
 <script>
 (function(){
 "use strict";
@@ -270,7 +270,7 @@ async function book(f){
     const moved=!!(b.moved);S.move='';const mv=$('#moveNote');if(mv)mv.hidden=true;
     try{localStorage.setItem('bk-me',JSON.stringify({name,phone,email:f.cemail.value.trim()}))}catch(e){}
     f.cnotes.value='';msg.textContent='';
-    $('#done').innerHTML=`<p class="ok">${moved?'Appointment moved.':'You\'re booked in.'}</p><p>${esc(b.service||svc.name)}${b.staff?' with '+esc(b.staff):''}<br><b>${esc(longDate(sel.date))}, ${hm(sel.time)}–${hm(sel.time+(+svc.mins))}</b><br>${esc(price(svc.price,svc.price_from))}</p><p class="small">${r.texted?'We’ve texted you a confirmation with a link to cancel if you need to.':'Your booking is saved. If you need to change it, please get in touch.'}</p>`+BK.calButtons({title:(b.service||svc.name)+' – '+(S.cfg.business_name||''),date:sel.date,start_min:sel.time,end_min:sel.time+(+svc.mins),tz:S.cfg.timezone,location:S.cfg.address||'',details:b.staff?'With '+b.staff:'',token:b.token,manage:b.token?location.origin+'/cancel.html?t='+b.token:''})+(r.booking&&r.booking.forms?`<div class="note formnote"><span><b>One more thing:</b> please fill in your consultation form before your visit.</span><a class="btn primary" href="form.html?t=${esc(b.token)}">Fill in my form</a></div>`:'')+`<div id="shareBox" hidden></div><div id="appPromo" hidden></div><div class="done-acts">${r.my_token?'<a class="btn" href="my.html">See my bookings</a>':''}<button type="button" class="ghost" id="again">Book another</button></div>`;
+    $('#done').innerHTML=`<p class="ok">${moved?'Appointment moved.':'You\'re booked in.'}</p><p>${esc(b.service||svc.name)}${b.staff?' with '+esc(b.staff):''}<br><b>${esc(longDate(sel.date))}, ${hm(sel.time)}–${hm(sel.time+(+svc.mins))}</b><br>${esc(price(svc.price,svc.price_from))}</p><p class="small">${r.emailed?'We’ve emailed you a confirmation with a link to cancel if you need to.':r.texted?'We’ve texted you a confirmation with a link to cancel if you need to.':'Your booking is saved. If you need to change it, please get in touch.'}</p>`+BK.calButtons({title:(b.service||svc.name)+' – '+(S.cfg.business_name||''),date:sel.date,start_min:sel.time,end_min:sel.time+(+svc.mins),tz:S.cfg.timezone,location:S.cfg.address||'',details:b.staff?'With '+b.staff:'',token:b.token,manage:b.token?location.origin+'/cancel.html?t='+b.token:''})+(r.booking&&r.booking.forms?`<div class="note formnote"><span><b>One more thing:</b> please fill in your consultation form before your visit.</span><a class="btn primary" href="form.html?t=${esc(b.token)}">Fill in my form</a></div>`:'')+`<div id="shareBox" hidden></div><div id="appPromo" hidden></div><div class="done-acts">${r.my_token?'<a class="btn" href="my.html">See my bookings</a>':''}<button type="button" class="ghost" id="again">Book another</button></div>`;
     if(window.LBApp&&LBApp.promo)LBApp.promo($('#appPromo'));
     shareBox($('#shareBox'),r.my_token);
     f.hidden=true;$('#sum').hidden=true;$('#done').hidden=false;sel.time=null;loadBusy();
