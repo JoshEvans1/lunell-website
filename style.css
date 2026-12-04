@@ -1658,3 +1658,26 @@ html.hdr2[data-theme=dark] #tabs .tg-b:hover{background:rgba(255,255,255,.1)}
 header.top:has(#tabs[hidden]){padding-top:20px;padding-bottom:18px}
 header.top:has(#tabs[hidden]) .bar{flex-wrap:nowrap;align-items:center}
 @media(max-width:600px){header.top:has(#tabs[hidden]) .viewsite{display:none}header.top:has(#tabs[hidden]) .bar>.themetg{position:static;margin-left:auto}header.top:has(#tabs[hidden]){padding-top:14px;padding-bottom:14px}}
+
+/* ---------- Diary on phones: bottom app bar + slim header (adbot.js) ---------- */
+#adBot,.adsheet{display:none}
+@media(max-width:600px){
+  body.has-adbot #tabs,body.has-adbot header.top .viewsite,body.has-adbot header.top .barend,body.has-adbot header.top #signOut,body.has-adbot header.top #themeToggle,body.has-adbot header.top .mebtn{display:none!important}
+  body.has-adbot header.top{padding-top:12px;padding-bottom:12px}
+  body.has-adbot header.top .bar{flex-wrap:nowrap;justify-content:center;margin:0}
+  body.has-adbot header.top .adminbrand{margin:0;justify-content:center}
+  #adBot{display:grid;grid-template-columns:repeat(var(--n,5),1fr)}#adBot[hidden]{display:none}
+  #adBot button{min-height:52px;position:relative}
+  #adBot button[aria-current=page]::before{content:"";position:absolute;top:2px;left:50%;width:22px;height:3px;margin-left:-11px;border-radius:2px;background:var(--accent-strong)}
+  .adsheet{display:block}.adsheet[hidden]{display:none}
+  .adsheet .bn-card{max-height:82vh;overflow-y:auto;overscroll-behavior:contain}
+  .ads-h{font:500 24px/1.2 var(--f-head);color:var(--ink);padding:2px 6px 8px}
+  .ads-sec{font:600 12px var(--f-body);letter-spacing:.08em;text-transform:uppercase;color:var(--mute);padding:14px 6px 4px}
+  .ads-r{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:13px 8px;border:0;border-bottom:1px solid var(--line);background:none;color:var(--ink);font:inherit;cursor:pointer;border-radius:12px;-webkit-tap-highlight-color:transparent}
+  .ads-l>.ads-r:last-child{border-bottom:0}
+  .ads-r:active{background:var(--panel)}
+  .ads-r[aria-current=page]{background:var(--soft,var(--panel))}.ads-r[aria-current=page] b{color:var(--accent-strong)}
+  .ads-t{display:flex;flex-direction:column;gap:2px;flex:1;min-width:0}.ads-t b{font:600 17px var(--f-body)}.ads-t small{font-size:13.5px;color:var(--mute)}
+  .ads-r>.ico:last-child{color:var(--mute);flex:none}.ads-p>.ico:first-child{color:var(--accent-strong);flex:none}
+  body.ads-open{overflow:hidden}
+}
