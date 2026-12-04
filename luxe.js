@@ -1,6 +1,5 @@
 /* Lunell's own look ("luxe"): thin top bar, logo in the middle with the menu either side, and a mocha footer.
-   While Paige is checking it, it only switches on after visiting /preview.html (remembered on that phone),
-   and ?luxe=0 switches it back off. */
+   On for everyone. ?luxe=0 on a page shows it without (for checking). */
 (function () {
   var KEY = "lunell-luxe", root = document.documentElement, path = location.pathname;
   if (/\/admin(\.html)?$/.test(path)) return;
@@ -10,7 +9,8 @@
     else if (/\/preview(\.html)?$/.test(path) || q.get("luxe") === "1") localStorage.setItem(KEY, "1");
     on = localStorage.getItem(KEY) === "1" || /\/preview(\.html)?$/.test(path);
   } catch (e) { on = /\/preview(\.html)?$/.test(path); }
-  if (window.LUXE_ALWAYS) on = true;
+  window.LUXE_ALWAYS = true; // live for everyone since 4 Dec 2026
+  if (q.get("luxe") !== "0") on = true;
   if (!on) return;
   root.classList.add("luxe");
   var f = document.createElement("link"); f.rel = "stylesheet";
