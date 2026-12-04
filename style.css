@@ -1625,3 +1625,36 @@ img.img-fb{background:color-mix(in srgb,var(--accent) 14%,var(--bg));color:trans
 .stchip:hover{border-color:var(--accent-strong);transform:translateY(-1px);box-shadow:0 8px 18px -12px rgba(0,0,0,.4)}
 .stchip:disabled{opacity:.5;cursor:wait}
 .stlive{display:flex;align-items:center;gap:8px;margin:0}
+
+/* Diary (admin) header – same pill buttons as the demos; only admin.html sets html.hdr2 */
+/* ---------- Header buttons (html.hdr2 – every site except CLASSIC_HOME ones) ---------- */
+.hdr2 header.top nav.tabs{align-items:center;gap:6px;margin-top:4px;padding:2px 0 14px}
+.hdr2 header.top nav.tabs a{border-radius:99px;padding:9px 17px;min-height:40px;display:inline-flex;align-items:center;transition:background .2s,box-shadow .2s,color .2s}
+.hdr2 header.top nav.tabs a:not(.tab-book):not(.tab-brand):hover{background:rgba(255,255,255,.5)}
+.hdr2 header.top nav.tabs a[aria-current=page]{background:var(--card);box-shadow:0 6px 16px -10px rgba(0,0,0,.35),0 0 0 1px var(--line)}
+.hdr2 header.top nav.tabs .tab-book{background:var(--accent);color:var(--accent-ink);border:1.5px solid var(--accent-strong);font-size:16px;font-weight:600;padding:10px 24px;min-height:44px;box-shadow:0 10px 22px -12px rgba(0,0,0,.45)}
+.hdr2 header.top nav.tabs .tab-book:hover{background:var(--accent-strong);transform:translateY(-1px)}
+.hdr2 header.top nav.tabs .tab-brand{display:none}
+html.hdr2[data-theme=dark] header.top nav.tabs a:not(.tab-book):not(.tab-brand):hover{background:rgba(255,255,255,.1)}
+@media(min-width:601px){
+  .hdr2 header.top.hdr-sticky{position:sticky;top:calc(-1 * var(--barh,0px));z-index:60;transition:box-shadow .25s}
+  .hdr2 header.top.stuck{box-shadow:0 12px 30px -18px rgba(0,0,0,.45)}
+  .hdr2 header.top.stuck nav.tabs{padding-top:10px;padding-bottom:10px}
+  .hdr2 header.top.stuck nav.tabs .tab-brand{display:inline-flex;padding:0 14px 0 2px;margin-right:4px;font:500 22px/1 var(--f-head);color:var(--ink);border-right:1px solid var(--accent-strong);border-radius:0;min-height:0;white-space:nowrap;max-width:240px;overflow:hidden;text-overflow:ellipsis}
+}
+@media(min-width:601px){html.hdr2 .card{top:88px}}
+
+/* Owner's side: same pill tabs */
+.hdr2 #tabs{padding-bottom:12px}
+.hdr2 #tabs .tg-b{border-radius:99px;padding:9px 17px;min-height:40px;transition:background .2s,box-shadow .2s}
+.hdr2 #tabs .tg-b:hover{background:rgba(255,255,255,.5)}
+.hdr2 #tabs .tgrp.cur .tg-b,.hdr2 #tabs .tgrp.on .tg-b{background:var(--card);box-shadow:0 6px 16px -10px rgba(0,0,0,.35),0 0 0 1px var(--line)}
+.hdr2 #tabs a.tab-me{margin-left:6px}
+html.hdr2[data-theme=dark] #tabs .tg-b:hover{background:rgba(255,255,255,.1)}
+@media(max-width:600px){.hdr2 #tabs{padding-bottom:10px}.hdr2 #tabs a,.hdr2 #tabs .tg-b{min-height:38px;padding:8px 14px}}
+
+
+/* Diary header before signing in (no tabs yet): proper padding, one tidy row on phones */
+header.top:has(#tabs[hidden]){padding-top:20px;padding-bottom:18px}
+header.top:has(#tabs[hidden]) .bar{flex-wrap:nowrap;align-items:center}
+@media(max-width:600px){header.top:has(#tabs[hidden]) .viewsite{display:none}header.top:has(#tabs[hidden]) .bar>.themetg{position:static;margin-left:auto}header.top:has(#tabs[hidden]){padding-top:14px;padding-bottom:14px}}

@@ -20,7 +20,7 @@
 <meta name="theme-color" content="#ead9cc" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#6a5249" media="(prefers-color-scheme: dark)">
 <meta name="color-scheme" content="light dark">
-<link rel="stylesheet" href="style.css?v=20261204m">
+<link rel="stylesheet" href="style.css?v=20261204n">
 <script>
 /* Shows any loading problem on the page (helps with older browsers) */
 (function(){
@@ -165,6 +165,16 @@
 
 <script src="config.js?v=20261203x"></script>
 <script src="common.js?v=20261203x"></script>
+<script>
+// Pill tab buttons + slim sticky bar on bigger screens (same as the demo diaries)
+(function(){document.documentElement.classList.add("hdr2");
+  function init(){var h=document.querySelector("header.top"),nav=h&&h.querySelector("nav.tabs");if(!nav)return;h.classList.add("hdr-sticky");
+    var b=document.createElement("a");b.className="tab-brand";b.href="index.html";b.setAttribute("aria-hidden","true");b.tabIndex=-1;nav.insertBefore(b,nav.firstChild);
+    var bar=0,nh=-1;function size(){nh=nav.offsetHeight;bar=Math.max(0,h.offsetHeight-nh-4);h.style.setProperty("--barh",bar+"px")}
+    function tick(){if(nav.offsetHeight!==nh)size();var on=window.scrollY>bar+2;if(on!==h.classList.contains("stuck")){if(on)b.textContent=(window.BK&&window.BK.bizName)||"Lunell Beauty";h.classList.toggle("stuck",on)}}
+    size();tick();addEventListener("resize",function(){size();tick()});addEventListener("scroll",tick,{passive:true});setTimeout(size,800)}
+  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init);else init()})();
+</script>
 <script src="extras.js?v=20261203x" defer></script>
 <script src="qr.js?v=20261203x" defer></script>
 <script src="pay.js?v=20261203x" defer></script>
