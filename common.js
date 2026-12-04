@@ -380,7 +380,7 @@ window.BK = (() => {
     var st = window.BK && window.BK.site, feats = (st && st.features) || {};
     var isDemo = !!(window.BOOKING_CONFIG && window.BOOKING_CONFIG.DEMO), isDiary = /\/admin(\.html)?$/.test(location.pathname);
     // Every page: public pages, booking, payments and the diary
-    if (st && !isDiary && ((feats.no_badge !== true) || isDemo) && !document.getElementById("jePowered")) { // never on the diary
+    if (false) { // corner badge removed (Dec 2026) // never on the diary
       // always bottom right, on every page
       var pw = document.createElement("a"); pw.id = "jePowered"; pw.href = "https://booked.je-design.co.uk/?ref=" + encodeURIComponent(location.hostname); pw.target = "_blank"; pw.rel = "noopener";
       pw.innerHTML = '<span class="jp-l">Powered by </span><b>JE<i>.</i><span class="jp-l"> Design</span></b>'; document.body.appendChild(pw);
@@ -401,8 +401,8 @@ window.BK = (() => {
       var el = document.createElement("a");
       el.className = "credit"; el.href = curl; el.target = "_blank"; el.rel = "noopener";
       // The usual credit is the "Powered by JE Desigd" button, on the right of the footer
-      if (!s.credit_text || /JE (Design|Booked)/i.test(ctext)) { el.className = "credit credit-pill"; el.innerHTML = "Powered by <b>JE<i>.</i> Design</b>"; el.setAttribute("aria-label", "Powered by JE Design"); }
-      else el.textContent = ctext;
+      if (!s.credit_text || /JE (Design|Booked)/i.test(ctext)) return; // no "Powered by JE Design" credit (Dec 2026); a reseller's own credit still shows
+      el.textContent = ctext;
       if (!ft.querySelector(".foot-l")) { var l = document.createElement("span"); l.className = "foot-l"; while (ft.firstChild) l.appendChild(ft.firstChild); ft.appendChild(l); }
       var tail = ft.querySelector(".foot-l").lastChild; while (tail && tail.nodeType === 3 && /^\s*·?\s*$/.test(tail.nodeValue)) { var pv = tail.previousSibling; tail.parentNode.removeChild(tail); tail = pv; }
       if (el.classList.contains("credit-pill")) { ft.classList.add("has-pill"); ft.appendChild(el);

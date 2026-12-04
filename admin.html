@@ -164,7 +164,7 @@
 </main>
 
 <script src="config.js?v=20261203x"></script>
-<script src="common.js?v=20261204q"></script>
+<script src="common.js?v=20261204r"></script>
 <script>
 // Pill tab buttons + slim sticky bar on bigger screens (same as the demo diaries)
 (function(){document.documentElement.classList.add("hdr2");
@@ -617,11 +617,11 @@ function renderSettings(){
   // Plan & extras: what's on, and one tap to add or change it in their JE Design account (where billing lives)
   const planLine=(()=>{if(!site.plan_name)return '';const F=site.features||{},demo=!!(window.BOOKING_CONFIG||{}).DEMO,acc='https://je-design.co.uk/account.html',je=/je-design\.co\.uk/.test(site.credit_url||'https://je-design.co.uk');
     if(!je)return `<p class="planline"><span>Your plan: <b>${esc(site.plan_name)}</b></span><span>To change your plan, get in touch with your website provider.</span></p>`;
-    const X=[['texts','More text reminders','150 extra texts a month','£10']].concat(true?[['nobadge','Remove the JE Design badge','From the corner of your website','£2']]:[]);
+    const X=[['packs','Extra texts','100 for £6 or 250 for £12, and they never expire','Buy texts']];
     const inc=k=>site.plan==='pro'&&k!=='nobadge',on=k=>inc(k)||(k==='nobadge'?F.no_badge===true:F[k]===true);
-    const link=k=>demo?'https://je-design.co.uk/pricing.html':acc+'?add='+k+'#plan';
+    const link=k=>demo?'https://je-design.co.uk/pricing.html':acc+'?add=texts#plan';
     return `<div class="pex"><div class="pex-h"><div><span class="opt">Your plan</span><b>${esc(site.plan_name)}</b></div><div class="pex-a"><a class="ab ab-ns" href="https://je-design.co.uk/plans.html" target="_blank" rel="noopener">Compare plans</a><a class="ab ab-pay" href="${demo?'https://je-design.co.uk/pricing.html':acc+'#plan'}" target="_blank" rel="noopener">${site.plan==='pro'?'Manage plan':'Upgrade'}</a></div></div>
-      <div class="pex-x">${X.map(x=>`<div class="pex-i${on(x[0])?' on':''}"><div><b>${x[1]}</b><span>${x[2]}</span></div>${on(x[0])?'<span class="pex-on">'+BK.icon('check',14)+(inc(x[0])?' Included':' On')+'</span>':`<a class="ab ab-ns" href="${link(x[0])}" target="_blank" rel="noopener">Add · ${x[3]}/mo</a>`}</div>`).join('')}</div>
+      <div class="pex-x">${X.map(x=>`<div class="pex-i${on(x[0])?' on':''}"><div><b>${x[1]}</b><span>${x[2]}</span></div>${on(x[0])?'<span class="pex-on">'+BK.icon('check',14)+(inc(x[0])?' Included':' On')+'</span>':`<a class="ab ab-ns" href="${link(x[0])}" target="_blank" rel="noopener">${x[3]}</a>`}</div>`).join('')}</div>
       <p class="small" style="margin:8px 0 0">Extras and plan changes are handled in your JE Design account, and switch on here straight away.</p></div>`})();
   const quals=Array.isArray(c.qualifications)?c.qualifications:[];
   $('#setForm').innerHTML=planLine+
@@ -649,7 +649,6 @@ function renderSettings(){
     <label><span>Intro text <span class="opt">optional – shown above your treatment menu. Prices and times come from the Services tab.</span></span><textarea name="services_intro" rows="5" maxlength="3000">${esc(c.services_intro||'')}</textarea></label>
     ${'services_style' in c?`<div class="svst"><span class="opt">How your Services page looks</span><label class="chkline"><input type="radio" name="services_style" value="categories"${c.services_style!=='list'?' checked':''}> <span><b>Category pages</b> – a box for each section, each with its own page (photo, what you offer, starting price). Edit them on the Services tab.</span></label><label class="chkline"><input type="radio" name="services_style" value="list"${c.services_style==='list'?' checked':''}> <span><b>Full price list</b> – every treatment with its price on one page</span></label></div>`:''}
     ${'show_prices' in c?`<label class="dv-tg"><input type="checkbox" name="show_prices"${c.show_prices!==false?' checked':''}><span class="dv-sw" aria-hidden="true"></span> Show prices on the services page <span class="opt">turn off to show treatments and times only</span></label>`:''}`):'')
-  +(BK.site&&BK.site.plan!=='pro'&&!(BK.site.features||{}).no_badge&&!window.BOOKING_CONFIG.DEMO?sec('badge','✦','Website badge','“Powered by JE Design” shows in the corner of your website',`<p class="small" style="margin:0 0 12px">On the Solo plan a small “Powered by JE Design” badge sits in the bottom corner of your website. You can remove it for £2 a month, added to your monthly bill. It goes straight away.</p><a class="ab ab-pay" href="https://je-design.co.uk/account.html?add=nobadge#plan" target="_blank" rel="noopener">Remove the badge</a>`):'')
   +sec('links','🔗','Booking buttons','Instagram, Facebook and Google: let clients book in one tap',(()=>{const o=location.origin,L=(S.services||S.svcs||[]).filter(x=>x.active!==false);
     const cp=(u,l)=>`<div class="lnk"><code>${esc(u)}</code><button type="button" class="ab ab-ns" data-copy="${esc(u)}">${l||'Copy'}</button></div>`;
     return `<p class="small" style="margin:0 0 10px">Your booking link: put it anywhere clients find you.</p>${cp(o+'/book.html','Copy link')}
