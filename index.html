@@ -34,7 +34,8 @@
 
 <main class="lx-home">
   <section class="lx-hero" aria-labelledby="lxH">
-    <div class="lx-hp"><img id="lxHeroImg" src="https://images.unsplash.com/photo-1667996112645-f373a643cae9?w=1400&q=72&auto=format&fit=crop" alt="" fetchpriority="high"></div>
+    <div class="lx-hp"><img id="lxHeroImg" alt="" fetchpriority="high" hidden></div>
+    <script>(function(){try{var p=localStorage.getItem("lx_home_photo");if(p){var i=document.getElementById("lxHeroImg");i.src=p;i.hidden=false}}catch(e){}})();</script>
     <div class="lx-ht">
       <p class="lx-wel">Welcome to</p>
       <h1 id="lxH">LUNELL Beauty</h1>
@@ -94,7 +95,7 @@ async function load(){
   var r=await BK.sb.from('settings').select('*').eq('id',1).single();var cfg=r.data;if(!cfg)return;
   BK.header(cfg);tiles(cfg);
   if(cfg.business_name)$('#lxH').textContent=cfg.business_name.replace(/^lunell/i,'LUNELL');
-  if(cfg.home_photo)$('#lxHeroImg').src=cfg.home_photo;
+  {var hp=cfg.home_photo||'logo.png',hi=$('#lxHeroImg');if(hi.getAttribute('src')!==hp)hi.src=hp;hi.hidden=false;try{localStorage.setItem('lx_home_photo',hp)}catch(e){}}
   if(cfg.shop_on&&(!BK.feat||BK.feat('shop')))$('#lxShop').hidden=false;
 }
 // Real reviews only: the section stays hidden until there are some
