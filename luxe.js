@@ -46,7 +46,7 @@
     var link = function (x) { return '<a href="' + x[0] + '"' + (cur === x[0] ? ' aria-current="page"' : "") + (x[0] === "shop.html" ? " hidden" : "") + ">" + x[1] + "</a>"; };
     hd.innerHTML = '<nav class="lx-nav lx-l" aria-label="Pages">' + L.map(link).join("") + '</nav>'
       + '<a class="lx-logo" href="' + HOME + '" aria-label="Home"><img src="logo.png" alt="Lunell Beauty" width="900" height="795"></a>'
-      + '<nav class="lx-nav lx-r" aria-label="More pages">' + R.map(link).join("") + '<a class="lx-book" href="book.html"' + (cur === "book.html" ? ' aria-current="page"' : "") + '>Book online</a></nav>';
+      + '<nav class="lx-nav lx-r" aria-label="More pages">' + R.map(link).join("") + '<a class="lx-book" href="book.html"' + (cur === "book.html" ? ' aria-current="page"' : "") + '>Book online</a></nav><a class="lx-book lx-book2" href="book.html">Book online</a>';
     h.parentNode.insertBefore(top, h); h.parentNode.insertBefore(hd, h);
     // Footer
     var ft = document.createElement("footer"); ft.id = "lxFoot"; ft.className = "lx-foot";
