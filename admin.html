@@ -20,7 +20,7 @@
 <meta name="theme-color" content="#ead9cc" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#6a5249" media="(prefers-color-scheme: dark)">
 <meta name="color-scheme" content="light dark">
-<link rel="stylesheet" href="style.css?v=20261205r">
+<link rel="stylesheet" href="style.css?v=20261205s">
 <script>
 /* Shows any loading problem on the page (helps with older browsers) */
 (function(){
@@ -2029,6 +2029,50 @@ function tpDecor(){const box=$('#payBox'),tp=$('#teamPay');if(!box||!tp)return;
 [['#inBox',inDecor],['#rpBox',rpDecor],['#payBox',tpDecor]].forEach(([s,fn])=>{const el=document.querySelector(s);if(!el)return;const k='__mxT'+s;new MutationObserver(()=>{clearTimeout(window[k]);window[k]=setTimeout(()=>{try{fn()}catch(e){console.error(e)}},30)}).observe(el,{childList:true,subtree:true})});
 {const _pf=phFit;phFit=function(){_pf();const v=document.querySelector('#vInsights:not([hidden]) .mx,#vReports:not([hidden]) .mx,#vPay:not([hidden]) .mx'),on=!!v&&matchMedia('(min-width: 900px) and (min-height: 600px)').matches;
   document.body.classList.toggle('mx-fit',on);if(on){if(scrollY)scrollTo(0,0);v.style.setProperty('--fxh',Math.max(300,innerHeight-v.getBoundingClientRect().top-14)+'px')}}}
+
+/* ===== My account: two-pane like the rest ===== */
+function acHub(){const box=$('#acct');if(!box||box.querySelector('.wlh'))return;const top=box.querySelector('.acct-top'),grid=box.querySelector('.acct-grid');if(!top||!grid)return;
+  const W=document.createElement('div');W.className='wlh acx';W.innerHTML=`<aside class="fxh-l"><div class="fxh-lh"><b>My account</b><small>Your login, your password and the diary on your phone.</small></div></aside><section class="fxh-r"></section>`;
+  const L=W.querySelector('.fxh-l'),R=W.querySelector('.fxh-r');top.classList.add('acx-me');L.appendChild(top);
+  const boxes=[...grid.querySelectorAll(':scope>.acct-box')];
+  boxes.forEach(b=>{if(b.querySelector('#calBox,#appBox')){b.classList.add('acx-phone');L.appendChild(b)}else R.appendChild(b)});
+  const lk=document.createElement('div');lk.className='fxh-ls acx-lk';lk.innerHTML=`<p class="fxh-g">Shortcuts</p>${can('team f:tab_reviews')?`<a class="fxh-i" href="#reviews"><span class="fxh-ic">${BK.icon('star',18)}</span><span class="fxh-t"><b>My reviews</b><small>What clients said about you</small></span></a>`:''}<a class="fxh-i" href="#diary"><span class="fxh-ic">${BK.icon('calendar',18)}</span><span class="fxh-t"><b>My diary</b><small>Today’s appointments</small></span></a>`;
+  L.appendChild(lk);const rv=R.querySelector('.acct-rv');if(rv)rv.remove();
+  grid.remove();box.appendChild(W);phFit()}
+{const _ra=renderAccount;renderAccount=async function(){const p=_ra.apply(this,arguments);try{acHub()}catch(e){console.error(e)}return p}}
+{const _pf2=phFit;phFit=function(){_pf2();const v=document.querySelector('#vAccount:not([hidden]) .acx'),on=!!v&&matchMedia('(min-width: 900px) and (min-height: 600px)').matches;
+  if(v){document.body.classList.toggle('mx-fit',on||document.body.classList.contains('mx-fit'));if(on){if(scrollY)scrollTo(0,0);v.style.setProperty('--fxh',Math.max(300,innerHeight-v.getBoundingClientRect().top-14)+'px')}}}}
+/* ===== Setup helper: a slim bar on the diary; the full checklist opens as a pop-up ===== */
+function shDecor(){const box=$('#setupHelp');if(!box)return;const sh=box.querySelector(':scope>.sh');let bar=box.querySelector(':scope>.shb');
+  if(!sh){if(bar)bar.remove();shPop(false);return}
+  const pct=((sh.querySelector('.sh-ring')||{}).getAttribute?sh.querySelector('.sh-ring').getAttribute('aria-label'):'')||'',t=sh.querySelector('.sh-t b'),s=sh.querySelector('.sh-t span'),nx=sh.querySelector('.sh-next');
+  if(!bar){bar=document.createElement('div');bar.className='shb';box.insertBefore(bar,sh)}
+  const ring=sh.querySelector('.sh-ring');
+  bar.innerHTML=`<span class="shb-r">${ring?ring.innerHTML:''}</span><div class="shb-t"><b>${t?esc(t.textContent):''}</b><span>${nx?'Next: <b>'+esc((nx.querySelector('b')||{}).textContent||'')+'</b> · ':''}${s?esc(s.textContent):''}</span></div><div class="shb-a">${nx?(nx.querySelector('.sh-go')||{}).outerHTML||'':''}<button type="button" class="ab ab-ns" data-shopen>See all</button></div>`;
+  if(!sh.querySelector(':scope>.pf-h')){const h=document.createElement('div');h.className='pf-h';h.innerHTML='<b>Setting up</b><button type="button" class="pf-x" aria-label="Close">✕</button>';sh.insertBefore(h,sh.firstChild)}
+  if(window.__shWant){window.__shWant=false;shPop(true)}
+  if(box.classList.contains('sh-open'))shPop(true)}
+function shPop(on){const box=$('#setupHelp');if(!box)return;on=on&&!!box.querySelector('.sh');box.classList.toggle('sh-open',on);
+  let bg=document.querySelector('.sh-bg');if(!bg){bg=document.createElement('div');bg.className='pf-bg sh-bg';bg.hidden=true;document.body.appendChild(bg);bg.addEventListener('click',()=>shPop(false))}
+  bg.hidden=!on;requestAnimationFrame(()=>bg.classList.toggle('on',on));document.body.classList.toggle('pf-open',on)}
+{const el=$('#setupHelp');if(el)new MutationObserver(()=>{clearTimeout(window.__shT);window.__shT=setTimeout(()=>{try{shDecor()}catch(e){console.error(e)}},30)}).observe(el,{childList:true})}
+document.addEventListener('click',e=>{if(!e.target.closest)return;if(e.target.closest('[data-shopen]')){shPop(true);return}if(e.target.closest('#setupHelp .sh .pf-x')){shPop(false);return}
+  if(e.target.closest('#setupHelp .sh [data-shgo],#setupHelp .sh .sh-go,#setupHelp .sh .sh-lk,#setupHelp .sh [data-shhide]'))shPop(false)});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#setupHelp.sh-open'))shPop(false)});
+addEventListener('hashchange',()=>{if(location.hash==='#diary-setup')window.__shWant=true;else shPop(false)});
+if(location.hash==='#diary-setup')window.__shWant=true;
+
+/* ===== Developer page: two-pane like Settings ===== */
+function dvHub(){const box=$('#devBox');if(!box||box.querySelector('.ph'))return;const ds=[...box.querySelectorAll(':scope>details.sset')];if(!ds.length)return;
+  const pl=box.querySelector(':scope>.planline'),sv=box.querySelector(':scope>.dv-save');
+  S.dvSel=S.dvSel&&ds.some(d=>d.dataset.sec===S.dvSel)?S.dvSel:(Object.keys(S.openSec||{}).find(k=>S.openSec[k]&&ds.some(d=>d.dataset.sec===k))||ds[0].dataset.sec);
+  const items=ds.map(d=>{const t=d.querySelector('.ss-t');return {id:d.dataset.sec,title:esc(t?t.childNodes[0].textContent.trim():''),hint:(d.querySelector('.ss-h')||{}).textContent||'',ic:(d.querySelector('.ss-ic')||{}).innerHTML||'',el:d}});
+  const xl=[];if(sv){sv.classList.add('dvx-save');xl.push(sv)}
+  const W=phBuild(box,{cls:'ph-dev',head:'Developer',sub:pl?pl.textContent.replace('Only you can see this tab.','').trim()+' · only you can see this':'Only you can see this.',btns:'',group:'This site',items,sel:S.dvSel,extraL:xl});
+  if(pl)pl.remove();phFit()}
+{const _rd=renderDev;renderDev=function(){_rd.apply(this,arguments);try{dvHub()}catch(e){console.error(e)}}}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('.ph-dev [data-phsel]');if(b)S.dvSel=b.dataset.phsel},true);
+{const _pf3=phFit;phFit=function(){_pf3();const v=document.querySelector('#vDev:not([hidden]) .ph');if(!v)return;const on=matchMedia('(min-width: 900px) and (min-height: 600px)').matches;document.body.classList.toggle('ph-fit',on);if(on){if(scrollY)scrollTo(0,0);v.style.setProperty('--fxh',Math.max(300,innerHeight-v.getBoundingClientRect().top-14)+'px')}}}
 /* Timeline: an appointment opens in a panel that slides in from the side (a sheet from the bottom on phones) */
 function tlDrawer(){
   let d=document.getElementById('tlDr');let sel=document.querySelector('#dList .tl-sel');
