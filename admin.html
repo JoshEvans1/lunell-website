@@ -20,7 +20,7 @@
 <meta name="theme-color" content="#ead9cc" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#6a5249" media="(prefers-color-scheme: dark)">
 <meta name="color-scheme" content="light dark">
-<link rel="stylesheet" href="style.css?v=20261205m">
+<link rel="stylesheet" href="style.css?v=20261205n">
 <script>
 /* Shows any loading problem on the page (helps with older browsers) */
 (function(){
@@ -1648,7 +1648,7 @@ document.addEventListener('click',e=>{if(!e.target.closest)return;const a=e.targ
   }
   function closeAll(){F.forEach(([id,,close])=>{const e=document.getElementById(id);if(e&&!e.hidden)close()});setTimeout(sync,0)}
   F.forEach(([id])=>{const e=document.getElementById(id);if(e)new MutationObserver(sync).observe(e,{attributes:true,attributeFilter:['hidden']})});
-  document.addEventListener('click',e=>{const x=e.target.closest&&e.target.closest('.pf-x');if(x){const box=x.closest('#addForm,#payForm,#takeBox');const it=F.find(f=>f[0]===box.id);if(it)it[2]();setTimeout(sync,0)}});
+  document.addEventListener('click',e=>{const x=e.target.closest&&e.target.closest('.pf-x');if(x){const box=x.closest('#addForm,#payForm,#takeBox');if(!box)return;const it=F.find(f=>f[0]===box.id);if(it)it[2]();setTimeout(sync,0)}});
   document.addEventListener('keydown',e=>{if(e.key==='Escape'&&document.body.classList.contains('pf-open'))closeAll()});
   sync();
 })();
@@ -1739,6 +1739,40 @@ document.addEventListener('click',e=>{if(!e.target.closest)return;const f=$('#ad
   const c=e.target.closest('#addSvc [data-svcat]');if(c){$('#addSvc').dataset.cat=c.dataset.svcat;svDraw();return}
   const s=e.target.closest('#addSvc [data-svid]');if(s){f.service.value=s.dataset.svid;svDraw();atDraw();return}
   const w=e.target.closest('#addWho [data-whoid]');if(w){f.who.value=w.dataset.whoid;svDraw();atDraw()}});
+
+/* Reviews: a summary with star bars on the left, reviews on the right (page fits the screen on tablets and computers) */
+function rvDecor(){
+  const v=$('#vReviews');if(!v||v.hidden)return;const all=(S.rvAll||[]).filter(x=>S.rvWho==='all'||x.staff_id===S.rvWho);
+  let sm=$('#rvSum');if(!sm){sm=document.createElement('div');sm.id='rvSum';sm.className='rvs';v.insertBefore(sm,v.firstChild)}
+  const vis=all.filter(x=>!x.hidden),n=vis.length,avg=n?vis.reduce((t,x)=>t+x.rating,0)/n:0;
+  const cnt=k=>all.filter(x=>k==='3'?x.rating<=3:x.rating===+k).length,mx=Math.max(1,...['5','4','3'].map(cnt));
+  const who=S.rvWho==='all'?'Everyone':((S.team||[]).find(p=>p.id===S.rvWho)||{}).name||'';
+  sm.innerHTML=`<div class="rvs-top"><b>${n?avg.toFixed(1):'–'}</b><div><span class="rv-st">${'★★★★★'.slice(0,Math.round(avg))}<span class="rv-off">${'★★★★★'.slice(0,5-Math.round(avg))}</span></span><small>${n} review${n===1?'':'s'} · ${esc(who)}</small></div></div>
+    <div class="rvs-bars">${[['all','All reviews',all.length],['5','5 stars',cnt('5')],['4','4 stars',cnt('4')],['3','3 or less',cnt('3')]].map(([k,l,c])=>`<button type="button" class="rvs-b${S.rvStar===k?' on':''}" data-rvstar="${k}"><span>${l}</span>${k==='all'?'':`<i><em style="width:${Math.round(c/mx*100)}%"></em></i>`}<small>${c}</small></button>`).join('')}</div>`;
+  rvFit();
+}
+function rvFit(){const v=$('#vReviews'),l=$('#rvList');if(!v||!l)return;const on=!v.hidden&&matchMedia('(min-width: 900px) and (min-height: 600px)').matches;document.body.classList.toggle('rv-fit',on);if(on){if(scrollY)scrollTo(0,0);l.style.setProperty('--rvh',Math.max(300,innerHeight-l.getBoundingClientRect().top-14)+'px');const s=$('.rv-side');if(s)s.style.setProperty('--rvh',Math.max(300,innerHeight-s.getBoundingClientRect().top-14)+'px')}}
+{const _rr=renderReviewsTab;renderReviewsTab=function(){const r=_rr.apply(this,arguments);try{
+  const v=$('#vReviews');if(!$('.rv-side')){const sd=document.createElement('div');sd.className='rv-side';v.insertBefore(sd,v.firstChild);['rvSum','rvPeople'].forEach(()=>{})}
+  rvDecor();const sd=$('.rv-side');[$('#rvSum'),$('#rvPeople')].forEach(x=>{if(x&&x.parentNode!==sd)sd.appendChild(x)});
+  $$('#rvList .rvi').forEach(a=>{if(a.querySelector('.rvi-av'))return;const nm=(a.querySelector('.rvi-f b')||{}).textContent||'?';const av=document.createElement('span');av.className='rvi-av';av.textContent=nm.trim().charAt(0).toUpperCase();const f=a.querySelector('.rvi-f');if(f)f.insertBefore(av,f.firstChild)});
+  rvFit()}catch(e){console.error(e)}return r}}
+addEventListener('resize',rvFit);addEventListener('hashchange',()=>setTimeout(rvFit,80));
+
+/* Forms: editing a form opens in a pop-up */
+(function(){
+  let bg=null;
+  const close=()=>{$$('details.fx-card[open]').forEach(d=>d.open=false)};
+  function sync(){const d=document.querySelector('details.fx-card[open]');
+    if(!bg){bg=document.createElement('div');bg.className='pf-bg fx-bg';bg.hidden=true;document.body.appendChild(bg);bg.addEventListener('click',close)}
+    bg.hidden=!d;requestAnimationFrame(()=>bg.classList.toggle('on',!!d));document.body.classList.toggle('pf-open',!!d||!!document.querySelector('#addForm:not([hidden]),#payForm:not([hidden]),#takeBox:not([hidden])'));
+    if(d){const f=d.querySelector('form.fx-ed');if(f&&!f.querySelector(':scope>.pf-h')){const h=document.createElement('div');h.className='pf-h';h.innerHTML='<b></b><button type="button" class="pf-x" aria-label="Close">✕</button>';f.insertBefore(h,f.firstChild)}
+      if(f){f.querySelector(':scope>.pf-h b').textContent='Edit: '+((d.querySelector('.fx-t b')||{}).textContent||'form');f.scrollTop=0}}}
+  document.addEventListener('toggle',e=>{if(e.target.classList&&e.target.classList.contains('fx-card')){if(e.target.open)$$('details.fx-card[open]').forEach(x=>{if(x!==e.target)x.open=false});sync()}},true);
+  document.addEventListener('click',e=>{const x=e.target.closest&&e.target.closest('form.fx-ed .pf-x');if(x){e.preventDefault();close()}});
+  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&document.querySelector('details.fx-card[open]')&&!document.querySelector('#xModal:not([hidden])'))close()});
+  addEventListener('hashchange',close);
+})();
 /* Timeline: an appointment opens in a panel that slides in from the side (a sheet from the bottom on phones) */
 function tlDrawer(){
   let d=document.getElementById('tlDr');let sel=document.querySelector('#dList .tl-sel');
