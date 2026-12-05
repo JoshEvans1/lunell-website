@@ -20,7 +20,7 @@
 <meta name="theme-color" content="#ead9cc" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#6a5249" media="(prefers-color-scheme: dark)">
 <meta name="color-scheme" content="light dark">
-<link rel="stylesheet" href="style.css?v=20261205i">
+<link rel="stylesheet" href="style.css?v=20261205j">
 <script>
 /* Shows any loading problem on the page (helps with older browsers) */
 (function(){
@@ -111,7 +111,7 @@
       <label>Surname<input name="last" type="search" placeholder="e.g. Jones"></label>
       <div class="cbtns"><button class="primary">Search</button></div>
     </form>
-    <div class="subtabs cfil" role="group" aria-label="Show"><button type="button" data-cf="all" aria-pressed="true">All clients</button><button type="button" data-cf="upcoming" aria-pressed="false">Upcoming</button><button type="button" data-cf="cancelled" aria-pressed="false">Cancelled</button></div>
+    <div class="subtabs cfil" role="group" aria-label="Show"><button type="button" data-cf="all" aria-pressed="true"><span class="cf-i" data-ic="users"></span>All clients</button><button type="button" data-cf="upcoming" aria-pressed="false"><span class="cf-i" data-ic="calendar"></span>Upcoming</button><button type="button" data-cf="cancelled" aria-pressed="false"><span class="cf-i" data-ic="x"></span>Cancelled</button></div>
     <p class="small">Pick a client to see their visits, notes and bookings. Tap a booking for the full details. <a href="#settings" data-shgo="imp" class="link">Moving from another app? Import your clients →</a></p>
     <div id="cList"></div>
   </section>
@@ -901,6 +901,7 @@ let cSeq=0,cTimer=null,cFilter='all';
 async function searchClients(force){
   const f=$('#cForm'),first=clean(f.first.value),last=clean(f.last.value),all=!first&&!last;
   if(all&&!force){$('#cList').innerHTML='<p class="empty">Type a first name, a surname or both, then tap Search. Or tap <b>All clients</b>, <b>Upcoming</b> or <b>Cancelled</b> to see everyone.</p>';return}
+  {const cf=$('#vClients .cfil'),v=$('#vClients');if(cf&&cf.parentNode!==v)v.insertBefore(cf,$('#cList'))}
   const seq=++cSeq;$('#cList').innerHTML='<p class="empty">Searching…</p>';
   let q=sb.from('bookings').select('*');
   if(!all){if(first)q=q.ilike('name',first+'%');if(last)q=q.ilike('name','% '+last+'%')}
@@ -992,15 +993,16 @@ function renderClients(rows,pays,all){
 function clHub(){
   const box=$('#cList');if(!box)return;const arts=$$('#cList > article.client');
   const v=$('#vClients');v.classList.toggle('cl-many',arts.length>1);
-  if(arts.length<2){arts.forEach(a=>{a.classList.add('on');clDress(a)});v.classList.remove('cl-open');return}
+  if(arts.length<2){const cf=$('#vClients .cfil');if(cf&&cf.parentNode!==v){$$('.cf-i:empty',cf).forEach(x=>x.innerHTML=BK.icon(x.dataset.ic,16));v.insertBefore(cf,$('#cList'))}arts.forEach(a=>{a.classList.add('on');clDress(a)});v.classList.remove('cl-open');return}
   const ini=n=>String(n||'?').trim().split(/\s+/).map(w=>w.charAt(0)).join('').slice(0,2).toUpperCase();
   const items=arts.map((a,i)=>{a.dataset.ci=i;clDress(a);const nm=(a.querySelector('.cl-h h3')||{}).textContent||'';const ph=(a.querySelector('.cl-ct a[href^="tel:"]')||{}).textContent||'';
     const st=[...a.querySelectorAll('.cl-st span')].map(s=>[...s.childNodes].map(n=>n.textContent.trim()).join(' ').trim());const vis=(st.find(x=>/visit/.test(x))||'').replace(/\s+/g,' ');const up=st.find(x=>/upcoming/.test(x));
     const q=(nm+' '+ph+' '+[...a.querySelectorAll('.cl-ct a')].map(x=>x.textContent).join(' ')).toLowerCase().replace(/\s+/g,' ');
     return `<button type="button" class="cl-i" data-ci="${i}" data-q="${esc(q)}"><span class="cl-av">${esc(ini(nm))}</span><span class="cl-it"><b>${esc(nm)}</b><small>${esc([ph,vis].filter(Boolean).join(' · '))}</small></span>${up?`<em class="cl-up">${esc(up.replace(/\s*upcoming/,''))} upcoming</em>`:''}</button>`}).join('');
   let ls=$('#clLs');if(!ls){ls=document.createElement('div');ls.id='clLs';ls.className='cl-ls'}
-  ls.innerHTML=`<div class="cl-lsh"><input type="search" id="clQ" placeholder="Search name, phone or email" aria-label="Search clients" autocomplete="off"><span class="small" id="clN">${arts.length} clients</span></div><div class="cl-lsb">${items}</div>`;
+  ls.innerHTML=`<div class="cl-lsh"><input type="search" id="clQ" placeholder="Search name, phone or email" aria-label="Search clients" autocomplete="off"><span class="small" id="clN">${arts.length} clients</span></div><div class="cl-lsb">${items}</div><p class="cl-imp"><a href="#settings" data-shgo="imp">Moving from another app? Import your clients</a></p>`;
   box.insertBefore(ls,box.firstChild);
+  const cf=$('#vClients .cfil');if(cf){$$('.cf-i:empty',cf).forEach(x=>x.innerHTML=BK.icon(x.dataset.ic,16));ls.insertBefore(cf,ls.firstChild)}
   let bk=$('#clBack');if(!bk){bk=document.createElement('button');bk.type='button';bk.id='clBack';bk.className='cl-back';bk.innerHTML='<span aria-hidden="true">‹</span> All clients'}
   box.insertBefore(bk,ls.nextSibling);
   const want=S.clSel!=null&&arts[S.clSel]?S.clSel:(matchMedia('(min-width: 900px)').matches?0:null);
@@ -1031,9 +1033,34 @@ function clCards(a){
   if(!a.querySelector(':scope>.cl-body')){const bd=document.createElement('div');bd.className='cl-body';[...a.children].filter(x=>!x.classList.contains('cl-h')).forEach(x=>bd.appendChild(x));a.appendChild(bd)}
   a.querySelectorAll('tr.cr').forEach(r=>{if(r.dataset.cc)return;r.dataset.cc=1;const pd=r.querySelector('td[data-l=Paid] .pd'),pr=r.querySelector('td[data-l=Price]');if(pd&&pr)pr.insertAdjacentHTML('beforeend',`<span class="pdx">${esc(pd.textContent.trim())} paid</span>`)});
 }
-document.addEventListener('click',e=>{const r=e.target.closest&&e.target.closest('#cList .client tr.cr');if(!r||e.target.closest('a,input,select,.cx-tg,[data-cgo]'))return;const tg=r.querySelector('.cx-tg');if(tg){tg.click();r.classList.toggle('open',tg.getAttribute('aria-expanded')==='true')}});
+document.addEventListener('click',e=>{const r=e.target.closest&&e.target.closest('#cList .client tr.cr');if(!r||e.target.closest('a,input,select,.cx-tg,[data-cgo]'))return;const tg=r.querySelector('.cx-tg');if(tg){const det=document.getElementById(tg.getAttribute('aria-controls'));if(det)clDet(det);tg.click();r.classList.toggle('open',tg.getAttribute('aria-expanded')==='true')}});
 addEventListener('resize',clFit);addEventListener('hashchange',()=>setTimeout(clFit,80));
-{const _rc=renderClients;renderClients=function(){const r=_rc.apply(this,arguments);try{clHub();$$('#cList > article.client').forEach(clCards);clFit()}catch(e){console.error(e)}return r}}
+
+/* Clients v3: a tidy booking summary inside each card (replaces the old three-column box) */
+function clDet(tr){
+  const id=(tr.id||'').replace(/^cx-/,''),rows=(S.lastClients&&S.lastClients[0])||[],pays=(S.lastClients&&S.lastClients[1])||[],b=rows.find(x=>x.id===id);if(!b||tr.dataset.nd)return;tr.dataset.nd=1;
+  const td=tr.querySelector('td')||tr,old=document.createElement('div');old.innerHTML=td.innerHTML;
+  const ps=pays.filter(p=>p.booking_id===id&&p.status==='paid'),paid=ps.reduce((s,p)=>s+(+p.amount||0),0),tips=ps.reduce((s,p)=>s+(+p.tip||0),0);
+  const team=(S.team||[]).concat(S.staffAll||[]),pp=team.find(x=>x.id===b.staff_id);
+  const dt=x=>{if(!x)return '';const d=new Date(x);return d.toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'})+', '+d.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'})};
+  const L=[];
+  if(pp)L.push(['With',esc(pp.name)]);
+  L.push(['Length',esc(dur(b.end_min-b.start_min))]);
+  L.push(['Booked',esc(dt(b.created_at))+` <span class="cdx-mu">${b.source==='online'?'online':'by you'}</span>`]);
+  if(b.status==='booked')L.push(['Confirmed',b.confirmed_at?'<span class="cdx-ok">✓ Yes, replied Y</span>':b.reminder_sent_at?'Reminder sent, no reply yet':'Not yet']);
+  L.push(['Paid',paid?`<span class="cdx-ok">${esc(money(paid))}</span>${tips?' <span class="cdx-mu">+ '+esc(money(tips))+' tip</span>':''}${ps.some(p=>p.kind==='deposit')?' <span class="cdx-mu">(deposit)</span>':''}`:'<span class="cdx-mu">Nothing yet</span>']);
+  if(b.status==='cancelled')L.push(['Cancelled',esc(dt(b.cancelled_at))||'Yes']);
+  const mv=old.querySelector('.mv'),rate=old.querySelector('[data-copyrev]'),rv=old.querySelector('.bd-rv');
+  const today=localNow(S.cfg.timezone).date;
+  td.innerHTML=`<div class="cdx">
+    <dl class="cdx-l">${L.map(x=>`<div><dt>${x[0]}</dt><dd>${x[1]}</dd></div>`).join('')}</dl>
+    ${b.notes?`<p class="cdx-n">“${esc(b.notes)}”</p>`:''}${rv?`<div class="cdx-rv">${rv.innerHTML}</div>`:''}
+    ${mv?`<div class="cdx-mv"><span>Move to</span>${mv.outerHTML}<span class="bd-sm mvmsg"></span></div>`:''}
+    <div class="cdx-a"><button type="button" class="ab ab-pay" data-cgo="${esc(b.date)}" data-cgobk="${esc(b.id)}">${BK.icon('calendar',16)} Open in the diary</button>${rate?`<button type="button" class="ab ab-ns" data-copyrev="${esc(rate.dataset.copyrev)}">Copy rating link</button>`:''}</div>
+  </div>`;
+}
+document.addEventListener('click',e=>{const g=e.target.closest&&e.target.closest('[data-cgobk]');if(g)S.tlSel=g.dataset.cgobk},true);
+{const _rc=renderClients;renderClients=function(){const cf=$('#vClients .cfil'),v=$('#vClients');if(cf&&cf.parentNode!==v)v.insertBefore(cf,$('#cList'));const r=_rc.apply(this,arguments);try{clHub();$$('#cList > article.client').forEach(clCards);clFit()}catch(e){console.error(e)}return r}}
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#clLs .cl-i');if(b){clPick(+b.dataset.ci,true);return}
   if(e.target.closest&&e.target.closest('#clBack')){if(history.state&&history.state.cl!=null)history.back();else clPick(null,false)}});
 document.addEventListener('input',e=>{if(e.target.id!=='clQ')return;const q=e.target.value.trim().toLowerCase();let n=0;$$('#clLs .cl-i').forEach(b=>{const ok=!q||b.dataset.q.includes(q)||b.dataset.q.replace(/\s/g,'').includes(q.replace(/\s/g,''));b.hidden=!ok;if(ok)n++});$('#clN').textContent=n+' client'+(n===1?'':'s')});

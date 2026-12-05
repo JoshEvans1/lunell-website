@@ -2071,3 +2071,47 @@ html:has(body.cl-fit){overflow:hidden}
   #vClients.cl-many #cList .client .cl-st span{padding:7px 10px}
   #vClients.cl-many #cList .client .cl-st span b{font-size:17px}
 }
+
+/* Clients filter: one segmented switch above the search */
+#vClients .cfil{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding:4px;margin:0;border-radius:14px;background:var(--panel);border:1px solid var(--line)}
+#vClients .cfil button{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:40px;padding:0 8px;border:0!important;border-radius:10px;background:none!important;color:var(--mute);font:500 14px var(--f-body);box-shadow:none;white-space:nowrap;cursor:pointer;transition:background .15s,color .15s}
+#vClients .cfil button:hover{color:var(--ink)}
+#vClients .cfil button[aria-pressed=true]{background:var(--card)!important;color:var(--ink);font-weight:600;box-shadow:0 2px 8px -3px rgba(0,0,0,.25)}
+#vClients .cfil .cf-i{display:inline-grid;line-height:0}#vClients .cfil .cf-i .ico{width:16px;height:16px}
+#vClients .cfil button[aria-pressed=true] .cf-i{color:var(--accent-strong)}
+#vClients>.cfil{max-width:420px;margin:0 0 10px}
+.cl-lsh .cfil{margin-bottom:2px!important}
+#vClients .cfil button{font-size:13.5px;gap:5px;padding:0 4px}
+#vClients.cl-many #cList>.mgnote,#cList>.mgnote{position:fixed!important;left:50%;right:auto!important;top:auto!important;bottom:24px;transform:translateX(-50%);z-index:90;width:max-content;max-width:calc(100vw - 32px);margin:0;display:flex;align-items:center;gap:12px;padding:10px 12px 10px 18px;border-radius:16px;box-shadow:0 18px 40px -16px rgba(0,0,0,.45)}
+
+/* ===== Clients v3 ===== */
+#vClients>p.small{display:none}
+.cl-imp{font-size:13px;color:var(--mute);text-align:center;padding:4px 0 0}.cl-imp a{color:var(--ink)}
+/* header: initials box with name + number beside it, actions on the right */
+#cList .client .cl-h{display:flex!important;flex-wrap:wrap;align-items:center;gap:12px 16px}
+#cList .client .cl-h>.cl-avb{order:1;flex:none}
+#cList .client .cl-h>div:not(.cl-qk):not(.cl-st):not(.cl-mg){order:2;flex:1;min-width:0;display:grid;gap:3px;align-content:center}
+#cList .client .cl-h h3{margin:0;line-height:1.1}
+#cList .client .cl-h .cl-ct{margin:0}
+#cList .client .cl-h>.cl-qk{order:3;flex:none}
+#cList .client .cl-h>.cl-mg{order:4;flex:none}
+#cList .client .cl-h>.cl-mg .ab{min-height:40px!important;border-radius:12px}
+#cList .client .cl-h>.cl-st{order:5;flex:1 1 100%}
+/* stats: one clean strip */
+#cList .client .cl-st{display:flex!important;flex-wrap:nowrap;gap:0!important;margin:4px 0 0!important;border:1px solid var(--line);border-radius:14px;background:var(--bg);overflow:hidden}
+#cList .client .cl-st span{flex:1;min-width:0;display:grid!important;gap:0!important;padding:9px 14px!important;border:0!important;border-radius:0!important;background:none!important;font-size:12px!important}
+#cList .client .cl-st span+span{border-left:1px solid var(--line)!important}
+#cList .client .cl-st span b{font-size:18px!important;line-height:1.2}
+#cList .client .cl-st span.cl-zero{opacity:1!important}#cList .client .cl-st span.cl-zero b{color:var(--mute)}
+/* booking detail inside the card */
+#cList .client .ctable tr.cx-more>td{padding:4px 16px 16px!important}
+.cdx{display:grid;gap:12px;border-top:1px dashed var(--line);padding-top:12px}
+.cdx-l{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:8px 24px;margin:0}
+.cdx-l>div{display:flex;justify-content:space-between;gap:12px;font-size:14px;padding:2px 0}
+.cdx-l dt{color:var(--mute)}.cdx-l dd{margin:0;text-align:right;font-weight:500}
+.cdx-ok{color:#2f7a3d;font-weight:600}.cdx-mu{color:var(--mute);font-weight:400}
+.cdx-n{margin:0;padding:10px 12px;border-radius:12px;background:var(--panel);font-style:italic;font-size:14px}
+.cdx-rv{font-size:14px}
+.cdx-mv{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:14px}.cdx-mv>span:first-child{color:var(--mute)}
+.cdx-a{display:flex;flex-wrap:wrap;gap:8px}.cdx-a .ab{min-height:40px;border-radius:12px;display:inline-flex;align-items:center;gap:6px}
+@media(max-width:600px){#cList .client .cl-st{flex-wrap:wrap}#cList .client .cl-st span{flex:1 1 33%}#cList .client .cl-h>.cl-qk,#cList .client .cl-h>.cl-mg{flex:1 1 auto}}
