@@ -1783,3 +1783,4 @@ body.adm-in header.top .barend{order:3;margin-left:auto;display:flex!important;a
 body.adm-in header.top .barend .themetg{margin:0!important}
 @media(max-width:600px){body.adm-in header.top .barend{min-height:52px}body.adm-in header.top .wrap{padding-left:max(4vw,14px)!important;padding-right:max(4vw,14px)!important}}
 @media(max-width:999px){body.adm-in header.top .wrap{padding-left:max(4vw,14px)!important;padding-right:max(4vw,14px)!important}}
+body.adm-in header.top .adminbrand .lbl{display:none}

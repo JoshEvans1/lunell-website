@@ -20,7 +20,7 @@
 <meta name="theme-color" content="#ead9cc" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#6a5249" media="(prefers-color-scheme: dark)">
 <meta name="color-scheme" content="light dark">
-<link rel="stylesheet" href="style.css?v=20261205b">
+<link rel="stylesheet" href="style.css?v=20261205c">
 <script>
 /* Shows any loading problem on the page (helps with older browsers) */
 (function(){
@@ -1470,7 +1470,16 @@ window.LBNav=(function(){
   {let w0=innerWidth;addEventListener('resize',()=>{if(Math.abs(innerWidth-w0)>2){w0=innerWidth;close()}})}
   {const t=$('#tabs');let x0=0;if(t){t.addEventListener('scroll',()=>{if(!open){x0=t.scrollLeft;return}if(Math.abs(t.scrollLeft-x0)>24)close()},{passive:true});document.addEventListener('pointerdown',()=>{x0=t.scrollLeft},true)}}
   {let y0=0;addEventListener('scroll',()=>{if(!open){y0=scrollY;return}if(Math.abs(scrollY-y0)>40)close()},{passive:true});document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('#tabs .tg-b'))y0=scrollY},true)}
-  document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#tabs .tg-b');if(b){const g=b.parentNode;if(open===g)close();else show(g);return}
+  // Mouse: open a menu just by hovering over it (touch screens still tap)
+  let hov=false,ht=null;
+  if(matchMedia('(hover: hover) and (pointer: fine)').matches){
+    const keep=()=>clearTimeout(ht),later=()=>{clearTimeout(ht);ht=setTimeout(()=>{if(hov)close()},220)};
+    document.addEventListener('mouseover',e=>{const g=e.target.closest&&e.target.closest('#tabs .tgrp');
+      if(g){keep();if(open!==g){show(g);hov=true}return}
+      if(e.target.closest&&e.target.closest('.tg-m.open')){keep();return}
+      if(open&&hov)later()});
+  }
+  document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#tabs .tg-b');if(b){const g=b.parentNode;if(open===g){if(hov)return;close()}else{show(g);hov=false}return}
     if(open&&!e.target.closest('.tg-m'))close();if(e.target.closest&&e.target.closest('.tg-m a'))close()});
   document.addEventListener('keydown',e=>{if(e.key==='Escape')close()});
 
