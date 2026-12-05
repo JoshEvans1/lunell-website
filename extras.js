@@ -215,8 +215,8 @@ document.addEventListener('submit', async e => {
 function refreshAfter() { if (!$('#vDiary').hidden) A.loadDay(); else if (!$('#vClients').hidden) A.searchClients(); else if (!$('#vExtras').hidden) extras(); }
 
 // ================= Extras tab =================
-const TABS = [['vouchers', 'Gift vouchers', 'vouchers'], ['packages', 'Packages', 'packages'], ['offers', 'Offers', 'offers'], ['shop', 'Shop', 'shop'], ['forms', 'Forms', 'forms'], ['waitlist', 'Waiting list', 'waitlist'], ['google', 'Google reviews', null]];
-const GROUPS = [['sell', 'Sell', ['vouchers', 'packages', 'shop', 'offers']], ['clients', 'Clients', ['forms', 'waitlist', 'google']]];
+const TABS = [['vouchers', 'Gift vouchers', 'vouchers'], ['packages', 'Packages', 'packages'], ['offers', 'Offers', 'offers'], ['shop', 'Shop', 'shop'], ['forms', 'Forms', 'forms'], ['waitlist', 'Waiting list', 'waitlist']];
+const GROUPS = [['sell', 'Sell', ['vouchers', 'packages', 'shop', 'offers']], ['clients', 'Clients', ['forms', 'waitlist']]];
 async function extras() {
   const box = $('#xBox');
   if (!(await ready())) { box.innerHTML = '<p class="empty">These extras need a one-off database update (17_extras.sql). Ask JE Design to switch them on.</p>'; return; }
@@ -251,7 +251,7 @@ async function xVouchers() {
   return `<div class="vx-sum"><div class="tp-k"><span>Active vouchers</span><b>${live.length}</b><small>not used up or expired</small></div><div class="tp-k"><span>Still to spend</span><b>${esc(money(out))}</b><small>what clients can still use</small></div><div class="tp-k tp-in"><span>Sold this month</span><b>${esc(money(soldMonth))}</b><small>${esc(monthLabel(mon))}</small></div></div>
   <div class="vx-acts">` + `<div class="xcard"><h3>Use a voucher</h3><form data-xf="redeem" class="xrow"><input name="code" placeholder="Voucher code" maxlength="20" autocapitalize="characters" required aria-label="Voucher code"><input name="amount" inputmode="decimal" placeholder="£ amount" required aria-label="Amount"><input name="note" placeholder="What for? (optional)" maxlength="120" aria-label="What for"><button class="primary">Take off voucher</button><span class="msg"></span></form></div>
   <div class="xcard"><h3>Sell a voucher in person</h3><form data-xf="sellv" class="grid2">${fld('Amount £', '<input name="amount" inputmode="decimal" required>')}${fld('Who it\'s for <span class="opt">optional</span>', '<input name="to_name" maxlength="80">')}${fld('Bought by', '<input name="buyer_name" maxlength="80" required>')}${fld('Their email <span class="opt">optional</span>', '<input name="buyer_email" type="email">')}${fld('Expires', `<input name="expires_on" type="date" value="${exp.toISOString().slice(0, 10)}">`)}${fld('Message <span class="opt">optional</span>', '<input name="message" maxlength="300">')}<div class="full savebar"><button class="primary">Create voucher</button><span class="msg"></span></div></form>
-  <p class="small">${feat('payments') ? `Clients can also buy vouchers on your website: <a href="vouchers.html" target="_blank" rel="noopener">vouchers page</a>.` : 'Online voucher sales come with card payments (Max plan).'}</p></div>
+  <p class="small">${feat('payments') ? `Clients can also buy vouchers on your website: <a href="vouchers.html" target="_blank" rel="noopener">vouchers page</a>.` : 'Online voucher sales come with card payments (Max plan).'} <a href="#settings" data-hubgo="vch">Voucher amounts and expiry</a></p></div>
 ` + `</div>
   <div class="xcard"><div class="fx-ah"><h3>Vouchers</h3><div class="subtabs" role="group" aria-label="Show">${[['active', 'Active'], ['used', 'Used up'], ['expired', 'Expired'], ['all', 'All']].map(x => `<button type="button" data-xvfil="${x[0]}" aria-pressed="${fil === x[0]}">${x[1]}</button>`).join('')}</div></div>
   ${shown.length ? `<div class="mt-wrap"><table class="mtab vx"><thead><tr><th>Voucher</th><th class="mn">Value</th><th>Left to spend</th><th>Sold by</th><th>Status</th><th></th></tr></thead><tbody>${shown.map(v => { const vu = U.filter(u => u.voucher_id === v.id), st = ST(v), pc = +v.amount ? Math.round((+v.balance || 0) / +v.amount * 100) : 0;
@@ -383,15 +383,70 @@ document.addEventListener('click', async e => {
   if (t.hasAttribute('data-xqadd')) { const box = $('.xqs', t.closest('form')); box.insertAdjacentHTML('beforeend', qRow({ type: 'yesno', required: true })); $('.xq:last-child input', box).focus(); return; }
   if (t.hasAttribute('data-xqdel')) { t.closest('.xq').remove(); return; }
   if (t.dataset.xtdel) { if (!confirm('Delete this form? Answers already given are kept.')) return; const r = await sb.from('form_templates').delete().eq('id', t.dataset.xtdel); if (r.error) alert(errMsg(r.error)); X.tmpl = null; extras(); return; }
-  if (t.dataset.xwdel) { const r = await sb.from('waitlist').delete().eq('id', t.dataset.xwdel); if (r.error) alert(errMsg(r.error)); extras(); return; }
+  if (t.dataset.xwdel) { if (!confirm('Take them off the waiting list?')) return; const r = await sb.from('waitlist').delete().eq('id', t.dataset.xwdel); if (r.error) alert(errMsg(r.error)); extras(); return; }
 });
 
 async function xWaitlist() {
   const r = await sb.from('waitlist').select('*').gte('date', todayStr()).order('date').order('created_at');
   const L = r.data || [], svc = id => (S.services.filter(s => s.id === id)[0] || {}).name || 'Any treatment';
-  return `<div class="xcard"><h3>Waiting list</h3><p class="small">When a fully booked day has a cancellation, everyone waiting for that day gets a text straight away. First to book gets the space.</p>
-    ${L.length ? `<ul class="xlist">${L.map(w => `<li><b>${esc(shortDate(w.date))}</b> · ${esc(w.name)} · <a href="tel:${esc(w.phone)}">${esc(w.phone)}</a> · ${esc(svc(w.service_id))}${w.notified_at ? ' <span class="xb xb-ok">Texted ' + esc(stamp(w.notified_at)) + '</span>' : ''} <button type="button" class="linkbtn" data-xwdel="${esc(w.id)}">Remove</button></li>`).join('')}</ul>` : '<p class="small">Nobody waiting.</p>'}</div>`;
+  const who = id => { const p = (S.team || []).find(x => x.id === id); return p ? p.name : ''; };
+  const ini = n => String(n || '?').trim().split(/\s+/).map(w => w[0]).slice(0, 2).join('').toUpperCase();
+  const sh = t => { const d = new Date(t), td = new Date(); const tm = d.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' }); return d.toDateString() === td.toDateString() ? 'today ' + tm : d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }); };
+  const days = [...new Set(L.map(w => w.date))], sent = L.filter(w => w.notified_at).length, today = todayStr();
+  const dayName = d => { const t = new Date(today + 'T12:00:00Z'); t.setUTCDate(t.getUTCDate() + 1); return d === today ? 'Today' : d === t.toISOString().slice(0, 10) ? 'Tomorrow' : new Date(d + 'T12:00:00Z').toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' }); };
+  const card = w => `<div class="wl-c${w.notified_at ? ' sent' : ''}"><span class="wl-av">${esc(ini(w.name))}</span><div class="wl-t"><b>${esc(w.name)}</b><small>${esc(svc(w.service_id))}${who(w.staff_id) ? ' · with ' + esc(who(w.staff_id)) : ''} · added ${esc(sh(w.created_at))}</small></div>
+    <span class="wl-b${w.notified_at ? ' ok' : ''}">${w.notified_at ? BK.icon('check', 13) + ' Texted ' + esc(sh(w.notified_at)) : BK.icon('clock', 13) + ' Waiting'}</span>
+    <div class="wl-a"><a class="ab ab-ns" href="tel:${esc(w.phone)}" title="${esc(w.phone)}">${BK.icon('phone', 15)} Call</a><button type="button" class="wl-x" data-xwdel="${esc(w.id)}" aria-label="Take ${esc(w.name)} off the list" title="Take off the list">✕</button></div></div>`;
+  const ok = feat('waitlist');
+  return `<div class="wlh"><aside class="fxh-l"><div class="fxh-lh"><b>Waiting list</b><small>Clients who wanted a day that was fully booked.</small></div>
+    <div class="fxh-st"><span><b>${L.length}</b><small>waiting</small></span><span><b>${days.length}</b><small>day${days.length === 1 ? '' : 's'}</small></span><span><b>${sent}</b><small>texted</small></span></div>
+    <button type="button" class="fxh-add" data-wladd>${BK.icon('plus', 18)} Add someone</button>
+    <div class="wl-how"><p class="fxh-g">How it works</p><ol>
+      <li><span class="wl-n">1</span><div><b>A day fills up</b><small>Your booking page shows a “Join the waiting list” button on that day.</small></div></li>
+      <li><span class="wl-n">2</span><div><b>Someone cancels</b><small>Everyone waiting for that day gets a text straight away.</small></div></li>
+      <li><span class="wl-n">3</span><div><b>First to book gets it</b><small>No ringing round. The space fills itself.</small></div></li></ol>
+      <a class="wl-see" href="book.html" target="_blank" rel="noopener">See your booking page ${BK.icon('share', 14)}</a></div></aside>
+  <section class="fxh-r"><div class="wl-hd"><h3>Who’s waiting</h3>${L.length ? `<span>${L.length} ${L.length === 1 ? 'person' : 'people'}</span>` : ''}</div>
+    ${L.length ? days.map(d => { const g = L.filter(w => w.date === d); return `<div class="wl-day"><div class="wl-dh"><b>${esc(dayName(d))}</b><span>${g.length} waiting</span></div>${g.map(card).join('')}</div>`; }).join('')
+      : `<div class="wl-empty"><span class="wl-ei">${BK.icon('users', 28)}</span><b>Nobody’s waiting right now</b><p>When a day is fully booked, clients can join the waiting list from your booking page. They’ll show up here, grouped by day.</p><p>Had someone ask on the phone or in person? Add them yourself and they’ll get the text too.</p><button type="button" class="ab ab-pay" data-wladd>${BK.icon('plus', 16)} Add someone</button></div>`}
+    ${ok ? '' : '<p class="wl-off">The waiting list is switched off on your plan, so clients can’t join from the booking page.</p>'}</section></div>
+  <div class="fxn wln" hidden role="dialog" aria-modal="true" aria-label="Add to the waiting list"><div class="pf-h"><b>Add to the waiting list</b><button type="button" class="pf-x" aria-label="Close">✕</button></div>${wlForm()}</div>`;
 }
+function wlForm() {
+  const act = S.services.filter(s => s.active), days = [], t = new Date(todayStr() + 'T12:00:00Z');
+  for (let i = 0; days.length < 21 && i < 60; i++) { const d = new Date(t); d.setUTCDate(d.getUTCDate() + i); const ds = d.toISOString().slice(0, 10); if (typeof hoursFor === 'function' && !hoursFor(S.cfg, ds)) continue; days.push(ds); }
+  const team = (S.team || []).filter(p => p.active !== false && p.bookable !== false);
+  return `<form data-wlform class="wl-f"><div class="grid2"><label>Name<input name="name" required maxlength="80" autocomplete="off"></label><label>Mobile<input name="phone" type="tel" inputmode="tel" required maxlength="30" autocomplete="off"></label></div>
+    <div class="wl-fl"><span>Which day</span><input type="hidden" name="date" value=""><div class="wl-days">${days.map(d => { const x = new Date(d + 'T12:00:00Z'); return `<button type="button" data-wlday="${d}"><small>${x.toLocaleDateString('en-GB', { weekday: 'short', timeZone: 'UTC' })}</small><b>${x.getUTCDate()}</b><small>${x.toLocaleDateString('en-GB', { month: 'short', timeZone: 'UTC' })}</small></button>`; }).join('')}</div></div>
+    <div class="grid2"><label>Treatment<select name="service">${act.map(s => `<option value="${esc(s.id)}">${esc(s.name)}</option>`).join('')}</select></label>${team.length > 1 ? `<label>With<select name="staff"><option value="">Anyone</option>${team.map(p => `<option value="${esc(p.id)}">${esc(p.name)}</option>`).join('')}</select></label>` : ''}</div>
+    <div class="savebar"><button class="primary">Add to the waiting list</button><span class="msg"></span></div></form>`;
+}
+function wlPop(on) {
+  const n = document.querySelector('#xBox .wln'); let bg = document.querySelector('.wln-bg');
+  if (!bg) { bg = document.createElement('div'); bg.className = 'pf-bg wln-bg'; bg.hidden = true; document.body.appendChild(bg); bg.addEventListener('click', () => wlPop(false)); }
+  on = !!(on && n); if (n) n.hidden = !on; bg.hidden = !on; requestAnimationFrame(() => bg.classList.toggle('on', on));
+  document.body.classList.toggle('pf-open', on);
+  if (on && matchMedia('(hover: hover) and (pointer: fine)').matches) setTimeout(() => { const i = n.querySelector('input[name=name]'); if (i) try { i.focus({ preventScroll: true }); } catch (x) {} }, 60);
+}
+document.addEventListener('click', e => {
+  if (!e.target.closest) return;
+  if (e.target.closest('#xBox [data-wladd]')) { wlPop(true); return; }
+  if (e.target.closest('#xBox .wln .pf-x')) { wlPop(false); return; }
+  const d = e.target.closest('#xBox [data-wlday]'); if (d) { const f = d.closest('form'); f.date.value = d.dataset.wlday; $$('[data-wlday]', f).forEach(b => b.classList.toggle('on', b === d)); return; }
+});
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && document.querySelector('#xBox .wln:not([hidden])')) wlPop(false); });
+addEventListener('hashchange', () => wlPop(false));
+document.addEventListener('submit', async e => {
+  const f = e.target.closest && e.target.closest('form[data-wlform]'); if (!f) return; e.preventDefault();
+  const m = $('.msg', f), name = f.name.value.trim(), phone = f.phone.value.trim();
+  if (name.length < 2) { m.textContent = 'Add their name.'; return; }
+  if (phone.replace(/\D/g, '').length < 10) { m.textContent = 'Add a mobile number so we can text them.'; return; }
+  if (!f.date.value) { m.textContent = 'Pick which day they want.'; return; }
+  m.textContent = 'Adding…';
+  const r = await sb.from('waitlist').insert({ date: f.date.value, service_id: f.service.value || null, staff_id: f.staff && f.staff.value || null, name: name.slice(0, 80), phone: phone.slice(0, 30), email: '' });
+  if (r.error) { m.textContent = errMsg(r.error); return; }
+  wlPop(false); extras();
+});
 
 function xImport() {
   return `<div class="xcard"><h3>Import clients</h3><p class="small">Moving from Fresha, Booksy, Treatwell, Timely or Square? Export your client list from it as a CSV file (it’s usually under Clients → Export; if you get an Excel file, open it and Save As → CSV), then choose it here. We'll pick up names, mobile numbers, emails, birthdays and notes. Clients you import <b>won't</b> get offers unless they've said yes.</p>
