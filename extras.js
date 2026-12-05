@@ -218,7 +218,7 @@ function refreshAfter() { if (!$('#vDiary').hidden) A.loadDay(); else if (!$('#v
 const TABS = [['vouchers', 'Gift vouchers', 'vouchers'], ['packages', 'Packages', 'packages'], ['offers', 'Offers', 'offers'], ['shop', 'Shop', 'shop'], ['forms', 'Forms', 'forms'], ['waitlist', 'Waiting list', 'waitlist']];
 const GROUPS = [['sell', 'Sell', ['vouchers', 'packages', 'shop', 'offers']], ['clients', 'Clients', ['forms', 'waitlist']]];
 async function extras() {
-  const box = $('#xBox');
+  const box = $('#xBox'); try { xPop(null); } catch (e) {}
   if (!(await ready())) { box.innerHTML = '<p class="empty">These extras need a one-off database update (17_extras.sql). Ask JE Design to switch them on.</p>'; return; }
   const tabs = TABS.filter(t => (!t[2] || feat(t[2])) && (t[0] !== 'packages' || feat('vouchers')));
   const groups = GROUPS.map(g => [g[0], g[1], tabs.filter(t => g[2].indexOf(t[0]) >= 0)]).filter(g => g[2].length);
@@ -235,6 +235,34 @@ document.addEventListener('click', e => { const g = e.target.closest && e.target
 async function importBox() { const el = document.getElementById('setImp'); if (!el) return; if (!(await ready())) { el.innerHTML = ''; return; } el.innerHTML = xImport(); }
 const fld = (label, inner, cls) => `<label${cls ? ' class="' + cls + '"' : ''}><span>${label}</span>${inner}</label>`;
 
+
+// ===== Two-pane pages + pop-ups shared by Sell pages =====
+const popBox = (name, title, body, wide) => `<div class="fxn xpop${wide ? ' wide' : ''}" data-pop="${esc(name)}" hidden role="dialog" aria-modal="true" aria-label="${esc(title)}"><div class="pf-h"><b>${esc(title)}</b><button type="button" class="pf-x" aria-label="Close">✕</button></div>${body}</div>`;
+function xPop(name) {
+  let bg = document.querySelector('.xpop-bg');
+  if (!bg) { bg = document.createElement('div'); bg.className = 'pf-bg xpop-bg'; bg.hidden = true; document.body.appendChild(bg); bg.addEventListener('click', () => xPop(null)); }
+  let el = null; $$('#xBox .xpop[data-pop]').forEach(p => { const on = !!name && p.dataset.pop === name; p.hidden = !on; if (on) el = p; });
+  const on = !!el; bg.hidden = !on; requestAnimationFrame(() => bg.classList.toggle('on', on));
+  document.body.classList.toggle('pf-open', on || !!document.querySelector('details.fx-card[open],#addForm:not([hidden]),#payForm:not([hidden]),#takeBox:not([hidden]),#xBox .fxn:not(.xpop):not([hidden])'));
+  if (on) { el.scrollTop = 0; if (matchMedia('(hover: hover) and (pointer: fine)').matches) setTimeout(() => { const i = el.querySelector('input:not([type=hidden]):not([type=radio]):not([type=checkbox]):not([type=file]),textarea'); if (i) try { i.focus({ preventScroll: true }); } catch (x) {} }, 60); }
+}
+window.xPop = xPop;
+const ini2 = n => String(n || '?').trim().split(/\s+/).map(w => w[0]).slice(0, 2).join('').toUpperCase();
+const stepper = (name, val, min, max) => `<div class="sx-step"><button type="button" data-sxstep="-1" aria-label="Less">−</button><input name="${name}" type="number" min="${min}" max="${max}" value="${val}" inputmode="numeric"><button type="button" data-sxstep="1" aria-label="More">+</button></div>`;
+const chipsR = (name, opts, cur) => `<div class="sx-chips">${opts.map(o => `<label><input type="radio" name="${name}" value="${esc(o[0])}"${String(o[0]) === String(cur) ? ' checked' : ''}><span>${esc(o[1])}</span></label>`).join('')}</div>`;
+document.addEventListener('click', e => {
+  if (!e.target.closest) return;
+  const o = e.target.closest('#xBox [data-popopen]'); if (o) { xPop(o.dataset.popopen); return; }
+  if (e.target.closest('#xBox .xpop .pf-x')) { xPop(null); return; }
+  const st = e.target.closest('#xBox [data-sxstep]'); if (st) { const i = st.parentNode.querySelector('input'); const v = Math.max(+i.min || 0, Math.min(+i.max || 9999, (+i.value || 0) + +st.dataset.sxstep)); i.value = v; return; }
+  const am = e.target.closest('#xBox [data-sxamt]'); if (am) { const f = am.closest('form'); f.amount.value = am.dataset.sxamt; $$('[data-sxamt]', f).forEach(b => b.classList.toggle('on', b === am)); return; }
+  const tp = e.target.closest('#xBox [data-oftpl]'); if (tp) { const f = tp.closest('form'), T = OFTPL[+tp.dataset.oftpl]; f.subject.value = T[1]; f.body.value = T[2]; f.body.dispatchEvent(new Event('input', { bubbles: true })); $$('[data-oftpl]', f).forEach(b => b.classList.toggle('on', b === tp)); return; }
+});
+document.addEventListener('input', e => { const f = e.target.closest && e.target.closest('#xBox form[data-xf="sellv"]'); if (f && e.target.name === 'amount') $$('[data-sxamt]', f).forEach(b => b.classList.toggle('on', b.dataset.sxamt === String(+e.target.value))); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && document.querySelector('#xBox .xpop:not([hidden])')) xPop(null); });
+addEventListener('hashchange', () => xPop(null));
+const OFTPL = [['Quiet day', '20% off this Tuesday', "We've got a few spaces this Tuesday. Book any treatment that day and get 20% off. Book online!"], ['New treatment', 'Something new on the menu', "We've just added a new treatment and we'd love you to try it. Book online now and be one of the first!"], ['Last-minute space', 'A space just opened up', "A space has just opened up this week. Fancy it? Book online before it goes!"], ['Treat yourself', 'Time for a treat?', "It's been a while! Book in this month and we'll add a little extra to make it worth it. See you soon."]];
+
 async function xVouchers() {
   const r = await sb.from('vouchers').select('*').order('created_at.desc').limit(300);
   const list = (r.data || []).filter(v => v.status !== 'pending');
@@ -246,17 +274,33 @@ async function xVouchers() {
   const soldMonth = list.filter(v => String(v.paid_at || v.created_at).slice(0, 7) === mon).reduce((t, v) => t + (+v.amount || 0), 0);
   const exp = new Date(); exp.setMonth(exp.getMonth() + (+S.cfg.voucher_months || 12));
   const fil = X.vfil || 'active', shown = list.filter(v => fil === 'all' || (fil === 'active' ? v.status === 'active' && !isExp(v) : fil === 'used' ? v.status === 'used' || (v.status === 'active' && +v.balance <= 0) : isExp(v) || v.status === 'cancelled'));
-  const who = (name, at, online) => `${online ? 'Bought online' : name ? esc(name) : 'Salon'}<small>${esc(stamp(at))}</small>`;
   const ST = v => isExp(v) ? ['Expired', 'off'] : ({ active: ['Active', 'ok'], used: ['Used up', ''], cancelled: ['Cancelled', 'off'] }[v.status] || [v.status, '']);
-  return `<div class="vx-sum"><div class="tp-k"><span>Active vouchers</span><b>${live.length}</b><small>not used up or expired</small></div><div class="tp-k"><span>Still to spend</span><b>${esc(money(out))}</b><small>what clients can still use</small></div><div class="tp-k tp-in"><span>Sold this month</span><b>${esc(money(soldMonth))}</b><small>${esc(monthLabel(mon))}</small></div></div>
-  <div class="vx-acts">` + `<div class="xcard"><h3>Use a voucher</h3><form data-xf="redeem" class="xrow"><input name="code" placeholder="Voucher code" maxlength="20" autocapitalize="characters" required aria-label="Voucher code"><input name="amount" inputmode="decimal" placeholder="£ amount" required aria-label="Amount"><input name="note" placeholder="What for? (optional)" maxlength="120" aria-label="What for"><button class="primary">Take off voucher</button><span class="msg"></span></form></div>
-  <div class="xcard"><h3>Sell a voucher in person</h3><form data-xf="sellv" class="grid2">${fld('Amount £', '<input name="amount" inputmode="decimal" required>')}${fld('Who it\'s for <span class="opt">optional</span>', '<input name="to_name" maxlength="80">')}${fld('Bought by', '<input name="buyer_name" maxlength="80" required>')}${fld('Their email <span class="opt">optional</span>', '<input name="buyer_email" type="email">')}${fld('Expires', `<input name="expires_on" type="date" value="${exp.toISOString().slice(0, 10)}">`)}${fld('Message <span class="opt">optional</span>', '<input name="message" maxlength="300">')}<div class="full savebar"><button class="primary">Create voucher</button><span class="msg"></span></div></form>
-  <p class="small">${feat('payments') ? `Clients can also buy vouchers on your website: <a href="vouchers.html" target="_blank" rel="noopener">vouchers page</a>.` : 'Online voucher sales come with card payments (Max plan).'} <a href="#settings" data-hubgo="vch">Voucher amounts and expiry</a></p></div>
-` + `</div>
-  <div class="xcard"><div class="fx-ah"><h3>Vouchers</h3><div class="subtabs" role="group" aria-label="Show">${[['active', 'Active'], ['used', 'Used up'], ['expired', 'Expired'], ['all', 'All']].map(x => `<button type="button" data-xvfil="${x[0]}" aria-pressed="${fil === x[0]}">${x[1]}</button>`).join('')}</div></div>
-  ${shown.length ? `<div class="mt-wrap"><table class="mtab vx"><thead><tr><th>Voucher</th><th class="mn">Value</th><th>Left to spend</th><th>Sold by</th><th>Status</th><th></th></tr></thead><tbody>${shown.map(v => { const vu = U.filter(u => u.voucher_id === v.id), st = ST(v), pc = +v.amount ? Math.round((+v.balance || 0) / +v.amount * 100) : 0;
-    return `<tr><td><b class="vx-code">${esc(v.code)}</b><small>${v.to_name ? 'For ' + esc(v.to_name) : ''}${v.to_name && v.buyer_name ? ' · ' : ''}${v.buyer_name ? 'from ' + esc(v.buyer_name) : ''}${v.expires_on ? ' · expires ' + esc(shortDate(v.expires_on)) : ''}</small></td><td class="mn">${esc(money(v.amount))}</td><td><span class="vx-left"><b>${esc(money(v.balance))}</b><span class="shbar"><i style="width:${pc}%"></i></span></span></td><td class="vx-who">${who(v.created_by_name, v.paid_at || v.created_at, v.source === 'online')}</td><td><span class="xb ${st[1] === 'ok' ? 'xb-ok' : ''}">${st[0]}</span></td><td class="mt-r"><span class="vx-bt">${vu.length ? `<button type="button" class="ab ab-ns" data-xvhist="${esc(v.id)}" aria-expanded="false">History (${vu.length})</button>` : ''}<a class="ab ab-ns" href="voucher.html?t=${esc(v.token)}" target="_blank" rel="noopener">Print</a></span></td></tr>
-    <tr class="vx-h" id="vh-${esc(v.id)}" hidden><td colspan="6"><ul class="vx-ul">${vu.map(u => `<li><b>${esc(money(u.amount))} taken off</b> by ${esc(u.created_by_name || 'the salon')} · ${esc(stamp(u.created_at))}${u.note ? ` · “${esc(u.note)}”` : ''}</li>`).join('')}<li class="vx-first"><b>${esc(money(v.amount))} voucher created</b> · ${v.source === 'online' ? 'bought online' : 'sold by ' + esc(v.created_by_name || 'the salon')} · ${esc(stamp(v.paid_at || v.created_at))}</li></ul></td></tr>`; }).join('')}</tbody></table></div>` : `<p class="small">No ${fil === 'all' ? '' : esc(fil === 'used' ? 'used up' : fil) + ' '}vouchers.</p>`}</div>`;
+  const amts = String(S.cfg.voucher_amounts || '25,50,75,100').split(',').map(x => +x).filter(x => x > 0);
+  const cnt = k => list.filter(v => k === 'all' || (k === 'active' ? v.status === 'active' && !isExp(v) : k === 'used' ? v.status === 'used' || (v.status === 'active' && +v.balance <= 0) : isExp(v) || v.status === 'cancelled')).length;
+  const card = v => { const vu = U.filter(u => u.voucher_id === v.id), st = ST(v), pc = +v.amount ? Math.round((+v.balance || 0) / +v.amount * 100) : 0;
+    return `<div class="vx-c${st[1] === 'ok' ? '' : ' off'}"><span class="vx-ic">${BK.icon('gift', 18)}</span>
+      <div class="vx-m"><span class="vx-top"><b class="vx-code">${esc(v.code)}</b><span class="xb ${st[1] === 'ok' ? 'xb-ok' : ''}">${st[0]}</span></span><small>${[v.to_name ? 'For ' + esc(v.to_name) : '', v.buyer_name ? 'from ' + esc(v.buyer_name) : ''].filter(Boolean).join(' · ') || '&nbsp;'}</small><small>${v.source === 'online' ? 'Bought online' : 'Sold by ' + esc(v.created_by_name || 'the salon')} · ${esc(shortDate(String(v.paid_at || v.created_at).slice(0, 10)))}${v.expires_on ? ' · expires ' + esc(shortDate(v.expires_on)) : ''}</small></div>
+      <div class="vx-v"><b>${esc(money(v.balance))}</b><small>left of ${esc(money(v.amount))}</small><span class="shbar"><i style="width:${pc}%"></i></span></div>
+      <div class="vx-r"><div class="vx-bt">${vu.length ? `<button type="button" class="ab ab-ns" data-xvhist="${esc(v.id)}" aria-expanded="false">History (${vu.length})</button>` : ''}<a class="ab ab-ns" href="voucher.html?t=${esc(v.token)}" target="_blank" rel="noopener">Print</a></div></div>
+      <ul class="vx-ul" id="vh-${esc(v.id)}" hidden>${vu.map(u => `<li><b>${esc(money(u.amount))} taken off</b> by ${esc(u.created_by_name || 'the salon')} · ${esc(stamp(u.created_at))}${u.note ? ` · “${esc(u.note)}”` : ''}</li>`).join('')}<li class="vx-first"><b>${esc(money(v.amount))} voucher created</b> · ${v.source === 'online' ? 'bought online' : 'sold by ' + esc(v.created_by_name || 'the salon')} · ${esc(stamp(v.paid_at || v.created_at))}</li></ul></div>`; };
+  const sellForm = `<form data-xf="sellv" class="sx-f"><div class="sx-fl"><span>Amount</span><div class="sx-amts">${amts.map(a => `<button type="button" data-sxamt="${a}">£${a}</button>`).join('')}</div><label class="sx-other">Or another amount<span class="sx-pd"><i>£</i><input name="amount" inputmode="decimal" required placeholder="0"></span></label></div>
+    <div class="grid2">${fld('Bought by', '<input name="buyer_name" maxlength="80" required autocomplete="off">')}${fld('Who it\'s for <span class="opt">optional</span>', '<input name="to_name" maxlength="80" autocomplete="off">')}${fld('Their email <span class="opt">optional</span>', '<input name="buyer_email" type="email" autocomplete="off">')}${fld('Expires', `<input name="expires_on" type="date" value="${exp.toISOString().slice(0, 10)}">`)}</div>
+    ${fld('Message on the voucher <span class="opt">optional</span>', '<input name="message" maxlength="300" placeholder="e.g. Happy birthday!">')}
+    <div class="savebar"><button class="primary">Create voucher</button><span class="msg"></span></div><p class="small sx-note">It opens ready to print or send.</p></form>`;
+  const useForm = `<form data-xf="redeem" class="sx-f">${fld('Voucher code', '<input name="code" maxlength="20" autocapitalize="characters" required autocomplete="off" class="vx-in" placeholder="e.g. K7PQ2M9A">')}
+    <div class="grid2">${fld('Amount to take off', '<span class="sx-pd"><i>£</i><input name="amount" inputmode="decimal" required placeholder="0"></span>')}${fld('What for? <span class="opt">optional</span>', '<input name="note" maxlength="120" placeholder="e.g. Cut & blow-dry">')}</div>
+    <div class="savebar"><button class="primary">Take off voucher</button><span class="msg"></span></div></form>`;
+  return `<div class="wlh"><aside class="fxh-l"><div class="fxh-lh"><b>Gift vouchers</b><small>Sell them here or online. Clients spend them on anything.</small></div>
+    <div class="fxh-st"><span><b>${live.length}</b><small>active</small></span><span><b>${esc(money(out))}</b><small>to spend</small></span><span><b>${esc(money(soldMonth))}</b><small>sold this month</small></span></div>
+    <div class="sx-btns"><button type="button" class="fxh-add sx-main" data-popopen="sellv">${BK.icon('plus', 18)} Sell a voucher</button><button type="button" class="fxh-add" data-popopen="redeem">${BK.icon('check', 18)} Use a voucher</button></div>
+    <div class="wl-how"><p class="fxh-g">Selling online</p>
+      <p class="sx-p">${feat('payments') ? 'Clients can buy vouchers on your website and get them by email straight away.' : 'Online voucher sales come with card payments.'}</p>
+      <p class="sx-p">Amounts: ${amts.map(a => '£' + a).join(', ')} · last ${+S.cfg.voucher_months || 12} months</p>
+      ${feat('payments') ? `<a class="wl-see" href="vouchers.html" target="_blank" rel="noopener">See your vouchers page ${BK.icon('share', 14)}</a>` : ''}
+      <a class="wl-see" href="#settings" data-hubgo="vch">Change amounts and expiry ›</a></div></aside>
+  <section class="fxh-r"><div class="wl-hd"><h3>Vouchers</h3><div class="fxh-sw">${[['active', 'Active'], ['used', 'Used up'], ['expired', 'Expired'], ['all', 'All']].map(x => `<button type="button" data-xvfil="${x[0]}" class="${fil === x[0] ? 'on' : ''}">${x[1]} ${cnt(x[0])}</button>`).join('')}</div></div>
+    ${shown.length ? `<div class="vx-l">${shown.map(card).join('')}</div>` : `<div class="wl-empty"><span class="wl-ei">${BK.icon('gift', 28)}</span><b>No ${fil === 'all' ? '' : esc(fil === 'used' ? 'used up' : fil) + ' '}vouchers</b><p>${fil === 'active' ? 'Vouchers you sell here or clients buy online show up here.' : 'Nothing here yet.'}</p>${fil === 'active' ? `<button type="button" class="ab ab-pay" data-popopen="sellv">${BK.icon('plus', 16)} Sell a voucher</button>` : ''}</div>`}</section></div>
+  ${popBox('sellv', 'Sell a voucher', sellForm, true)}${popBox('redeem', 'Use a voucher', useForm)}`;
 }
 const monthLabel = m => new Date(m + '-01T12:00:00Z').toLocaleDateString('en-GB', { month: 'long', year: 'numeric', timeZone: 'UTC' });
 document.addEventListener('click', e => {
@@ -270,18 +314,29 @@ async function xPackages() {
   const sold = await sb.from('client_packages').select('*').neq('status', 'pending').order('created_at.desc').limit(200);
   const svcOpts = s => S.services.map(x => `<option value="${esc(x.id)}"${s === x.id ? ' selected' : ''}>${esc(x.name)}</option>`).join('');
   const sv = id => S.services.filter(x => x.id === id)[0];
-  const form = (p, isNew) => `<form data-xf="pkg"${p ? ` data-id="${esc(p.id)}"` : ''} class="grid2 xpkg pk-f">${fld('Name', `<input name="name" value="${esc(p ? p.name : '')}" required maxlength="80" placeholder="e.g. Course of 6 lash lifts">`)}${fld('Treatment', `<select name="service_id"><option value="">Any treatment</option>${svcOpts(p ? p.service_id : '')}</select>`)}${fld('Sessions', `<input name="sessions" type="number" min="2" max="50" value="${p ? p.sessions : 6}">`)}${fld('Price for the whole course £', `<input name="price" inputmode="decimal" value="${p ? esc(p.price) : ''}" required>`)}${fld('Use within (days)', `<input name="valid_days" type="number" min="30" max="1095" value="${p ? p.valid_days : 365}">`)}${fld('Short description <span class="opt">optional</span>', `<input name="description" value="${esc(p ? p.description : '')}" maxlength="160" placeholder="e.g. 6 for the price of 5">`)}
-    <div class="full pk-tg"><label class="fx-pick"><input type="checkbox" name="active"${!p || p.active ? ' checked' : ''}><span>On sale</span></label><label class="fx-pick"><input type="checkbox" name="online"${!p || p.online ? ' checked' : ''}><span>Sell on the website</span></label></div>
-    <div class="full savebar"><button class="primary">${isNew ? 'Add package' : 'Save changes'}</button>${p ? `<button type="button" class="ab ab-cx" data-xpkgdel="${esc(p.id)}">Delete</button>` : ''}<span class="msg"></span></div></form>`;
-  const card = p => { const s = sv(p.service_id), full = s && +s.price ? +s.price * p.sessions : 0, save = full - (+p.price || 0), each = p.sessions ? (+p.price || 0) / p.sessions : 0;
-    return `<details class="xcard pk-c${p.active ? '' : ' off'}"><summary><div class="fx-top"><span class="fx-ic" aria-hidden="true">${p.sessions}×</span><div class="fx-t"><b>${esc(p.name)}</b><small>${s ? esc(s.name) : 'Any treatment'} · use within ${Math.round(p.valid_days / 30.4) >= 12 ? Math.round(p.valid_days / 365) + ' year' + (Math.round(p.valid_days / 365) > 1 ? 's' : '') : Math.round(p.valid_days / 30.4) + ' months'}</small></div></div>
-      <div class="pk-price"><b>${esc(money(p.price))}</b><span>${esc(money(each))} a session${save > 0.5 ? ` · <em>saves ${esc(money(save))}</em>` : ''}</span></div>
-      <div class="fx-chips">${p.active ? '<span class="xb xb-ok">On sale</span>' : '<span class="xb">Not on sale</span>'}${p.online ? '<span class="fx-chip">On your website</span>' : '<span class="fx-chip">Salon only</span>'}${p.description ? `<span class="fx-chip">${esc(p.description)}</span>` : ''}</div>
-      <div class="fx-acts"><span class="ab ab-ns fx-edit">Edit</span></div></summary>${form(p)}</details>`; };
-  const S2 = sold.data || [];
-  return `<div class="xcard fx-intro"><div><h3>Packages</h3><p class="small">A course of the same treatment, paid upfront, e.g. 6 laser sessions. Sell one from a client's record on the Clients tab${feat('payments') ? ', or clients can buy them on your <a href="vouchers.html" target="_blank" rel="noopener">vouchers page</a>' : ''}.</p></div></div>
-  <div class="fx-grid">${X.pkgList.map(card).join('')}<details class="xcard pk-new"${X.pkgList.length ? '' : ' open'}><summary><span class="fx-ic" aria-hidden="true">+</span><b>New package</b></summary>${form(null, true)}</details></div>
-  <div class="xcard"><div class="fx-ah"><h3>Sold packages</h3><span class="small">${S2.filter(x => x.status === 'active').length} in use</span></div>${S2.length ? `<div class="mt-wrap"><table class="mtab"><thead><tr><th>Client</th><th>Package</th><th>Sessions left</th><th>Sold</th><th></th></tr></thead><tbody>${S2.map(x => `<tr><td><b>${esc(x.client_name || 'Client')}</b>${x.expires_on ? `<small>use by ${esc(shortDate(x.expires_on))}</small>` : ''}</td><td>${esc(x.name)}<small>${esc(money(x.price))}</small></td><td><span class="pk-dots" aria-label="${x.sessions_left} of ${x.sessions_total} left">${Array.from({ length: x.sessions_total }, (_, k) => `<i class="${k < x.sessions_total - x.sessions_left ? 'u' : ''}"></i>`).join('')}</span><small>${x.sessions_left} of ${x.sessions_total} left</small></td><td class="vx-who">${x.source === 'online' ? 'Bought online' : esc(x.created_by_name || 'Salon')}<small>${esc(stamp(x.created_at))}</small></td><td class="mt-r">${x.status === 'active' ? `<button type="button" class="ab ab-pay" data-xusepkg="${esc(x.id)}">Use a session</button>` : '<span class="xb">Used up</span>'}</td></tr>`).join('')}</tbody></table></div>` : '<p class="small">None sold yet.</p>'}</div>`;
+  const vd = p => p ? +p.valid_days || 365 : 365, VD = [[183, '6 months'], [365, '1 year'], [548, '18 months'], [730, '2 years']];
+  const form = (p, isNew) => `<form data-xf="pkg"${p ? ` data-id="${esc(p.id)}"` : ''} class="sx-f">${fld('Name', `<input name="name" value="${esc(p ? p.name : '')}" required maxlength="80" placeholder="e.g. Course of 6 lash lifts" autocomplete="off">`)}
+    ${fld('Treatment', `<select name="service_id"><option value="">Any treatment</option>${svcOpts(p ? p.service_id : '')}</select>`)}
+    <div class="grid2"><div class="sx-fl"><span>Sessions</span>${stepper('sessions', p ? p.sessions : 6, 2, 50)}</div>${fld('Price for the whole course', `<span class="sx-pd"><i>£</i><input name="price" inputmode="decimal" value="${p ? esc(p.price) : ''}" required placeholder="0"></span>`)}</div>
+    <div class="sx-fl"><span>Use within</span>${chipsR('valid_days', VD.some(x => x[0] === vd(p)) ? VD : VD.concat([[vd(p), Math.round(vd(p) / 30.4) + ' months']]), vd(p))}</div>
+    ${fld('Short description <span class="opt">optional</span>', `<input name="description" value="${esc(p ? p.description : '')}" maxlength="160" placeholder="e.g. 6 for the price of 5">`)}
+    <div class="pk-tg"><label class="fx-pick"><input type="checkbox" name="active"${!p || p.active ? ' checked' : ''}><span>On sale</span></label><label class="fx-pick"><input type="checkbox" name="online"${!p || p.online ? ' checked' : ''}><span>Sell on the website</span></label></div>
+    <div class="savebar"><button class="primary">${isNew ? 'Add package' : 'Save changes'}</button>${p ? `<button type="button" class="ab ab-cx" data-xpkgdel="${esc(p.id)}">Delete</button>` : ''}<span class="msg"></span></div></form>`;
+  const item = p => { const each = p.sessions ? (+p.price || 0) / p.sessions : 0;
+    return `<button type="button" class="fxh-i" data-popopen="pkg-${esc(p.id)}"><span class="fxh-ic pk-n">${p.sessions}×</span><span class="fxh-t"><b>${esc(p.name)}</b><small>${esc(money(p.price))} · ${esc(money(each))} a session</small></span><em class="fxh-on${p.active ? '' : ' off'}">${p.active ? 'On sale' : 'Off'}</em></button>`; };
+  const S2 = sold.data || [], act = S2.filter(x => x.status === 'active');
+  const sc = x => `<div class="pk-c2${x.status === 'active' ? '' : ' off'}"><span class="wl-av">${esc(ini2(x.client_name || 'Client'))}</span>
+    <div class="wl-t"><b>${esc(x.client_name || 'Client')}</b><small>${esc(x.name)} · ${esc(money(x.price))}</small><small>${x.source === 'online' ? 'Bought online' : 'Sold by ' + esc(x.created_by_name || 'the salon')}${x.expires_on ? ' · use by ' + esc(shortDate(x.expires_on)) : ''}</small></div>
+    <div class="pk-left"><span class="pk-dots" aria-label="${x.sessions_left} of ${x.sessions_total} left">${Array.from({ length: x.sessions_total }, (_, k) => `<i class="${k < x.sessions_total - x.sessions_left ? 'u' : ''}"></i>`).join('')}</span><small>${x.sessions_left} of ${x.sessions_total} left</small></div>
+    ${x.status === 'active' ? `<button type="button" class="ab ab-pay" data-xusepkg="${esc(x.id)}">Use a session</button>` : '<span class="xb">Used up</span>'}</div>`;
+  return `<div class="wlh"><aside class="fxh-l"><div class="fxh-lh"><b>Packages</b><small>A course of the same treatment, paid upfront.</small></div>
+    <div class="fxh-st"><span><b>${X.pkgList.filter(p => p.active).length}</b><small>on sale</small></span><span><b>${act.length}</b><small>in use</small></span><span><b>${S2.length}</b><small>sold</small></span></div>
+    <button type="button" class="fxh-add" data-popopen="pkg-new">${BK.icon('plus', 18)} New package</button>
+    ${X.pkgList.length ? `<div class="fxh-ls"><p class="fxh-g">Your packages</p>${X.pkgList.map(item).join('')}</div>` : ''}
+    <div class="wl-how"><p class="fxh-g">How clients get them</p><p class="sx-p">Sell one from a client's record on the Clients page.${feat('payments') ? ' Clients can also buy them on your vouchers page.' : ''}</p><p class="sx-p">Each visit, tap <b>Use a session</b> and the count goes down.</p>${feat('payments') ? `<a class="wl-see" href="vouchers.html" target="_blank" rel="noopener">See it online ${BK.icon('share', 14)}</a>` : ''}</div></aside>
+  <section class="fxh-r"><div class="wl-hd"><h3>Sold packages</h3>${S2.length ? `<span>${act.length} in use</span>` : ''}</div>
+    ${S2.length ? `<div class="vx-l">${act.concat(S2.filter(x => x.status !== 'active')).map(sc).join('')}</div>` : `<div class="wl-empty"><span class="wl-ei">${BK.icon('repeat', 28)}</span><b>None sold yet</b><p>${X.pkgList.length ? 'When a client buys a package it shows here with how many sessions they have left.' : 'Make your first package, like 6 sessions for the price of 5, then sell it from a client’s record.'}</p>${X.pkgList.length ? '' : `<button type="button" class="ab ab-pay" data-popopen="pkg-new">${BK.icon('plus', 16)} New package</button>`}</div>`}</section></div>
+  ${popBox('pkg-new', 'New package', form(null, true), true)}${X.pkgList.map(p => popBox('pkg-' + p.id, 'Edit: ' + p.name, form(p), true)).join('')}`;
 }
 document.addEventListener('click', async e => {
   const b = e.target.closest('[data-xpkgdel]'); if (!b) return;
@@ -292,15 +347,22 @@ async function xOffers() {
   const tl = await sb.rpc('texts_left'), t = tl.data || {};
   const h = await sb.from('offers').select('*').order('created_at.desc').limit(30);
   const n = await sb.from('client_profiles').select('key').eq('marketing', true).limit(5000);
-  return `<div class="xcard"><h3>Send an offer</h3><p class="small">Goes to clients who said yes to offers (${(n.data || []).length} so far). Every message has an unsubscribe link. Clients tick “Send me offers” when they book, or you can tick it on their record if they've told you.</p>
-    <form data-xf="offer" class="grid2"><label>Send to<select name="audience"><option value="all">Everyone who said yes</option><option value="recent">Only clients from the last 6 months</option></select></label>
-    <label>Send by<select name="channel"><option value="email">Email (free)</option><option value="text">Text</option><option value="both">Email, or text if no email</option></select></label>
-    <label class="full">Email subject<input name="subject" maxlength="120" placeholder="e.g. 20% off brows this week"></label>
-    <label class="full">Message<textarea name="body" rows="5" maxlength="1500" placeholder="e.g. We've got a few gaps on Tuesday and Wednesday – 20% off any brow treatment. Book online!" required></textarea><span class="small" id="ofLen"></span></label>
-    <p class="full small" id="ofPrev">Working out who it goes to…</p>
-    <div class="full savebar"><button class="primary">Send</button><span class="msg"></span></div></form>
-    ${t.on ? `<p class="small">Texts this month: ${t.used || 0}${t.cap ? ' of ' + t.cap : ''}. Offer texts count towards this.</p>` : ''}</div>
-  <div class="xcard"><h3>Sent</h3>${(h.data || []).length ? `<ul class="xlist">${h.data.map(o => `<li><b>${esc(o.subject || o.body.slice(0, 60))}</b> · ${esc(stamp(o.created_at))} · ${o.emailed} emailed, ${o.texted} texted</li>`).join('')}</ul>` : '<p class="small">Nothing sent yet.</p>'}</div>`;
+  const H = h.data || [], yes = (n.data || []).length, left = t.cap ? Math.max(0, t.cap - (t.used || 0)) : null;
+  const form = `<form data-xf="offer" class="sx-f"><div class="sx-fl"><span>Start from an idea <span class="opt">optional</span></span><div class="sx-tpl">${OFTPL.map((x, i) => `<button type="button" data-oftpl="${i}">${esc(x[0])}</button>`).join('')}</div></div>
+    <div class="sx-fl"><span>Send to</span>${chipsR('audience', [['all', 'Everyone who said yes'], ['recent', 'Clients from the last 6 months']], 'all')}</div>
+    <div class="sx-fl"><span>Send by</span>${chipsR('channel', [['email', 'Email (free)'], ['text', 'Text'], ['both', 'Email, or text if no email']], 'email')}</div>
+    ${fld('Email subject', '<input name="subject" maxlength="120" placeholder="e.g. 20% off brows this week" autocomplete="off">')}
+    <label>Message<textarea name="body" rows="5" maxlength="1500" placeholder="e.g. We've got a few gaps on Tuesday and Wednesday – 20% off any brow treatment. Book online!" required></textarea><span class="small" id="ofLen"></span></label>
+    <p class="sx-prev" id="ofPrev">Working out who it goes to…</p>
+    <div class="savebar"><button class="primary">Send</button><span class="msg"></span></div></form>`;
+  const card = o => `<div class="of-c"><span class="vx-ic">${BK.icon('message', 18)}</span><div class="of-m"><b>${esc(o.subject || o.body.slice(0, 60))}</b><small>${esc(stamp(o.created_at))}</small>${o.body ? `<p>${esc(o.body)}</p>` : ''}</div><div class="of-n"><span><b>${o.emailed || 0}</b> emailed</span><span><b>${o.texted || 0}</b> texted</span></div></div>`;
+  return `<div class="wlh"><aside class="fxh-l"><div class="fxh-lh"><b>Offers</b><small>Send a deal to clients who said yes to offers.</small></div>
+    <div class="fxh-st"><span><b>${yes}</b><small>said yes</small></span><span><b>${H.length}</b><small>sent</small></span><span><b>${left === null ? '–' : left}</b><small>texts left</small></span></div>
+    <button type="button" class="fxh-add sx-main" data-popopen="offer">${BK.icon('plus', 18)} New offer</button>
+    <div class="wl-how"><p class="fxh-g">Good to know</p><p class="sx-p">Clients tick “Send me offers” when they book, or you can tick it on their record if they’ve told you.</p><p class="sx-p">Every message has an unsubscribe link. Emails are free.</p>${t.on ? `<p class="sx-p">Texts this month: <b>${t.used || 0}${t.cap ? ' of ' + t.cap : ''}</b>. Offer texts count towards this.</p>` : ''}</div></aside>
+  <section class="fxh-r"><div class="wl-hd"><h3>Sent offers</h3>${H.length ? `<span>${H.length}</span>` : ''}</div>
+    ${H.length ? `<div class="vx-l">${H.map(card).join('')}</div>` : `<div class="wl-empty"><span class="wl-ei">${BK.icon('message', 28)}</span><b>No offers sent yet</b><p>Got a quiet day coming up or a new treatment? Send ${yes ? 'your ' + yes + ' client' + (yes === 1 ? '' : 's') : 'clients'} a deal and fill the gaps.</p><button type="button" class="ab ab-pay" data-popopen="offer">${BK.icon('plus', 16)} New offer</button></div>`}</section></div>
+  ${popBox('offer', 'New offer', form, true)}`;
 }
 async function offerPreview() {
   const f = $('form[data-xf="offer"]'); if (!f) return;
@@ -397,7 +459,9 @@ async function xWaitlist() {
   const card = w => `<div class="wl-c${w.notified_at ? ' sent' : ''}"><span class="wl-av">${esc(ini(w.name))}</span><div class="wl-t"><b>${esc(w.name)}</b><small>${esc(svc(w.service_id))}${who(w.staff_id) ? ' · with ' + esc(who(w.staff_id)) : ''} · added ${esc(sh(w.created_at))}</small></div>
     <span class="wl-b${w.notified_at ? ' ok' : ''}">${w.notified_at ? BK.icon('check', 13) + ' Texted ' + esc(sh(w.notified_at)) : BK.icon('clock', 13) + ' Waiting'}</span>
     <div class="wl-a"><a class="ab ab-ns" href="tel:${esc(w.phone)}" title="${esc(w.phone)}">${BK.icon('phone', 15)} Call</a><button type="button" class="wl-x" data-xwdel="${esc(w.id)}" aria-label="Take ${esc(w.name)} off the list" title="Take off the list">✕</button></div></div>`;
-  const ok = feat('waitlist');
+  const ok = feat('waitlist'), show = [];
+  { const t = new Date(today + 'T12:00:00Z'); for (let i = 0; show.length < 7 && i < 30; i++) { const d = new Date(t); d.setUTCDate(d.getUTCDate() + i); const ds = d.toISOString().slice(0, 10); if (typeof hoursFor === 'function' && !hoursFor(S.cfg, ds)) continue; show.push(ds); } }
+  days.forEach(d => { if (show.indexOf(d) < 0) show.push(d); }); show.sort();
   return `<div class="wlh"><aside class="fxh-l"><div class="fxh-lh"><b>Waiting list</b><small>Clients who wanted a day that was fully booked.</small></div>
     <div class="fxh-st"><span><b>${L.length}</b><small>waiting</small></span><span><b>${days.length}</b><small>day${days.length === 1 ? '' : 's'}</small></span><span><b>${sent}</b><small>texted</small></span></div>
     <button type="button" class="fxh-add" data-wladd>${BK.icon('plus', 18)} Add someone</button>
@@ -406,9 +470,9 @@ async function xWaitlist() {
       <li><span class="wl-n">2</span><div><b>Someone cancels</b><small>Everyone waiting for that day gets a text straight away.</small></div></li>
       <li><span class="wl-n">3</span><div><b>First to book gets it</b><small>No ringing round. The space fills itself.</small></div></li></ol>
       <a class="wl-see" href="book.html" target="_blank" rel="noopener">See your booking page ${BK.icon('share', 14)}</a></div></aside>
-  <section class="fxh-r"><div class="wl-hd"><h3>Who’s waiting</h3>${L.length ? `<span>${L.length} ${L.length === 1 ? 'person' : 'people'}</span>` : ''}</div>
-    ${L.length ? days.map(d => { const g = L.filter(w => w.date === d); return `<div class="wl-day"><div class="wl-dh"><b>${esc(dayName(d))}</b><span>${g.length} waiting</span></div>${g.map(card).join('')}</div>`; }).join('')
-      : `<div class="wl-empty"><span class="wl-ei">${BK.icon('users', 28)}</span><b>Nobody’s waiting right now</b><p>When a day is fully booked, clients can join the waiting list from your booking page. They’ll show up here, grouped by day.</p><p>Had someone ask on the phone or in person? Add them yourself and they’ll get the text too.</p><button type="button" class="ab ab-pay" data-wladd>${BK.icon('plus', 16)} Add someone</button></div>`}
+  <section class="fxh-r"><div class="wl-hd"><h3>Who’s waiting</h3><span>${L.length ? L.length + ' ' + (L.length === 1 ? 'person' : 'people') : 'Next 7 days'}</span></div>
+    ${L.length ? '' : '<p class="wl-tip">Nobody’s waiting yet. When a day is fully booked, clients can join from your booking page and they’ll show up under that day.</p>'}
+    ${show.map(d => { const g = L.filter(w => w.date === d); return `<div class="wl-day${g.length ? '' : ' none'}"><div class="wl-dh"><b>${esc(dayName(d))}</b><span>${g.length ? g.length + ' waiting' : ''}</span></div>${g.length ? g.map(card).join('') : `<div class="wl-nb"><span>Nobody waiting</span><button type="button" class="linkbtn" data-wladd data-wlpre="${d}">${BK.icon('plus', 14)} Add someone</button></div>`}</div>`; }).join('')}
     ${ok ? '' : '<p class="wl-off">The waiting list is switched off on your plan, so clients can’t join from the booking page.</p>'}</section></div>
   <div class="fxn wln" hidden role="dialog" aria-modal="true" aria-label="Add to the waiting list"><div class="pf-h"><b>Add to the waiting list</b><button type="button" class="pf-x" aria-label="Close">✕</button></div>${wlForm()}</div>`;
 }
@@ -430,7 +494,7 @@ function wlPop(on) {
 }
 document.addEventListener('click', e => {
   if (!e.target.closest) return;
-  if (e.target.closest('#xBox [data-wladd]')) { wlPop(true); return; }
+  { const w = e.target.closest('#xBox [data-wladd]'); if (w) { wlPop(true); if (w.dataset.wlpre) { const b = document.querySelector('#xBox .wln [data-wlday="' + w.dataset.wlpre + '"]'); if (b) b.click(); } return; } }
   if (e.target.closest('#xBox .wln .pf-x')) { wlPop(false); return; }
   const d = e.target.closest('#xBox [data-wlday]'); if (d) { const f = d.closest('form'); f.date.value = d.dataset.wlday; $$('[data-wlday]', f).forEach(b => b.classList.toggle('on', b === d)); return; }
 });

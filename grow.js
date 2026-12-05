@@ -109,21 +109,29 @@ async function shopAdmin() {
   const [p, o] = await Promise.all([sb.from('products').select('*').order('sort').order('name'), sb.from('product_orders').select('*').neq('status', 'pending').order('created_at.desc').limit(200)]);
   G.prods = p.data || []; const orders = (o.data || []).filter(x => x.status !== 'cancelled');
   const toCollect = orders.filter(x => x.status === 'paid'), done = orders.filter(x => x.status === 'collected').slice(0, 20);
-  const ord = x => `<div class="gp-ord"><span><b>${esc(x.client_name)}</b> · ${(x.items || []).map(i => `${i.qty > 1 ? i.qty + ' × ' : ''}${esc(i.name)}`).join(', ')} <span class="small">· ${esc(money(+x.total))} · ${esc(A.stamp(x.paid_at || x.created_at))}</span></span>${x.status === 'paid' ? `<button type="button" class="ab ab-pay" data-gcollect="${esc(x.id)}">Mark collected</button>` : '<span class="bd-pill ok">Collected</span>'}</div>`;
-  const row = pr => `<details class="gp-prod${pr.active ? '' : ' off'}"${G.openP === pr.id ? ' open' : ''} data-gpid="${esc(pr.id)}"><summary>${pr.photo_url ? `<img src="${esc(img(pr.photo_url))}" alt="" onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'gp-noimg',innerHTML:window.BK.icon('bag',20)}))">` : '<span class="gp-noimg">' + BK.icon('bag', 20) + '</span>'}<span class="gp-n"><b>${esc(pr.name)}</b><small>${pr.stock === null || pr.stock === undefined ? 'Stock not counted' : pr.stock + ' in stock'}${pr.active ? '' : ' · hidden'}</small></span><span class="gp-p">${esc(money(+pr.price))}</span></summary>${form(pr)}</details>`;
-  const form = pr => `<form class="grid2 gp-f" data-gprod="${esc(pr.id || '')}">
-      <label>Product<input name="name" required maxlength="80" value="${esc(pr.name || '')}"></label>
-      <label>Price £<input name="price" type="number" min="0" step="0.01" required value="${esc(pr.price === undefined ? '' : pr.price)}"></label>
-      <label class="full">Description <span class="opt">optional</span><input name="description" maxlength="200" value="${esc(pr.description || '')}"></label>
-      <label>Stock <span class="opt">blank = don't count</span><input name="stock" type="number" min="0" step="1" value="${esc(pr.stock === null || pr.stock === undefined ? '' : pr.stock)}"></label>
-      <label class="chkline"><input type="checkbox" name="active"${pr.active !== false ? ' checked' : ''}> Show in the shop</label>
-      <div class="full savebar"><button class="primary">${pr.id ? 'Save' : 'Add product'}</button>${pr.id ? `<label class="ab ab-ns upl">${pr.photo_url ? 'Change photo' : 'Add photo'}<input type="file" accept="image/*" data-gpphoto="${esc(pr.id)}" hidden></label><button type="button" class="ghost warn" data-gpdel="${esc(pr.id)}">Delete</button>` : ''}<span class="msg"></span></div></form>`;
-  const site = location.origin + '/shop.html';
-  return `${!S.cfg.shop_on ? `<div class="xcard gp-off"><p><b>Your shop is switched off.</b> Add your products below, then switch it on in <a href="#settings" data-gopenset="shop">Settings → Shop</a>.</p></div>` : `<div class="xcard gp-off"><p><b>Your shop is live.</b> <a href="${esc(site)}" target="_blank" rel="noopener">View shop page</a></p></div>`}
-    <div class="xcard"><h3>To collect <span class="small">${toCollect.length ? toCollect.length + ' order' + (toCollect.length === 1 ? '' : 's') : ''}</span></h3>${toCollect.length ? toCollect.map(ord).join('') : '<p class="small">Nothing waiting. Paid orders show here and in the diary next to the client’s next appointment.</p>'}</div>
-    <div class="xcard"><h3>Products</h3>${G.prods.length ? `<div class="gp-list">${G.prods.map(row).join('')}</div>` : '<p class="small">No products yet. Aftercare, hair care and gift sets sell best.</p>'}
-      <details class="gp-add"${G.prods.length ? '' : ' open'}><summary class="ab ab-pay">+ Add a product</summary>${form({ active: true })}</details></div>
-    ${done.length ? `<div class="xcard"><h3>Collected</h3>${done.map(ord).join('')}</div>` : ''}`;
+  const today = new Date().toISOString().slice(0, 7), soldM = orders.filter(x => String(x.paid_at || x.created_at).slice(0, 7) === today).reduce((t, x) => t + (+x.total || 0), 0);
+  const ini = n => String(n || '?').trim().split(/\s+/).map(w => w[0]).slice(0, 2).join('').toUpperCase();
+  const ord = x => `<div class="gp-c${x.status === 'paid' ? '' : ' off'}"><span class="wl-av">${esc(ini(x.client_name))}</span><div class="wl-t"><b>${esc(x.client_name)}</b><small>${(x.items || []).map(i => `${i.qty > 1 ? i.qty + ' × ' : ''}${esc(i.name)}`).join(', ')}</small><small>Paid ${esc(A.stamp(x.paid_at || x.created_at))}</small></div><b class="gp-tot">${esc(money(+x.total))}</b>${x.status === 'paid' ? `<button type="button" class="ab ab-pay" data-gcollect="${esc(x.id)}">${BK.icon('check', 15)} Collected</button>` : '<span class="xb xb-ok">Collected</span>'}</div>`;
+  const thumb = (pr, cls) => pr.photo_url ? `<img class="${cls}" src="${esc(img(pr.photo_url))}" alt="" onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'${cls} gp-noimg',innerHTML:window.BK.icon('bag',20)}))">` : `<span class="${cls} gp-noimg">${BK.icon('bag', 20)}</span>`;
+  const item = pr => `<button type="button" class="fxh-i${pr.active ? '' : ' off'}" data-popopen="prod-${esc(pr.id)}">${thumb(pr, 'fxh-ic gp-th')}<span class="fxh-t"><b>${esc(pr.name)}</b><small>${pr.stock === null || pr.stock === undefined ? 'Stock not counted' : pr.stock + ' in stock'}${pr.active ? '' : ' · hidden'}</small></span><em class="gp-pr">${esc(money(+pr.price))}</em></button>`;
+  const form = pr => `<form class="sx-f gp-f" data-gprod="${esc(pr.id || '')}">
+      ${pr.id ? `<div class="gp-ph">${thumb(pr, 'gp-big')}<label class="ab ab-ns upl">${pr.photo_url ? 'Change photo' : 'Add a photo'}<input type="file" accept="image/*" data-gpphoto="${esc(pr.id)}" hidden></label></div>` : ''}
+      <div class="grid2"><label>Product<input name="name" required maxlength="80" value="${esc(pr.name || '')}" autocomplete="off" placeholder="e.g. Repair hair mask"></label><label>Price<span class="sx-pd"><i>£</i><input name="price" type="number" min="0" step="0.01" required value="${esc(pr.price === undefined ? '' : pr.price)}" placeholder="0"></span></label></div>
+      <label><span>Description <span class="opt">optional</span></span><input name="description" maxlength="200" value="${esc(pr.description || '')}"></label>
+      <div class="grid2"><div class="sx-fl"><span>Stock <span class="opt">leave blank to not count</span></span><div class="sx-step"><button type="button" data-sxstep="-1" aria-label="Less">−</button><input name="stock" type="number" min="0" max="9999" step="1" value="${esc(pr.stock === null || pr.stock === undefined ? '' : pr.stock)}" inputmode="numeric"><button type="button" data-sxstep="1" aria-label="More">+</button></div></div>
+      <div class="sx-fl"><span>On the shop page</span><label class="dv-tg"><input type="checkbox" name="active"${pr.active !== false ? ' checked' : ''}><span class="dv-sw" aria-hidden="true"></span> Show it</label></div></div>
+      <div class="savebar"><button class="primary">${pr.id ? 'Save changes' : 'Add product'}</button>${pr.id ? `<button type="button" class="ab ab-cx" data-gpdel="${esc(pr.id)}">Delete</button>` : ''}<span class="msg"></span></div>${pr.id ? '' : '<p class="small sx-note">You can add a photo once it’s saved.</p>'}</form>`;
+  const site = location.origin + '/shop.html', pop = window.xPop ? (n, t, b) => `<div class="fxn xpop wide" data-pop="${esc(n)}" hidden role="dialog" aria-modal="true" aria-label="${esc(t)}"><div class="pf-h"><b>${esc(t)}</b><button type="button" class="pf-x" aria-label="Close">✕</button></div>${b}</div>` : () => '';
+  if (G.openP) { const id = G.openP; G.openP = null; setTimeout(() => { if (window.xPop) xPop('prod-' + id); }, 0); }
+  return `<div class="wlh"><aside class="fxh-l"><div class="fxh-lh"><b>Shop</b><small>Clients pay online and collect from you.</small></div>
+    <div class="gp-live${S.cfg.shop_on ? '' : ' off'}">${S.cfg.shop_on ? `<span class="fxh-on">Live</span><a href="${esc(site)}" target="_blank" rel="noopener">View your shop page ${BK.icon('share', 14)}</a>` : `<span class="fxh-on off">Switched off</span><a href="#settings" data-gopenset="shop" data-hubgo="shop">Switch it on in Settings ›</a>`}</div>
+    <div class="fxh-st"><span><b>${G.prods.length}</b><small>products</small></span><span class="${toCollect.length ? 'bad' : ''}"><b>${toCollect.length}</b><small>to collect</small></span><span><b>${esc(money(soldM))}</b><small>sold this month</small></span></div>
+    <button type="button" class="fxh-add" data-popopen="prod-new">${BK.icon('plus', 18)} Add a product</button>
+    ${G.prods.length ? `<div class="fxh-ls"><p class="fxh-g">Your products</p>${G.prods.map(item).join('')}</div>` : '<div class="wl-how"><p class="sx-p">No products yet. Aftercare, hair care and gift sets sell best.</p></div>'}</aside>
+  <section class="fxh-r"><div class="wl-hd"><h3>To collect</h3>${toCollect.length ? `<span>${toCollect.length} order${toCollect.length === 1 ? '' : 's'}</span>` : ''}</div>
+    ${toCollect.length ? `<div class="vx-l">${toCollect.map(ord).join('')}</div>` : `<div class="wl-empty"><span class="wl-ei">${BK.icon('bag', 28)}</span><b>Nothing to collect</b><p>Paid orders show here, and in the diary next to the client’s next appointment.</p></div>`}
+    ${done.length ? `<div class="wl-dh"><b>Collected</b><span>last ${done.length}</span></div><div class="vx-l">${done.map(ord).join('')}</div>` : ''}</section></div>
+  ${pop('prod-new', 'Add a product', form({ active: true }))}${G.prods.map(pr => pop('prod-' + pr.id, 'Edit: ' + pr.name, form(pr))).join('')}`;
 }
 function shrink(file, max) {
   return new Promise((res, rej) => {
@@ -248,7 +256,7 @@ document.addEventListener('submit', async e => {
   const row = { name: f.name.value.trim(), price: Math.max(0, r2(+f.price.value || 0)), description: f.description.value.trim(), stock: f.stock.value === '' ? null : Math.max(0, Math.round(+f.stock.value)), active: f.active.checked };
   const r = id ? await sb.from('products').update(row).eq('id', id) : await sb.from('products').insert(Object.assign({ sort: (G.prods || []).length }, row)).select('id').single();
   if (r.error) { m.textContent = 'Couldn’t save: ' + errMsg(r.error); return; }
-  G.openP = id || (r.data && r.data.id); toast(id ? 'Saved' : 'Product added'); reShop();
+  G.openP = id ? null : (r.data && r.data.id); toast(id ? 'Saved' : 'Product added'); reShop();
 });
 
 // Clients tab: the client's own refer-a-friend link, to send them

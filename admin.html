@@ -20,7 +20,7 @@
 <meta name="theme-color" content="#ead9cc" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#6a5249" media="(prefers-color-scheme: dark)">
 <meta name="color-scheme" content="light dark">
-<link rel="stylesheet" href="style.css?v=20261205p">
+<link rel="stylesheet" href="style.css?v=20261205q">
 <script>
 /* Shows any loading problem on the page (helps with older browsers) */
 (function(){
@@ -175,10 +175,10 @@
     size();tick();addEventListener("resize",function(){size();tick()});addEventListener("scroll",tick,{passive:true});setTimeout(size,800)}
   if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init);else init()})();
 </script>
-<script src="extras.js?v=20261205a" defer></script>
+<script src="extras.js?v=20261205b" defer></script>
 <script src="qr.js?v=20261203x" defer></script>
 <script src="pay.js?v=20261204s" defer></script>
-<script src="grow.js?v=20261203x" defer></script>
+<script src="grow.js?v=20261205a" defer></script>
 <script src="adbot.js?v=20261204a" defer></script>
 <script>
 (function(){
@@ -1793,6 +1793,7 @@ addEventListener('resize',rvFit);addEventListener('hashchange',()=>setTimeout(rv
 
 /* Forms page v3: list of forms on the left, the chosen form (or all answers) on the right, like the Clients page */
 function fxHub(){
+  if(!document.querySelector('#xBox form[data-xf="tmplnew"]'))return;
   const wrap=document.querySelector('#xBox .fx-grid')&&document.querySelector('#xBox .fx-grid').parentNode;if(!wrap)return;
   if(wrap.querySelector(':scope>.fxh'))return;
   const grid=wrap.querySelector('.fx-grid'),ans=wrap.querySelector('.fx-ans'),intro=wrap.querySelector('.fx-intro'),nf=grid.querySelector('.fx-new')||wrap.querySelector('.fx-new');
@@ -1853,7 +1854,7 @@ document.addEventListener('click',e=>{if(!e.target.closest)return;
 function fxDecor(){const box=$('#xBox');if(!box)return;
   $$('.fx-ans .mtab tbody tr').forEach(r=>{if(r.querySelector('.fx-av'))return;const n=(r.querySelector('td b')||{}).textContent||'?';const td=[...r.children];['fx-n','fx-f','fx-d','fx-s','fx-v'].forEach((c,i)=>td[i]&&td[i].classList.add(c));if(td[1]&&td[2])td[1].textContent=td[1].textContent+' · '+td[2].textContent;const a=document.createElement('td');a.className='fx-av';a.textContent=n.trim().split(/\s+/).map(w=>w[0]).join('').slice(0,2).toUpperCase();r.insertBefore(a,r.firstChild)});
   try{fxHub()}catch(e){console.error(e)}
-  const on=!!document.querySelector('#xBox .fx-grid')&&!$('#vExtras').hidden&&matchMedia('(min-width: 900px) and (min-height: 600px)').matches;
+  const on=!!document.querySelector('#xBox .fx-grid')&&!!document.querySelector('#xBox form[data-xf="tmplnew"],#xBox .fxh')&&!$('#vExtras').hidden&&matchMedia('(min-width: 900px) and (min-height: 600px)').matches;
   document.body.classList.toggle('fx-fit',on);
   if(on){if(scrollY)scrollTo(0,0);const g=$('#xBox .fxh')||$('#xBox .fx-grid');if(g)g.style.setProperty('--fxh',Math.max(300,innerHeight-g.getBoundingClientRect().top-14)+'px')}}
 {const xb=document.getElementById('xBox');if(xb)new MutationObserver(()=>{clearTimeout(window.__fxT);window.__fxT=setTimeout(fxDecor,30)}).observe(xb,{childList:true,subtree:true})}
