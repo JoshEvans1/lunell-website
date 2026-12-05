@@ -20,7 +20,7 @@
 <meta name="theme-color" content="#ead9cc" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#6a5249" media="(prefers-color-scheme: dark)">
 <meta name="color-scheme" content="light dark">
-<link rel="stylesheet" href="style.css?v=20261205l">
+<link rel="stylesheet" href="style.css?v=20261205m">
 <script>
 /* Shows any loading problem on the page (helps with older browsers) */
 (function(){
@@ -87,7 +87,7 @@
       <label>Client name<input name="name" required maxlength="80" placeholder="Start typing to find a client"></label>
       <label>Mobile<input name="phone" type="tel" required></label>
       <label class="w"><span>Notes <span class="opt">optional</span></span><input name="notes" maxlength="500"></label>
-      <label class="chkline w" id="addOvL" hidden><input type="checkbox" name="overlap"> Allow double booking <span class="opt">owner only – lets this overlap another appointment</span></label>
+      <label class="chkline w" id="addOvL" hidden><input type="checkbox" name="overlap"> Allow double booking <span class="opt">owners and managers – lets this overlap another appointment</span></label>
       <div class="acts"><button class="primary">Save booking</button><button type="button" class="ghost" id="addCancel">Close</button><span class="msg" id="addMsg"></span></div>
       <p class="small w" style="margin:0">Bookings you add here get the reminder text, but no confirmation text.</p>
     </form>
@@ -431,8 +431,8 @@ function openAdd(at,who){
   $('#addWhoL').hidden=!S.staffOn||!people.length;
   f.who.innerHTML=people.map(p=>`<option value="${esc(p.id)}">${esc(p.name)}</option>`).join('');
   const pref=who||(S.dStaff&&S.dStaff!=='all'?S.dStaff:S.me.id);if(pref&&people.some(p=>p.id===pref))f.who.value=pref;
-  $('#addOvL').hidden=!(S.staffOn&&isTop(S.me.role));f.overlap.checked=false;
-  const h=hoursFor(S.cfg,diaryDate);if(at!=null)f.time.value=hm(at);else if(!f.time.value)f.time.value=hm(h?h[0]:540);f.scrollIntoView({block:'nearest'});$('#addMsg').textContent='';f.name.focus();
+  $('#addOvL').hidden=!canDouble();f.overlap.checked=false;
+  const h=hoursFor(S.cfg,diaryDate);if(at!=null)f.time.value=hm(at);else if(!f.time.value)f.time.value=hm(h?h[0]:540);$('#addMsg').textContent='';{const b=$('#addTimes');if(b)delete b.dataset.sc}{const sv=$('#addSvc');if(sv)delete sv.dataset.cat}svDraw();atDraw();
 }
 $('#addForm').addEventListener('submit',async e=>{
   e.preventDefault();const f=e.target,m=$('#addMsg');
@@ -443,9 +443,9 @@ $('#addForm').addEventListener('submit',async e=>{
   m.textContent='Saving…';
   const row={service_id:svc.id,service_name:svc.name,mins:svc.mins,price:svc.price,date:diaryDate,start_min:start,end_min:start+svc.mins,name:f.name.value.trim(),phone,notes:f.notes.value.trim()||null,source:'admin'};
   if(S.staffOn&&f.who.value)row.staff_id=f.who.value;
-  if(S.staffOn&&isTop(S.me.role)&&f.overlap.checked)row.overlap_ok=true;
+  if(canDouble()&&f.overlap.checked)row.overlap_ok=true;
   const {error}=await sb.from('bookings').insert(row);
-  if(error){m.textContent=error.code==='23P01'?(isTop(S.me.role)&&S.staffOn?'They’re already booked then. Tick “Allow double booking” to add it anyway.':'They’re already booked then – pick another time.'):error.code==='23514'?'That runs past midnight.':'Couldn’t save: '+error.message;return}
+  if(error){m.textContent=error.code==='23P01'?(canDouble()?'They’re already booked then. Tick “Allow double booking” to add it anyway.':'They’re already booked then – pick another time.'):error.code==='23514'?'That runs past midnight.':'Couldn’t save: '+error.message;return}
   f.reset();f.hidden=true;loadDay();
 });
 
@@ -1691,6 +1691,54 @@ document.addEventListener('keydown',e=>{const f=$('#addForm'),box=$('#acList');i
 document.addEventListener('mousedown',e=>{const b=e.target.closest&&e.target.closest('#acList .ac-i');if(b){e.preventDefault();acPick(+b.dataset.aci)}});
 document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('[data-acclear]')){const f=$('#addForm');f.name.value='';f.phone.value='';delete f.dataset.acn;$('#acPicked').hidden=true;f.name.focus();return}
   const box=$('#acList');if(box&&!box.hidden&&!(e.target.closest&&e.target.closest('.ac-wrap')))box.hidden=true});
+
+/* Add booking: tap a time instead of typing it. Taken times for that person are greyed out. */
+const canDouble=()=>S.staffOn&&(isTop(S.me.role)||S.me.role==='manager');
+function atDraw(){
+  const f=$('#addForm');if(!f||f.hidden)return;let box=$('#addTimes');
+  if(!box){box=document.createElement('div');box.id='addTimes';box.className='at w';($('#addWho')||$('#addWhoL')).after(box);f.time.closest('label').classList.add('at-native')}
+  const svc=S.services.find(s=>s.id===f.service.value),len=svc?+svc.mins:30,step=+S.cfg.slot_step||15,h=hoursFor(S.cfg,diaryDate);
+  let lo=h?h[0]:540,hi=h?h[1]:1080;const who=S.staffOn&&f.who.value?f.who.value:null;
+  const p=who&&(S.team||[]).find(x=>x.id===who);if(p&&p.work_hours){const w=p.work_hours[new Date(diaryDate+'T12:00:00Z').getUTCDay()];if(Array.isArray(w)&&w.length>1){lo=+w[0];hi=+w[1]}}
+  const busy=(S.day||[]).filter(b=>b.status==='booked'&&(!who||b.staff_id===who));
+  const clash=t=>busy.some(b=>t<b.end_min&&t+len>b.start_min);
+  const dbl=canDouble()&&f.overlap&&f.overlap.checked,cur=f.time.value?toMin(f.time.value):null;
+  const now=diaryDate===localNow(S.cfg.timezone).date?localNow(S.cfg.timezone).min:-1;
+  const T=[];for(let t=lo;t+len<=hi;t+=step)T.push(t);
+  if(cur!=null&&T.indexOf(cur)<0&&cur>=0)T.push(cur),T.sort((a,b)=>a-b);
+  const grp=[['Morning',0,720],['Afternoon',720,1020],['Evening',1020,1440]];
+  const free=T.filter(t=>!clash(t)).length;
+  box.innerHTML=`<div class="at-h"><span>Start time</span><small>${T.length?free+' free'+(svc?' for '+esc(dur(len)):''):'Closed this day'}</small></div>`+
+    (T.length?grp.map(([n,a,b])=>{const x=T.filter(t=>t>=a&&t<b);return x.length?`<div class="at-g"><p>${n}</p><div class="at-s">${x.map(t=>{const c=clash(t),past=t<now;return `<button type="button" class="at-t${t===cur?' on':''}${c?' busy':''}${past?' past':''}" data-at="${t}"${c&&!dbl?' disabled':''} title="${c?'Already booked':''}">${hm(t)}</button>`}).join('')}</div></div>`:''}).join(''):`<p class="small">Pick another day, or untick closed days in Opening hours.</p>`);
+  if(cur!=null&&clash(cur)&&!dbl){const first=T.find(t=>!clash(t)&&t>=Math.max(now,0));if(first!=null){f.time.value=hm(first);const b=box.querySelector('[data-at="'+first+'"]');box.querySelectorAll('.at-t.on').forEach(x=>x.classList.remove('on'));if(b)b.classList.add('on')}}
+  const on=box.querySelector('.at-t.on');if(on&&!box.dataset.sc){box.dataset.sc=1;const s=on.closest('.at-s');if(s)s.scrollLeft=on.offsetLeft-s.clientWidth/2}
+}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#addTimes .at-t');if(!b||b.disabled)return;$('#addForm').time.value=hm(+b.dataset.at);$$('#addTimes .at-t.on').forEach(x=>x.classList.remove('on'));b.classList.add('on')});
+document.addEventListener('change',e=>{const f=$('#addForm');if(f&&(e.target===f.service||e.target===f.who||e.target===f.overlap))atDraw()});
+
+/* Add booking: pick the treatment and the person from tidy cards instead of dropdowns */
+function svDraw(){
+  const f=$('#addForm');if(!f||f.hidden)return;
+  let sv=$('#addSvc');if(!sv){sv=document.createElement('div');sv.id='addSvc';sv.className='sv w';f.service.closest('label').after(sv);f.service.closest('label').classList.add('at-native')}
+  const act=S.services.filter(s=>s.active),cats=svcCats().filter(c=>act.some(s=>(s.category||'')===c[0]));
+  const cur=act.find(s=>s.id===f.service.value)||act[0];if(cur)f.service.value=cur.id;
+  if(!sv.dataset.cat||!cats.some(c=>c[0]===sv.dataset.cat))sv.dataset.cat=cur?(cur.category||''):(cats[0]||[''])[0];
+  const list=act.filter(s=>(s.category||'')===sv.dataset.cat);
+  sv.innerHTML=`<div class="at-h"><span>Treatment</span><small>${cur?esc(cur.name):''}</small></div>`+
+    (cats.length>1?`<div class="sv-c">${cats.map(c=>`<button type="button" data-svcat="${esc(c[0])}" class="${c[0]===sv.dataset.cat?'on':''}">${esc(c[1])}</button>`).join('')}</div>`:'')+
+    `<div class="sv-l">${list.map(s=>`<button type="button" class="sv-i${cur&&s.id===cur.id?' on':''}" data-svid="${esc(s.id)}"><b>${esc(s.name)}</b><span>${esc(dur(s.mins))}<i>${esc(price(s.price,s.price_from))}</i></span></button>`).join('')}</div>`;
+  // Who with
+  const wl=$('#addWhoL');let wb=$('#addWho');
+  if(!wl.hidden){if(!wb){wb=document.createElement('div');wb.id='addWho';wb.className='wh w';wl.after(wb)}wl.classList.add('at-native');
+    const ppl=[...f.who.options].map(o=>({id:o.value,name:o.textContent,p:(S.team||[]).find(x=>x.id===o.value)}));
+    const ok=id=>{const p=(S.team||[]).find(x=>x.id===id);return !cur||!p||!p.service_ids||!p.service_ids.length||p.service_ids.indexOf(cur.id)>=0};
+    wb.innerHTML=`<div class="at-h"><span>With</span></div><div class="wh-l">${ppl.map(x=>`<button type="button" class="wh-i${x.id===f.who.value?' on':''}${ok(x.id)?'':' no'}" data-whoid="${esc(x.id)}" title="${ok(x.id)?'':'Doesn’t usually do this treatment'}">${x.p&&x.p.photo_url?`<img src="${esc(x.p.photo_url)}" alt="">`:`<i>${esc(x.name.charAt(0))}</i>`}<span>${esc(x.name)}</span></button>`).join('')}</div>`;wb.hidden=false}
+  else if(wb)wb.hidden=true;
+}
+document.addEventListener('click',e=>{if(!e.target.closest)return;const f=$('#addForm');
+  const c=e.target.closest('#addSvc [data-svcat]');if(c){$('#addSvc').dataset.cat=c.dataset.svcat;svDraw();return}
+  const s=e.target.closest('#addSvc [data-svid]');if(s){f.service.value=s.dataset.svid;svDraw();atDraw();return}
+  const w=e.target.closest('#addWho [data-whoid]');if(w){f.who.value=w.dataset.whoid;svDraw();atDraw()}});
 /* Timeline: an appointment opens in a panel that slides in from the side (a sheet from the bottom on phones) */
 function tlDrawer(){
   let d=document.getElementById('tlDr');let sel=document.querySelector('#dList .tl-sel');
