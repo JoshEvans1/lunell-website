@@ -620,7 +620,7 @@ function renderSettings(){
     const X=[['packs','Extra texts','100 for £6 or 250 for £12, and they never expire','Buy texts']];
     const inc=k=>site.plan==='pro'&&k!=='nobadge',on=k=>inc(k)||(k==='nobadge'?F.no_badge===true:F[k]===true);
     const link=k=>demo?'https://je-design.co.uk/pricing.html':acc+'?add=texts#plan';
-    return `<div class="pex"><div class="pex-h"><div><span class="opt">Your plan</span><b>${esc(site.plan_name)}</b></div><div class="pex-a"><a class="ab ab-ns" href="https://je-design.co.uk/plans.html" target="_blank" rel="noopener">Compare plans</a><a class="ab ab-pay" href="${demo?'https://je-design.co.uk/pricing.html':acc+'#plan'}" target="_blank" rel="noopener">${site.plan==='pro'?'Manage plan':'Upgrade'}</a></div></div>
+    return `<div class="pex"><div class="pex-h"><div><span class="opt">Your plan</span><b>${esc(site.plan_name)}</b></div><div class="pex-a"><a class="ab ab-pay" href="${demo?'https://je-design.co.uk/pricing.html':acc+'#plan'}" target="_blank" rel="noopener">${site.plan==='pro'?'Manage plan':'Upgrade'}</a></div></div>
       <div class="pex-x">${X.map(x=>`<div class="pex-i${on(x[0])?' on':''}"><div><b>${x[1]}</b><span>${x[2]}</span></div>${on(x[0])?'<span class="pex-on">'+BK.icon('check',14)+(inc(x[0])?' Included':' On')+'</span>':`<a class="ab ab-ns" href="${link(x[0])}" target="_blank" rel="noopener">${x[3]}</a>`}</div>`).join('')}</div>
       <p class="small" style="margin:8px 0 0">Extras and plan changes are handled in your JE Design account, and switch on here straight away.</p></div>`})();
   const quals=Array.isArray(c.qualifications)?c.qualifications:[];
