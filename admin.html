@@ -20,7 +20,7 @@
 <meta name="theme-color" content="#ead9cc" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#6a5249" media="(prefers-color-scheme: dark)">
 <meta name="color-scheme" content="light dark">
-<link rel="stylesheet" href="style.css?v=20261204o">
+<link rel="stylesheet" href="style.css?v=20261205a">
 <script>
 /* Shows any loading problem on the page (helps with older browsers) */
 (function(){
@@ -689,7 +689,45 @@ function renderSettings(){
   +`<div class="savebar"><button class="primary">Save settings</button><p class="msg" id="setMsg" role="status"></p></div>`;
   $$('#setForm details').forEach(d=>d.addEventListener('toggle',()=>{S.openSec=S.openSec||{};S.openSec[d.dataset.sec]=d.open}));
   if(window.LBX&&LBX.importBox)LBX.importBox();else setTimeout(()=>{if(window.LBX)LBX.importBox()},800);
+  setHub();
 }
+/* Settings as a tidy hub: grouped list on the left (or a list on phones), one section open at a time on the right */
+const HUB=[['Your business',['plan','biz','hrs','rules']],['Your website',['look','col','logo','home','me','svcp','soc','seo']],['Getting booked',['links','noshow','sms','mail']],['Money',['tips','shop']],['Keeping clients coming back',['loy','refer','auto']],['Moving over',['imp']]];
+const hubWide=()=>matchMedia('(min-width: 900px)').matches;
+function setHub(){
+  const v=$('#vSettings'),f=$('#setForm');if(!v||!f)return;
+  v.classList.add('hub');
+  const panes={};
+  const pl=f.querySelector('.pex,.planline');if(pl){pl.classList.add('hub-pane');pl.dataset.sec='plan';panes.plan={title:'Your plan',hint:((site=>site.plan_name||'')(BK.site||{}))+' · extras and billing',icon:'★',el:pl}}
+  $$('#vSettings details.sset').forEach(d=>{d.open=true;d.classList.add('hub-pane');const t=d.querySelector('.ss-t');panes[d.dataset.sec]={title:t?t.childNodes[0].textContent.trim():d.dataset.sec,hint:(d.querySelector('.ss-h')||{}).textContent||'',icon:(d.querySelector('.ss-ic')||{}).innerHTML||'',el:d}});
+  const used={},groups=HUB.map(([g,ids])=>[g,ids.filter(id=>panes[id]&&(used[id]=1))]);
+  const rest=Object.keys(panes).filter(id=>!used[id]);if(rest.length)groups.splice(groups.length-1,0,['More',rest]);
+  let nav=$('#setNav');if(!nav){nav=document.createElement('nav');nav.id='setNav';nav.className='hub-nav';nav.setAttribute('aria-label','Settings');v.insertBefore(nav,v.firstChild)}
+  nav.innerHTML=`<div class="hub-h"><h2 class="sec">Settings</h2><input type="search" id="hubQ" placeholder="Search settings" aria-label="Search settings" autocomplete="off"></div>`+groups.filter(g=>g[1].length).map(([g,ids])=>`<div class="hub-g"><p class="hub-gt">${esc(g)}</p>${ids.map(id=>`<button type="button" class="hub-i" data-hub="${id}"><span class="ss-ic" aria-hidden="true">${panes[id].icon}</span><span class="hub-t"><b>${esc(panes[id].title)}</b><span>${esc(panes[id].hint)}</span></span><span class="hub-ar" aria-hidden="true"></span></button>`).join('')}</div>`).join('');
+  let top=$('#hubTop');if(!top){top=document.createElement('div');top.id='hubTop';top.className='hub-top';top.innerHTML='<button type="button" class="hub-back" id="hubBack"><span aria-hidden="true">‹</span> All settings</button>';v.insertBefore(top,f)}
+  if(S.setSec&&!panes[S.setSec])S.setSec=null;
+  if(!S.setSec&&hubWide())S.setSec=panes.biz?'biz':Object.keys(panes)[0];
+  hubShow(S.setSec,false);
+  const syncIc=()=>$$('#setNav .hub-i').forEach(b=>{const p=document.querySelector('#vSettings .hub-pane[data-sec="'+b.dataset.hub+'"] .ss-ic'),i=b.querySelector('.ss-ic');if(p&&i&&p.innerHTML!==i.innerHTML)i.innerHTML=p.innerHTML});
+  setTimeout(syncIc,60);setTimeout(syncIc,700);setTimeout(syncIc,2000);
+}
+function hubShow(id,push){
+  const v=$('#vSettings');if(!v)return;S.setSec=id||null;
+  v.classList.toggle('hub-open',!!id);v.dataset.sec=id||'';
+  $$('#vSettings .hub-pane').forEach(p=>p.classList.toggle('on',p.dataset.sec===id));
+  $$('#setNav .hub-i').forEach(b=>{const on=b.dataset.hub===id;b.classList.toggle('on',on);b.setAttribute('aria-current',on?'true':'false')});
+  const sb=$('#setForm .savebar');if(sb)sb.hidden=!id||id==='plan'||id==='imp';
+  if(push&&!hubWide()){try{history.pushState({hub:id},'')}catch(e){}window.scrollTo(0,0)}
+  else if(push){const p=$('#vSettings .hub-pane.on');if(p&&p.getBoundingClientRect().top<70)window.scrollTo({top:Math.max(0,v.getBoundingClientRect().top+scrollY-90)})}
+}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#setNav [data-hub]');if(b){hubShow(b.dataset.hub,true);return}
+  if(e.target.closest&&e.target.closest('#hubBack')){if(history.state&&history.state.hub)history.back();else hubShow(null,false);return}
+  const sm=e.target.closest&&e.target.closest('#vSettings.hub .hub-pane>summary');if(sm)e.preventDefault()});
+document.addEventListener('input',e=>{if(e.target.id!=='hubQ')return;const q=e.target.value.trim().toLowerCase();
+  $$('#setNav .hub-i').forEach(b=>{const id=b.dataset.hub,pane=document.querySelector('#vSettings .hub-pane[data-sec="'+id+'"]');b.hidden=!!q&&!(b.textContent+' '+(pane?pane.textContent:'')).toLowerCase().includes(q)});
+  $$('#setNav .hub-g').forEach(g=>g.hidden=![...g.querySelectorAll('.hub-i')].some(b=>!b.hidden))});
+addEventListener('popstate',e=>{if(!$('#vSettings')||$('#vSettings').hidden||hubWide())return;hubShow(e.state&&e.state.hub||null,false)});
+matchMedia('(min-width: 900px)').addEventListener('change',()=>{if($('#vSettings.hub'))setHub()});
 $('#setForm').addEventListener('submit',async e=>{
   e.preventDefault();const f=e.target,m=$('#setMsg'),hours={};
   for(let d=0;d<7;d++){const a=toMin(f['from'+d].value),b=toMin(f['to'+d].value);
