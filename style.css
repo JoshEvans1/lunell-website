@@ -1732,3 +1732,54 @@ header.top:has(#tabs[hidden]) .bar{flex-wrap:nowrap;align-items:center}
 @media(max-width:600px){body.has-botnav #vSettings.hub #setForm .savebar{bottom:calc(84px + env(safe-area-inset-bottom))}}
 .look-luxe .home2 .atext .about p.amore,.look-minimal .home2 .atext .about p.amore{margin:0 10px 10px}
 
+
+/* =====================================================================================================
+   Diary header (Dec 2026): one slim row that stays put. Logo · sections · dark mode · your avatar menu
+   ===================================================================================================== */
+body.adm-in header.top,body.adm-in header.top.hdr-sticky{position:sticky;top:0!important;z-index:60;padding:0!important;background:color-mix(in srgb,var(--bg) 86%,transparent);-webkit-backdrop-filter:saturate(1.4) blur(16px);backdrop-filter:saturate(1.4) blur(16px);border-bottom:1px solid var(--line);box-shadow:0 10px 30px -26px rgba(0,0,0,.5)}
+body.adm-in header.top::before,body.adm-in header.top::after{display:none}
+body.adm-in header.top .wrap{display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:flex-start!important;text-align:left;gap:6px 14px;min-height:64px;flex-wrap:nowrap;padding-top:0;padding-bottom:0}
+body.adm-in header.top .bar{display:contents}
+body.adm-in header.top .adminbrand{order:1;flex:none;gap:10px;margin:0}
+body.adm-in header.top .adminbrand .bkl{font-size:22px;white-space:nowrap}
+body.adm-in header.top .adminbrand img{height:38px}
+body.adm-in header.top .adminbrand .lbl{font-size:16px;padding-left:10px}
+body.adm-in #tabs{order:2;flex:1;min-width:0;margin:0!important;padding:0!important;gap:2px;flex-wrap:nowrap;align-items:center}
+body.adm-in #tabs .tab-brand,body.adm-in #tabs a.tab-me,body.adm-in #tabs a.tab-book,body.adm-in header.top .viewsite,body.adm-in #signOut,body.adm-in header.top .mebtn{display:none!important}
+body.adm-in #tabs>a,body.adm-in #tabs .tg-b{min-height:38px!important;padding:7px 14px!important;font-size:15px}
+body.adm-in header.top .themetg{order:3;position:static!important;margin:0 0 0 auto!important}
+body.adm-in .adm-me{order:4}
+body:not(.adm-in) .adm-me{display:none}
+.adm-me{position:relative;flex:none}
+.adm-av{width:40px;height:40px;border-radius:50%;border:1.5px solid var(--line);padding:2px;background:var(--card);cursor:pointer;display:grid;place-items:center}
+.adm-av:hover,.adm-av[aria-expanded=true]{border-color:var(--accent-strong)}
+.adm-av img,.adm-av .me-i{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:var(--accent);color:var(--accent-ink);font-weight:600;font-size:14px;object-fit:cover}
+.adm-mm{position:absolute;right:0;top:calc(100% + 10px);min-width:220px;background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:0 24px 50px -20px rgba(0,0,0,.4);padding:6px;display:grid;z-index:80;animation:rise .15s ease-out}
+.adm-mm[hidden]{display:none}
+.adm-mm .who{display:grid;gap:2px;padding:10px 12px 8px;border-bottom:1px solid var(--line);margin-bottom:4px;font-size:13px;color:var(--mute)}.adm-mm .who b{display:block;color:var(--ink);font-size:15px}
+.adm-mm a,.adm-mm button{display:block;width:100%;text-align:left;padding:10px 12px;border-radius:10px;color:var(--ink);text-decoration:none;font:500 15px var(--f-body);border:0;background:none;cursor:pointer}
+.adm-mm a:hover,.adm-mm button:hover{background:var(--panel)}
+.adm-mm [data-out]{color:#b3261e}
+@media(min-width:1000px){html.hdr2 body.adm-in .card{top:84px}}
+/* Tablets: logo row, then one swipeable row of sections */
+@media(max-width:999px){
+  body.adm-in header.top .wrap{flex-wrap:wrap;min-height:0;padding-top:8px;padding-bottom:6px}
+  body.adm-in header.top .adminbrand,body.adm-in header.top .themetg,body.adm-in .adm-me{min-height:52px;display:flex;align-items:center}
+  body.adm-in #tabs{order:5;flex:1 1 100%;overflow-x:auto;scrollbar-width:none;padding:0 0 4px!important}
+  body.adm-in #tabs::-webkit-scrollbar{display:none}
+  body.adm-in #tabs>*{flex:none}
+}
+/* Phones: just the slim bar (sections are in the bottom menu) */
+@media(max-width:600px){
+  body.adm-in header.top .wrap{padding-top:4px;padding-bottom:4px}
+  body.adm-in header.top .adminbrand{justify-content:flex-start;min-width:0;flex:1}
+  body.adm-in header.top .adminbrand .bkl{font-size:19px;overflow:hidden;text-overflow:ellipsis}
+  body.adm-in header.top .adminbrand .lbl{font-size:14px}
+  body.adm-in header.top .adminbrand img{height:32px}
+  body.adm-in header.top .themetg{margin-left:0!important}
+  body.adm-in .adm-av{width:38px;height:38px}
+}
+body.adm-in header.top .barend{order:3;margin-left:auto;display:flex!important;align-items:center;gap:8px;position:static!important}
+body.adm-in header.top .barend .themetg{margin:0!important}
+@media(max-width:600px){body.adm-in header.top .barend{min-height:52px}body.adm-in header.top .wrap{padding-left:max(4vw,14px)!important;padding-right:max(4vw,14px)!important}}
+@media(max-width:999px){body.adm-in header.top .wrap{padding-left:max(4vw,14px)!important;padding-right:max(4vw,14px)!important}}

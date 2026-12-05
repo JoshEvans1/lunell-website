@@ -20,7 +20,7 @@
 <meta name="theme-color" content="#ead9cc" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#6a5249" media="(prefers-color-scheme: dark)">
 <meta name="color-scheme" content="light dark">
-<link rel="stylesheet" href="style.css?v=20261205a">
+<link rel="stylesheet" href="style.css?v=20261205b">
 <script>
 /* Shows any loading problem on the page (helps with older browsers) */
 (function(){
@@ -1479,6 +1479,27 @@ window.LBNav=(function(){
 setInterval(()=>{if(S.admin&&!$('#vDiary').hidden&&document.visibilityState==='visible')loadDay()},60000);
 
 if(!sb)BK.notConfigured();else{const lk=sb.auth.fromLink&&sb.auth.fromLink();if(lk==='recovery'){$$('.view').forEach(v=>v.hidden=true);$('#vLogin').hidden=false;$('#loginForm').hidden=true;$('#newPwForm').hidden=false}else boot()}
+})();
+</script>
+<script>
+/* Diary header: a small avatar menu (My account, View website, Sign out) once signed in */
+(function(){
+  var t=document.getElementById('tabs'),h=document.querySelector('header.top');if(!t||!h)return;
+  function upd(){var av=document.querySelector('#admMe .adm-av'),me=document.getElementById('meTab');if(!av||!me)return;var i=me.querySelector('img,.me-i'),nm=me.textContent.trim();av.innerHTML=i?i.outerHTML:'<span class="me-i">'+(nm.charAt(0)||'•')+'</span>';var w=document.querySelector('#admMe .who span');if(w)w.textContent=(window.BK&&BK.bizName)||''}
+  function build(){if(document.getElementById('admMe'))return;var w=document.createElement('div');w.className='adm-me';w.id='admMe';
+    w.innerHTML='<button type="button" class="adm-av" aria-haspopup="true" aria-expanded="false" aria-label="Your account"></button><div class="adm-mm" role="menu" hidden><div class="who"><b>Signed in</b><span>'+((window.BK&&BK.bizName)||'')+'</span></div><a href="#account" role="menuitem">My account</a><a href="index.html" target="_blank" rel="noopener" role="menuitem">View website ↗</a><button type="button" role="menuitem" data-out>Sign out</button></div>';
+    (h.querySelector('.bar')||h).appendChild(w);upd()}
+  function sync(){var on=!t.hidden;document.body.classList.toggle('adm-in',on);if(on)build();upd()}
+  new MutationObserver(sync).observe(t,{attributes:true,attributeFilter:['hidden']});
+  new MutationObserver(upd).observe(t,{subtree:true,childList:true,characterData:true});
+  function close(){var m=document.querySelector('#admMe .adm-mm'),b=document.querySelector('#admMe .adm-av');if(m)m.hidden=true;if(b)b.setAttribute('aria-expanded','false')}
+  document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('#admMe .adm-av');
+    if(b){var m=document.querySelector('#admMe .adm-mm'),o=m.hidden;close();if(o){m.hidden=false;b.setAttribute('aria-expanded','true')}return}
+    if(e.target.closest&&e.target.closest('#admMe [data-out]')){close();var so=document.getElementById('signOut');if(so)so.click();return}
+    if(e.target.closest&&e.target.closest('#admMe .adm-mm a')){close();return}
+    if(!(e.target.closest&&e.target.closest('#admMe')))close()});
+  document.addEventListener('keydown',function(e){if(e.key==='Escape')close()});
+  sync();
 })();
 </script>
 </body>
