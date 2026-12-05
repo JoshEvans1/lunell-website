@@ -20,7 +20,7 @@
 <meta name="theme-color" content="#ead9cc" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#6a5249" media="(prefers-color-scheme: dark)">
 <meta name="color-scheme" content="light dark">
-<link rel="stylesheet" href="style.css?v=20261205g">
+<link rel="stylesheet" href="style.css?v=20261205h">
 <script>
 /* Shows any loading problem on the page (helps with older browsers) */
 (function(){
@@ -112,7 +112,7 @@
       <div class="cbtns"><button class="primary">Search</button></div>
     </form>
     <div class="subtabs cfil" role="group" aria-label="Show"><button type="button" data-cf="all" aria-pressed="true">All clients</button><button type="button" data-cf="upcoming" aria-pressed="false">Upcoming</button><button type="button" data-cf="cancelled" aria-pressed="false">Cancelled</button></div>
-    <p class="small">Search by first name, surname or both, or just tap a filter to see everyone. Upcoming shows soonest first. Tap <b>▸</b> on any booking to see the full details. <a href="#settings" data-shgo="imp" class="link">Moving from another app? Import your clients →</a></p>
+    <p class="small">Pick a client to see their visits, notes and bookings. Tap <b>▸</b> on a booking for the full details. <a href="#settings" data-shgo="imp" class="link">Moving from another app? Import your clients →</a></p>
     <div id="cList"></div>
   </section>
 
@@ -926,6 +926,7 @@ async function openClient(b){
   await searchClients(true);
   const ph=String(b.phone||'').replace(/\D/g,'').slice(-9);
   const card=$$('#cList article.client').find(a=>$$('a[href^="tel:"]',a).some(x=>x.getAttribute('href').replace(/\D/g,'').slice(-9)===ph))||$('#cList article.client');
+  if(card&&card.dataset.ci!=null)clPick(+card.dataset.ci,true);
   if(card){card.classList.add('cl-hi');card.scrollIntoView({block:'start',behavior:'smooth'});const d=card.querySelector('details');if(d)d.open=true;setTimeout(()=>card.classList.remove('cl-hi'),2400)}
 }
 document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-cprof]');if(!t)return;const b=(S.day||[]).find(x=>x.id===t.dataset.cprof);if(b)openClient(b)});
@@ -986,6 +987,78 @@ function renderClients(rows,pays,all){
   const shown=keys.reduce((t,k)=>t+map[k].show.length,0);
   $('#cList').innerHTML=`<p class="small">${keys.length} client${keys.length===1?'':'s'} · ${shown} ${fname}booking${shown===1?'':'s'}</p>`+html;
 }
+
+/* ---------- Clients: list on the left, the chosen client on the right (one at a time on phones) ---------- */
+function clHub(){
+  const box=$('#cList');if(!box)return;const arts=$$('#cList > article.client');
+  const v=$('#vClients');v.classList.toggle('cl-many',arts.length>1);
+  if(arts.length<2){arts.forEach(a=>{a.classList.add('on');clDress(a)});v.classList.remove('cl-open');return}
+  const ini=n=>String(n||'?').trim().split(/\s+/).map(w=>w.charAt(0)).join('').slice(0,2).toUpperCase();
+  const items=arts.map((a,i)=>{a.dataset.ci=i;clDress(a);const nm=(a.querySelector('.cl-h h3')||{}).textContent||'';const ph=(a.querySelector('.cl-ct a[href^="tel:"]')||{}).textContent||'';
+    const st=[...a.querySelectorAll('.cl-st span')].map(s=>[...s.childNodes].map(n=>n.textContent.trim()).join(' ').trim());const vis=(st.find(x=>/visit/.test(x))||'').replace(/\s+/g,' ');const up=st.find(x=>/upcoming/.test(x));
+    const q=(nm+' '+ph+' '+[...a.querySelectorAll('.cl-ct a')].map(x=>x.textContent).join(' ')).toLowerCase().replace(/\s+/g,' ');
+    return `<button type="button" class="cl-i" data-ci="${i}" data-q="${esc(q)}"><span class="cl-av">${esc(ini(nm))}</span><span class="cl-it"><b>${esc(nm)}</b><small>${esc([ph,vis].filter(Boolean).join(' · '))}</small></span>${up?`<em class="cl-up">${esc(up.replace(/\s*upcoming/,''))} upcoming</em>`:''}</button>`}).join('');
+  let ls=$('#clLs');if(!ls){ls=document.createElement('div');ls.id='clLs';ls.className='cl-ls'}
+  ls.innerHTML=`<div class="cl-lsh"><input type="search" id="clQ" placeholder="Search name, phone or email" aria-label="Search clients" autocomplete="off"><span class="small" id="clN">${arts.length} clients</span></div><div class="cl-lsb">${items}</div>`;
+  box.insertBefore(ls,box.firstChild);
+  let bk=$('#clBack');if(!bk){bk=document.createElement('button');bk.type='button';bk.id='clBack';bk.className='cl-back';bk.innerHTML='<span aria-hidden="true">‹</span> All clients'}
+  box.insertBefore(bk,ls.nextSibling);
+  const want=S.clSel!=null&&arts[S.clSel]?S.clSel:(matchMedia('(min-width: 900px)').matches?0:null);
+  clPick(want,false);
+}
+function clDress(a){
+  if(a.dataset.dr)return;a.dataset.dr=1;
+  const h=a.querySelector('.cl-h'),nm=(h&&h.querySelector('h3')||{}).textContent||'';if(!h)return;
+  const av=document.createElement('span');av.className='cl-av cl-avb';av.textContent=String(nm).trim().split(/\s+/).map(w=>w.charAt(0)).join('').slice(0,2).toUpperCase();h.insertBefore(av,h.firstChild);
+  const tel=a.querySelector('.cl-ct a[href^="tel:"]');if(tel){const n=tel.getAttribute('href').replace(/^tel:/,'').replace(/\s+/g,'');const q=document.createElement('div');q.className='cl-qk';q.innerHTML=`<a href="tel:${esc(n)}">${BK.icon('phone',16)} Call</a><a href="sms:${esc(n)}">${BK.icon('message',16)} Text</a>`;h.appendChild(q)}
+  const mg=a.querySelector('.cl-mg');if(mg)h.appendChild(mg);
+  a.querySelectorAll('.cl-st span').forEach(s=>{const b=s.querySelector('b');if(!b)return;const rest=s.textContent.replace(b.textContent,'').trim();s.innerHTML=`<b>${esc(b.textContent)}</b><small>${esc(rest)}</small>`;if(/no-show/.test(rest)&&b.textContent!=='0')s.classList.add('cl-bad');if(/cancelled/.test(rest)&&b.textContent==='0')s.classList.add('cl-zero')});
+  const cb=a.querySelector('details.cbk');if(cb)cb.open=true;
+}
+function clPick(i,push){
+  const arts=$$('#cList > article.client');S.clSel=i;
+  arts.forEach((a,k)=>a.classList.toggle('on',k===i));
+  $$('#clLs .cl-i').forEach(b=>{const on=+b.dataset.ci===i;b.classList.toggle('on',on);b.setAttribute('aria-current',on?'true':'false')});
+  $('#vClients').classList.toggle('cl-open',i!=null);
+  if(i!=null&&push&&!matchMedia('(min-width: 900px)').matches){try{history.pushState({cl:i},'')}catch(e){}window.scrollTo(0,0)}
+  else if(i!=null&&push){const a=arts[i];if(a&&a.getBoundingClientRect().top<80)window.scrollTo({top:Math.max(0,$('#cList').getBoundingClientRect().top+scrollY-90)})}
+}
+
+/* Clients: tap a booking to see it in the same pop-up as the diary (actions live in the diary) */
+function clBkOpen(id){
+  const rows=(S.lastClients&&S.lastClients[0])||[],b=rows.find(x=>x.id===id);if(!b)return;
+  const pays=(S.lastClients&&S.lastClients[1])||[],det=document.getElementById('cx-'+id);
+  let d=document.getElementById('clDr');
+  if(!d){d=document.createElement('div');d.id='clDr';d.className='tl-dr';d.hidden=true;
+    d.innerHTML='<div class="tl-dr-bg" data-clx></div><aside class="tl-dr-p" role="dialog" aria-label="Booking details"><div class="tl-dr-top"><span class="tl-dr-grab" aria-hidden="true"></span><b id="clDrH">Booking</b><button type="button" class="tl-dr-x" data-clx aria-label="Close">✕</button></div><div class="tl-dr-c"></div></aside>';
+    document.body.appendChild(d)}
+  d.querySelector('#clDrH').textContent=longDate(b.date);
+  const c=d.querySelector('.tl-dr-c'),keepPay=S.pay;S.pay=pays;
+  const old=document.createElement('div');old.innerHTML=det?det.innerHTML:'';
+  old.querySelectorAll('[data-pay],[data-take],[data-st],[data-cancel]').forEach(x=>x.remove());
+  try{apBuild(c,old,b)}finally{S.pay=keepPay}
+  const today=localNow(S.cfg.timezone).date,acts=c.querySelector('.ap-acts')||(()=>{const a=document.createElement('div');a.className='ap-acts';c.querySelector('.ap-when').after(a);return a})();
+  acts.innerHTML=`<button type="button" class="ap-a ap-pri" data-clgo="${esc(b.date)}" data-clbk="${esc(b.id)}"><i class="ap-ic">${BK.icon('calendar',18)}</i><span><b>Open in the diary</b><small>${b.status==='booked'&&b.date>=today?'Take payment, mark done, move or cancel':'See the day it was on'}</small></span></button>`;
+  c.querySelectorAll('.ap-qk [data-cprof]').forEach(x=>x.remove());
+  c.querySelectorAll('.ap-name').forEach(x=>{x.removeAttribute('data-cprof');x.disabled=true});
+  if(d.hidden){d.hidden=false;requestAnimationFrame(()=>requestAnimationFrame(()=>d.classList.add('on')))}else d.classList.add('on');
+  document.body.classList.add('dr-open');
+}
+function clBkClose(){const d=document.getElementById('clDr');if(!d||d.hidden)return;d.classList.remove('on');document.body.classList.remove('dr-open');setTimeout(()=>{if(!d.classList.contains('on'))d.hidden=true},260)}
+document.addEventListener('click',e=>{
+  if(!e.target.closest)return;
+  if(e.target.closest('[data-clx]')){clBkClose();return}
+  const g=e.target.closest('[data-clgo]');if(g){clBkClose();diaryDate=g.dataset.clgo;S.tlSel=g.dataset.clbk;location.hash='#diary';return}
+  const t=e.target.closest('#cList .cx-tg');if(t){e.preventDefault();e.stopImmediatePropagation();const id=(t.getAttribute('aria-controls')||'').replace(/^cx-/,'');clBkOpen(id);return}
+  const r=e.target.closest('#cList tr.cr');if(r&&!e.target.closest('a,button,input,select')){const tg=r.querySelector('.cx-tg');if(tg){const id=(tg.getAttribute('aria-controls')||'').replace(/^cx-/,'');clBkOpen(id)}}
+},true);
+document.addEventListener('keydown',e=>{if(e.key==='Escape')clBkClose()});
+addEventListener('hashchange',clBkClose);
+{const _rc=renderClients;renderClients=function(){const r=_rc.apply(this,arguments);try{clHub()}catch(e){console.error(e)}return r}}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#clLs .cl-i');if(b){clPick(+b.dataset.ci,true);return}
+  if(e.target.closest&&e.target.closest('#clBack')){if(history.state&&history.state.cl!=null)history.back();else clPick(null,false)}});
+document.addEventListener('input',e=>{if(e.target.id!=='clQ')return;const q=e.target.value.trim().toLowerCase();let n=0;$$('#clLs .cl-i').forEach(b=>{const ok=!q||b.dataset.q.includes(q)||b.dataset.q.replace(/\s/g,'').includes(q.replace(/\s/g,''));b.hidden=!ok;if(ok)n++});$('#clN').textContent=n+' client'+(n===1?'':'s')});
+addEventListener('popstate',e=>{if($('#vClients')&&!$('#vClients').hidden&&!matchMedia('(min-width: 900px)').matches)clPick(e.state&&e.state.cl!=null?e.state.cl:null,false)});
 $('#cForm').addEventListener('submit',e=>{e.preventDefault();searchClients(true)});
 $('#cForm').addEventListener('input',()=>{clearTimeout(cTimer);cTimer=setTimeout(()=>{const f=$('#cForm');if(clean(f.first.value)||clean(f.last.value))searchClients(false)},450)});
 $$('.cfil button').forEach(btn=>btn.addEventListener('click',()=>{cFilter=btn.dataset.cf;$$('.cfil button').forEach(x=>x.setAttribute('aria-pressed',x===btn?'true':'false'));searchClients(true)}));
@@ -995,7 +1068,7 @@ $('#cList').addEventListener('click',async e=>{
   const t=e.target.closest('button');if(!t)return;
   if(t.dataset.cgo){diaryDate=t.dataset.cgo;location.hash='#diary';return}
   const again=()=>{if(S.lastClients)renderClients.apply(null,S.lastClients)};
-  if(t.dataset.mfrom){S.mergeFrom=t.dataset.mfrom;again();const n=$('#cList');n.insertAdjacentHTML('afterbegin','<p class="note mgnote">Now tap <b>Merge into this client</b> on the other record for the same person.</p>');return}
+  if(t.dataset.mfrom){S.mergeFrom=t.dataset.mfrom;again();const n=$('#cList');n.insertAdjacentHTML('afterbegin','<p class="note mgnote">Now pick the other record for the same person and tap <b>Merge into this client</b>. <button type="button" class="ab ab-cx" data-mcancel>Cancel</button></p>');return}
   if(t.hasAttribute('data-mcancel')){S.mergeFrom=null;again();return}
   if(t.dataset.minto){const a=S.mergeFrom,b=t.dataset.minto;S.mergeFrom=null;
     const r=await sb.from('client_links').insert({a,b});if(r.error){alert('Couldn’t merge: '+(r.error.message||r.error.code));again();return}
@@ -1455,7 +1528,7 @@ function route(){
    all.forEach(a=>{if(a===cur)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
    $$('#tabs .tgrp').forEach(g=>g.classList.toggle('cur',!!(cur&&g.contains(cur))));if(window.LBNav)LBNav.close()}
   {const t=$('#tabs'),c0=$('#tabs a[aria-current]'),cur=c0&&c0.closest('.tgrp')?c0.closest('.tgrp'):c0;if(t&&cur&&innerWidth<761)t.scrollLeft=cur.offsetLeft-t.clientWidth/2+cur.offsetWidth/2}
-  if(v==='diary')loadDay();if(v==='clients'&&!$('#cList').innerHTML)searchClients(false);if(v==='services')renderSvcs();if(v==='settings')renderSettings();if(v==='staff')loadStaffTab();if(v==='account')renderAccount();if(v==='reviews')loadReviewsTab();if(v==='dev')loadDev();else if(S.dev&&window.LBTheme)LBTheme.apply(BK.site||{}); // drop unsaved theme previews
+  if(v==='diary')loadDay();if(v==='clients'&&!$('#cList').innerHTML)searchClients(true);if(v==='services')renderSvcs();if(v==='settings')renderSettings();if(v==='staff')loadStaffTab();if(v==='account')renderAccount();if(v==='reviews')loadReviewsTab();if(v==='dev')loadDev();else if(S.dev&&window.LBTheme)LBTheme.apply(BK.site||{}); // drop unsaved theme previews
 }
 addEventListener('hashchange',route);
 // Grouped menu: each group opens a small themed drop-down (fixed-position, so it works inside the swipeable phone menu too)
