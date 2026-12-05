@@ -1643,7 +1643,7 @@ document.addEventListener('click',e=>{if(!e.target.closest)return;const a=e.targ
     if(!bg){bg=document.createElement('div');bg.className='pf-bg';bg.hidden=true;document.body.appendChild(bg);bg.addEventListener('click',closeAll)}
     open.forEach(([id,t])=>head(document.getElementById(id),t));
     const on=open.length>0;bg.hidden=!on;requestAnimationFrame(()=>bg.classList.toggle('on',on));document.body.classList.toggle('pf-open',on);
-    if(on){const e=document.getElementById(open[open.length-1][0]);const f=e.querySelector('input:not([type=hidden]):not([type=checkbox]),select');if(f&&!e.dataset.fo){e.dataset.fo=1;setTimeout(()=>{try{f.focus({preventScroll:true})}catch(x){}},60)}}
+    if(on&&matchMedia('(hover: hover) and (pointer: fine)').matches){const e=document.getElementById(open[open.length-1][0]);const f=e.querySelector('input[name=name],input[name=amount],input:not([type=hidden]):not([type=checkbox]):not([type=time])');if(f&&!e.dataset.fo){e.dataset.fo=1;setTimeout(()=>{try{f.focus({preventScroll:true})}catch(x){}},60)}}
     F.forEach(([id])=>{const e=document.getElementById(id);if(e&&e.hidden)delete e.dataset.fo});
   }
   function closeAll(){F.forEach(([id,,close])=>{const e=document.getElementById(id);if(e&&!e.hidden)close()});setTimeout(sync,0)}
@@ -1681,7 +1681,7 @@ function acPick(i){
   if(f.email)f.email.value=c.email||'';acBox().hidden=true;
   let t=$('#acPicked');if(!t){t=document.createElement('p');t.id='acPicked';t.className='ac-picked w';f.phone.closest('label').after(t)}
   t.innerHTML=`${BK.icon('check',15)}<span>Linked to <b>${esc(c.name)}</b>’s profile${c.visits?` · ${c.visits} visit${c.visits===1?'':'s'}`:''}</span><button type="button" class="linkbtn" data-acclear>Not them?</button>`;t.hidden=false;
-  setTimeout(()=>{const n=f.querySelector('[name=notes]');if(n)n.focus()},0);
+  if(matchMedia('(hover: hover) and (pointer: fine)').matches)setTimeout(()=>{const n=f.querySelector('[name=notes]');if(n)n.focus()},0);
 }
 document.addEventListener('input',e=>{const f=$('#addForm');if(!f||e.target!==f.name)return;if(f.dataset.acn&&f.dataset.acn!==f.name.value){delete f.dataset.acn;const t=$('#acPicked');if(t)t.hidden=true}acShow()});
 document.addEventListener('focusin',e=>{const f=$('#addForm');if(f&&e.target===f.name&&f.name.value&&!f.dataset.acn)acShow()});
