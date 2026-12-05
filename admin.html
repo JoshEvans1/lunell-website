@@ -20,7 +20,7 @@
 <meta name="theme-color" content="#ead9cc" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#6a5249" media="(prefers-color-scheme: dark)">
 <meta name="color-scheme" content="light dark">
-<link rel="stylesheet" href="style.css?v=20261205e">
+<link rel="stylesheet" href="style.css?v=20261205f">
 <script>
 /* Shows any loading problem on the page (helps with older browsers) */
 (function(){
@@ -1486,6 +1486,50 @@ window.LBNav=(function(){
   return {close};
 })();
 setInterval(()=>{if(S.admin&&!$('#vDiary').hidden&&document.visibilityState==='visible')loadDay()},60000);
+
+/* Appointment panel content: a fresh layout built from the booking (the old card is only read for its badges and move list) */
+function apBuild(c,old,b){
+  if(!b){return}
+  const q=s=>old.querySelector(s),ST={booked:'Booked',done:'Done',no_show:'No-show',cancelled:'Cancelled'};
+  const team=(S.team||[]).concat(S.staffAll||[]),pp=team.find(x=>x.id===b.staff_id);
+  const ini=String(b.name||'?').split(/\s+/).map(w=>w.charAt(0)).join('').slice(0,2).toUpperCase();
+  const pays=(S.pay||[]).filter(p=>p.booking_id===b.id&&p.status==='paid'),paid=pays.reduce((s,p)=>s+(+p.amount||0),0),tips=pays.reduce((s,p)=>s+(+p.tip||0),0);
+  const from=svcFrom(b.service_id),pr=+b.price||0,left=Math.max(0,pr-paid);
+  const ic=(n,sz)=>BK.icon?BK.icon(n,sz||18):'';
+  const dt=x=>{if(!x)return '';const d=new Date(x);return d.toLocaleDateString('en-GB',{day:'numeric',month:'short'})+', '+d.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'})};
+  const badges=(q('.bkc-bd')||{}).innerHTML||'';
+  const mv=q('.mv');const mvHtml=mv?mv.outerHTML:'';
+  const rate=q('[data-copyrev]');const rateHtml=rate?`<button type="button" class="ap-link" data-copyrev="${esc(rate.dataset.copyrev)}">${ic('star',15)} Copy rating link</button>`:'';
+  // Actions, in the order people use them
+  const A=[];
+  const take=q('[data-take]');if(take)A.push(`<button type="button" class="ap-a ap-pri" data-take="${esc(take.dataset.take)}"><i class="ap-ic">${ic('pound',18)}</i><span><b>Take payment</b><small>Card, QR, link or cash</small></span></button>`);
+  old.querySelectorAll('[data-st]').forEach(x=>{const k=x.dataset.st,lb=(x.querySelector('b')||x).textContent.replace(/^[✓↺]\s*/,'').trim();A.push(`<button type="button" class="ap-a ap-k-${esc(k)}" data-st="${esc(k)}" data-id="${esc(x.dataset.id)}"><i class="ap-ic">${ic(k==='done'?'check':k==='no_show'?'x':'undo',18)}</i><span><b>${esc(k==='done'?'Mark as done':k==='no_show'?'No-show':lb)}</b><small>${k==='done'?'They’ve been':k==='no_show'?'Didn’t turn up':'Back to booked'}</small></span></button>`)});
+  const pay=q('[data-pay]');if(pay)A.push(`<button type="button" class="ap-a ap-k-pay" data-pay="${esc(pay.dataset.pay)}"><i class="ap-ic">${ic('message',18)}</i><span><b>Payment link</b><small>Text them a link</small></span></button>`);
+  const cx=q('[data-cancel]');if(cx)A.push(`<button type="button" class="ap-a ap-k-cancel" data-cancel="${esc(cx.dataset.cancel)}"><i class="ap-ic">${ic('x',18)}</i><span><b>Cancel</b><small>We’ll let them know</small></span></button>`);
+  // What's happened so far
+  const H=[];
+  if(b.created_at)H.push([b.source==='online'?'Booked online':'Added to the diary',dt(b.created_at)]);
+  if(b.confirmation_sent_at)H.push(['Confirmation sent',dt(b.confirmation_sent_at)]);
+  if(b.reminder_sent_at)H.push(['Reminder sent',dt(b.reminder_sent_at)]);
+  if(b.confirmed_at)H.push(['Replied Y to confirm',dt(b.confirmed_at),'ok']);
+  pays.forEach(p=>H.push([(p.kind==='deposit'?'Deposit paid':'Paid')+' '+money(+p.amount)+(p.tip>0?' + '+money(+p.tip)+' tip':''),dt(p.paid_at||p.created_at),'ok']));
+  if(b.status==='done')H.push(['Marked as done','','ok']);if(b.status==='no_show')H.push(['Marked as a no-show','','bad']);if(b.status==='cancelled')H.push(['Cancelled',dt(b.cancelled_at),'bad']);
+  const tel=b.phone?String(b.phone).replace(/\s+/g,''):'';
+  c.innerHTML=`<div class="ap st-${esc(b.status)}">
+  <header class="ap-hd"><span class="ap-av" aria-hidden="true">${esc(ini)}</span><div class="ap-id"><button type="button" class="ap-name" data-cprof="${esc(b.id)}" title="Open their client profile">${esc(b.name)}</button><div class="ap-bd">${badges}</div></div><span class="ap-st">${ST[b.status]||esc(b.status)}</span></header>
+  <section class="ap-when"><div class="ap-tm"><b>${hm(b.start_min)}</b><span>${hm(b.end_min)}</span></div><div class="ap-svc"><b>${esc(b.service_name||'')}</b><span>${esc(dur(b.end_min-b.start_min))}${pp?` · with <i class="ap-pp">${pp.photo_url?`<img src="${esc(pp.photo_url)}" alt="">`:''}${esc(pp.name)}</i>`:''}</span></div><div class="ap-pr"><small>Price</small><b>${esc(price(b.price,from))}</b></div></section>
+  ${A.length?`<div class="ap-acts">${A.join('')}</div>`:''}
+  <div class="ap-money"><div><small>Price</small><b>${esc(price(b.price,from))}</b></div><div><small>Paid${b.deposit_status==='paid'&&b.deposit_amount?' (deposit)':''}</small><b class="${paid?'ap-ok':''}">${money(paid)}</b>${tips?`<span>+ ${money(tips)} tips</span>`:''}</div><div><small>Left to pay</small><b>${from&&left?money(left)+'+':money(left)}</b></div></div>
+  <div class="ap-cols">
+   <section class="ap-box"><h4>Client</h4>${b.phone?`<a class="ap-row" href="tel:${esc(tel)}">${ic('phone',17)}<span>${esc(b.phone)}</span></a>`:''}${b.email?`<a class="ap-row" href="mailto:${esc(b.email)}">${ic('message',17)}<span>${esc(b.email)}</span></a>`:`<span class="ap-row ap-mu">${ic('message',17)}<span>No email given</span></span>`}
+    <div class="ap-qk">${tel?`<a href="tel:${esc(tel)}">Call</a><a href="sms:${esc(tel)}">Text</a>`:''}<button type="button" data-cprof="${esc(b.id)}">Profile</button></div></section>
+   <section class="ap-box"><h4>Booking</h4>${mvHtml?`<div class="ap-mv"><small>Move to someone else</small><dd class="ap-mvd">${mvHtml}<span class="bd-sm mvmsg"></span></dd></div>`:''}<div class="ap-cf ${b.confirmed_at?'ap-ok':''}">${b.confirmed_at?ic('check',16)+' Confirmed by the client':b.reminder_sent_at?'Reminder sent, not confirmed yet':b.confirmation_sent_at?'Confirmation sent':'No messages sent yet'}</div>${b.card_status==='saved'?`<div class="ap-cf ap-ok">${ic('shield',16)} Card saved for no-shows</div>`:''}${rateHtml}</section>
+  </div>
+  ${b.notes?`<div class="ap-nt"><small>Their note</small>“${esc(b.notes)}”</div>`:''}
+  ${H.length?`<section class="ap-box ap-hist"><h4>History</h4><ol>${H.map(x=>`<li class="${x[2]?'ap-'+x[2]:''}"><span>${esc(x[0])}</span><time>${esc(x[1]||'')}</time></li>`).join('')}</ol></section>`:''}
+  </div>`;
+}
+
 /* Timeline: an appointment opens in a panel that slides in from the side (a sheet from the bottom on phones) */
 function tlDrawer(){
   let d=document.getElementById('tlDr');const sel=document.querySelector('#dList .tl-sel');
@@ -1495,12 +1539,14 @@ function tlDrawer(){
     document.body.appendChild(d)}
   const b=(S.day||[]).find(x=>x.id===S.tlSel);
   document.getElementById('tlDrH').textContent=(typeof diaryDate==='string'&&diaryDate)?longDate(diaryDate):'Appointment';
-  const c=d.querySelector('.tl-dr-c'),keepY=c.scrollTop,same=c.dataset.id===S.tlSel;c.innerHTML='';c.appendChild(sel);c.dataset.id=S.tlSel||'';if(same)c.scrollTop=keepY;else c.scrollTop=0;
+  const c=d.querySelector('.tl-dr-c'),keepY=c.scrollTop,same=c.dataset.id===S.tlSel;c.innerHTML='';c.appendChild(sel);c.dataset.id=S.tlSel||'';try{apBuild(c,sel,b)}catch(e){console.error(e)}if(same)c.scrollTop=keepY;else c.scrollTop=0;
   if(d.hidden){d.hidden=false;requestAnimationFrame(()=>requestAnimationFrame(()=>d.classList.add('on')))}else d.classList.add('on');
   document.body.classList.add('dr-open');
 }
 {const _rd=renderDiary;renderDiary=function(){const r=_rd.apply(this,arguments);try{tlDrawer()}catch(e){}return r}}
 document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('[data-drx]')){S.tlSel=null;renderDiary()}});
+// Leaving the diary (e.g. opening their profile) closes the panel
+addEventListener('hashchange',()=>{const d=document.getElementById('tlDr');if(d&&!d.hidden&&!/^#?(diary)?$/.test(location.hash)){S.tlSel=null;d.classList.remove('on');d.hidden=true;document.body.classList.remove('dr-open')}});
 // Taking a payment happens in the box above the diary, so step the panel out of the way first
 document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('#tlDr [data-take],#tlDr [data-pay]');if(t)setTimeout(()=>{S.tlSel=null;renderDiary();const tb=document.querySelector('.takebox:not([hidden])');if(tb)tb.scrollIntoView({behavior:'smooth',block:'start'})},0)});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&S.tlSel&&document.getElementById('tlDr')&&!document.getElementById('tlDr').hidden&&!document.querySelector('.bkm-l:not([hidden]),dialog[open]')){S.tlSel=null;renderDiary()}});
