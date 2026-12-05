@@ -20,7 +20,7 @@
 <meta name="theme-color" content="#ead9cc" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#6a5249" media="(prefers-color-scheme: dark)">
 <meta name="color-scheme" content="light dark">
-<link rel="stylesheet" href="style.css?v=20261205n">
+<link rel="stylesheet" href="style.css?v=20261205o">
 <script>
 /* Shows any loading problem on the page (helps with older browsers) */
 (function(){
@@ -1773,6 +1773,75 @@ addEventListener('resize',rvFit);addEventListener('hashchange',()=>setTimeout(rv
   document.addEventListener('keydown',e=>{if(e.key==='Escape'&&document.querySelector('details.fx-card[open]')&&!document.querySelector('#xModal:not([hidden])'))close()});
   addEventListener('hashchange',close);
 })();
+
+
+/* Forms page v3: list of forms on the left, the chosen form (or all answers) on the right, like the Clients page */
+function fxHub(){
+  const wrap=document.querySelector('#xBox .fx-grid')&&document.querySelector('#xBox .fx-grid').parentNode;if(!wrap)return;
+  if(wrap.querySelector(':scope>.fxh'))return;
+  const grid=wrap.querySelector('.fx-grid'),ans=wrap.querySelector('.fx-ans'),intro=wrap.querySelector('.fx-intro'),nf=grid.querySelector('.fx-new')||wrap.querySelector('.fx-new');
+  const cards=[...grid.querySelectorAll('details.fx-card')];
+  const rows=ans?[...ans.querySelectorAll('.mtab tbody tr')]:[];
+  const formOf=r=>{const t=(r.querySelector('.fx-f')||r.children[2]||{}).textContent||'';return t.split(' · ')[0].trim()};
+  const F=cards.map((d,i)=>{const nm=(d.querySelector('.fx-t b')||{}).textContent||'Form',meta=(d.querySelector('.fx-t small')||{}).textContent||'',on=!d.classList.contains('off');
+    const chips=[...d.querySelectorAll('.fx-chip')].map(x=>x.textContent),pv=d.querySelector('[data-xfprev]');
+    const rs=rows.filter(r=>formOf(r)===nm);return {i,d,nm,meta,on,chips,pv:pv?pv.dataset.xfprev:'',n:rs.length,flag:rs.filter(r=>r.classList.contains('flag')).length}});
+  const flagAll=rows.filter(r=>r.classList.contains('flag')).length;
+  const ic=n=>BK.icon(n,18);
+  const L=document.createElement('div');L.className='fxh';
+  L.innerHTML=`<aside class="fxh-l"><div class="fxh-lh"><b>Consultation forms</b><small>Clients get these after booking. Answers land on their record.</small></div>
+    <div class="fxh-ls"><button type="button" class="fxh-i" data-fxsel="all"><span class="fxh-ic all">${ic('list')}</span><span class="fxh-t"><b>All answers</b><small>${rows.length} answer${rows.length===1?'':'s'}</small></span>${flagAll?`<em class="fxh-flag">${flagAll} to check</em>`:''}</button>
+    <p class="fxh-g">Your forms</p>
+    ${F.map(f=>`<button type="button" class="fxh-i" data-fxsel="${f.i}"><span class="fxh-ic">${ic('list')}</span><span class="fxh-t"><b>${esc(f.nm)}</b><small>${esc(f.meta)}</small></span>${f.flag?`<em class="fxh-flag">${f.flag}</em>`:`<em class="fxh-on${f.on?'':' off'}">${f.on?'On':'Off'}</em>`}</button>`).join('')}</div>
+    <button type="button" class="fxh-add" data-fxnew>${BK.icon('plus',18)} New form</button>
+    <div class="fxh-new fxn" hidden role="dialog" aria-modal="true" aria-label="New form"><div class="pf-h"><b>New form</b><button type="button" class="pf-x" aria-label="Close">✕</button></div><p class="fxn-p">Give it a name. You'll add the questions and pick which treatments need it next.</p></div></aside>
+  <section class="fxh-r"><div class="fxh-hd"></div><div class="fxh-ans"></div></section>`;
+  wrap.appendChild(L);
+  if(nf)L.querySelector('.fxh-new').appendChild(nf);
+  if(ans)L.querySelector('.fxh-ans').appendChild(ans);
+  grid.classList.add('fx-hid');if(intro)intro.hidden=true;
+  L._F=F;fxNew(false);fxShow(S.fxSel||'all',false);
+}
+function fxNew(on){const n=document.querySelector('#xBox .fxn');let bg=document.querySelector('.fxn-bg');
+  if(!bg){bg=document.createElement('div');bg.className='pf-bg fxn-bg';bg.hidden=true;document.body.appendChild(bg);bg.addEventListener('click',()=>fxNew(false))}
+  on=!!(on&&n);if(n)n.hidden=!on;bg.hidden=!on;requestAnimationFrame(()=>bg.classList.toggle('on',on));
+  document.body.classList.toggle('pf-open',on||!!document.querySelector('details.fx-card[open],#addForm:not([hidden]),#payForm:not([hidden]),#takeBox:not([hidden])'));
+  if(on&&matchMedia('(hover: hover) and (pointer: fine)').matches){const i=n.querySelector('input[name=name]');if(i)setTimeout(()=>{try{i.focus({preventScroll:true})}catch(x){}},60)}}
+document.addEventListener('click',e=>{if(!e.target.closest)return;if(e.target.closest('#xBox [data-fxnew]'))return fxNew(true);if(e.target.closest('#xBox .fxn .pf-x'))return fxNew(false)});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&document.querySelector('#xBox .fxn:not([hidden])'))fxNew(false)});
+addEventListener('hashchange',()=>fxNew(false));
+function fxShow(sel,push){
+  const L=document.querySelector('#xBox .fxh');if(!L)return;const F=L._F||[];S.fxSel=sel;
+  $$('#xBox .fxh-i').forEach(b=>b.classList.toggle('on',b.dataset.fxsel===String(sel)));
+  const f=sel==='all'?null:F[+sel];const hd=L.querySelector('.fxh-hd'),rows=[...L.querySelectorAll('.fx-ans .mtab tbody tr')];
+  const formOf=r=>((r.querySelector('.fx-f')||{}).textContent||'').split(' · ')[0].trim();
+  const mine=rows.filter(r=>!f||formOf(r)===f.nm),fl=mine.filter(r=>r.classList.contains('flag')).length;
+  const only=L.dataset.flag==='1';
+  rows.forEach(r=>r.hidden=!(mine.indexOf(r)>=0&&(!only||r.classList.contains('flag'))));
+  if(f){const q=(f.meta.match(/(\d+) question/)||[])[1]||'0',v=(f.meta.match(/valid (\d+) days/)||[])[1];
+    hd.innerHTML=`<div class="fxh-top"><span class="fxh-ic big">${BK.icon('list',22)}</span><div class="fxh-nm"><h3>${esc(f.nm)}</h3><span class="fxh-on${f.on?'':' off'}">${f.on?'Switched on':'Switched off'}</span></div><div class="fxh-acts"><button type="button" class="ab ab-pay" data-fxedit="${f.i}">${BK.icon('sparkle',16)} Edit form</button>${f.pv?`<button type="button" class="ab ab-ns" data-xfprev="${esc(f.pv)}">Preview</button>`:''}</div></div>
+      <div class="fxh-st"><span><b>${q}</b><small>questions</small></span><span><b>${mine.length}</b><small>answers</small></span><span class="${fl?'bad':''}"><b>${fl}</b><small>to check</small></span><span><b>${v||'Every'}</b><small>${v?'days valid':'visit'}</small></span></div>
+      <div class="fxh-used"><small>Used for</small>${f.chips.length?f.chips.map(c=>`<span>${esc(c)}</span>`).join(''):'<em>No treatments yet. Edit the form to pick which treatments need it.</em>'}</div>`}
+  else hd.innerHTML=`<div class="fxh-top"><span class="fxh-ic big all">${BK.icon('list',22)}</span><div class="fxh-nm"><h3>All answers</h3><span class="fxh-on">${F.length} form${F.length===1?'':'s'}</span></div></div>
+      <div class="fxh-st"><span><b>${F.length}</b><small>forms</small></span><span><b>${rows.length}</b><small>answers</small></span><span class="${fl?'bad':''}"><b>${fl}</b><small>to check</small></span><span><b>${F.filter(x=>x.on).length}</b><small>switched on</small></span></div>`;
+  hd.insertAdjacentHTML('beforeend',`<div class="fxh-ah"><b>Answers</b><div class="fxh-sw"><button type="button" data-fxflag="0" class="${only?'':'on'}">All ${mine.length}</button><button type="button" data-fxflag="1" class="${only?'on':''}">To check ${fl}</button></div></div>`);
+  const em=L.querySelector('.fxh-empty');if(em)em.remove();
+  if(!mine.some(r=>!r.hidden))L.querySelector('.fxh-ans').insertAdjacentHTML('beforeend',`<p class="fxh-empty">${only?'Nothing to check. ':''}${mine.length&&only?'':'No answers yet.'}</p>`);
+  if(push){const r=L.querySelector('.fxh-r');if(r)r.scrollTop=0}
+}
+document.addEventListener('click',e=>{if(!e.target.closest)return;
+  const s=e.target.closest('#xBox [data-fxsel]');if(s){const L=document.querySelector('#xBox .fxh');if(L)L.dataset.flag='0';fxShow(s.dataset.fxsel,true);return}
+  const g=e.target.closest('#xBox [data-fxflag]');if(g){document.querySelector('#xBox .fxh').dataset.flag=g.dataset.fxflag;fxShow(S.fxSel||'all',false);return}
+  const ed=e.target.closest('#xBox [data-fxedit]');if(ed){const L=document.querySelector('#xBox .fxh');const f=L&&L._F[+ed.dataset.fxedit];if(f)f.d.open=true}});
+/* Forms page: initials on answers, fit the screen on bigger screens */
+function fxDecor(){const box=$('#xBox');if(!box)return;
+  $$('.fx-ans .mtab tbody tr').forEach(r=>{if(r.querySelector('.fx-av'))return;const n=(r.querySelector('td b')||{}).textContent||'?';const td=[...r.children];['fx-n','fx-f','fx-d','fx-s','fx-v'].forEach((c,i)=>td[i]&&td[i].classList.add(c));if(td[1]&&td[2])td[1].textContent=td[1].textContent+' · '+td[2].textContent;const a=document.createElement('td');a.className='fx-av';a.textContent=n.trim().split(/\s+/).map(w=>w[0]).join('').slice(0,2).toUpperCase();r.insertBefore(a,r.firstChild)});
+  try{fxHub()}catch(e){console.error(e)}
+  const on=!!document.querySelector('#xBox .fx-grid')&&!$('#vExtras').hidden&&matchMedia('(min-width: 900px) and (min-height: 600px)').matches;
+  document.body.classList.toggle('fx-fit',on);
+  if(on){if(scrollY)scrollTo(0,0);const g=$('#xBox .fxh')||$('#xBox .fx-grid');if(g)g.style.setProperty('--fxh',Math.max(300,innerHeight-g.getBoundingClientRect().top-14)+'px')}}
+{const xb=document.getElementById('xBox');if(xb)new MutationObserver(()=>{clearTimeout(window.__fxT);window.__fxT=setTimeout(fxDecor,30)}).observe(xb,{childList:true,subtree:true})}
+addEventListener('resize',fxDecor);addEventListener('hashchange',()=>setTimeout(fxDecor,100));
 /* Timeline: an appointment opens in a panel that slides in from the side (a sheet from the bottom on phones) */
 function tlDrawer(){
   let d=document.getElementById('tlDr');let sel=document.querySelector('#dList .tl-sel');
