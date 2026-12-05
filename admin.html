@@ -20,7 +20,7 @@
 <meta name="theme-color" content="#ead9cc" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#6a5249" media="(prefers-color-scheme: dark)">
 <meta name="color-scheme" content="light dark">
-<link rel="stylesheet" href="style.css?v=20261205k">
+<link rel="stylesheet" href="style.css?v=20261205l">
 <script>
 /* Shows any loading problem on the page (helps with older browsers) */
 (function(){
@@ -84,7 +84,7 @@
       <label class="w">Service<select name="service" required></select></label>
       <label>Start time<input name="time" type="time" required step="300"></label>
       <label id="addWhoL" hidden>With<select name="who"></select></label>
-      <label>Client name<input name="name" required maxlength="80"></label>
+      <label>Client name<input name="name" required maxlength="80" placeholder="Start typing to find a client"></label>
       <label>Mobile<input name="phone" type="tel" required></label>
       <label class="w"><span>Notes <span class="opt">optional</span></span><input name="notes" maxlength="500"></label>
       <label class="chkline w" id="addOvL" hidden><input type="checkbox" name="overlap"> Allow double booking <span class="opt">owner only – lets this overlap another appointment</span></label>
@@ -425,7 +425,7 @@ async function cancelBooking(id){
   loadDay();
 }
 function openAdd(at,who){
-  const f=$('#addForm');f.hidden=false;
+  const f=$('#addForm');f.hidden=false;acLoad(true);delete f.dataset.acn;{const t=$('#acPicked');if(t)t.hidden=true;const b=$('#acList');if(b)b.hidden=true}
   f.service.innerHTML=S.services.filter(s=>s.active).map(s=>`<option value="${esc(s.id)}">${esc(s.name)} (${esc(dur(s.mins))}, ${esc(price(s.price,s.price_from))})</option>`).join('');
   const people=workers().filter(p=>S.me.role!=='staff'||S.me.seeAll||p.id===S.me.id);
   $('#addWhoL').hidden=!S.staffOn||!people.length;
@@ -1652,6 +1652,45 @@ document.addEventListener('click',e=>{if(!e.target.closest)return;const a=e.targ
   document.addEventListener('keydown',e=>{if(e.key==='Escape'&&document.body.classList.contains('pf-open'))closeAll()});
   sync();
 })();
+
+/* Add booking: pick an existing client (name, mobile, email) so the booking lands on their profile */
+const AC={list:null,loading:null};
+async function acLoad(force){
+  if(AC.list&&!force)return AC.list;if(AC.loading)return AC.loading;
+  AC.loading=(async()=>{
+    const [r,p]=await Promise.all([sb.from('bookings').select('name,phone,email,date,created_at').order('created_at.desc').limit(5000),sb.from('client_profiles').select('name,phone,email').limit(5000)]);
+    const m={},key=x=>{const d=String(x.phone||'').replace(/\D/g,'').replace(/^44/,'0');return d?'p'+d:'n'+String(x.name||'').trim().toLowerCase()};
+    (r.data||[]).forEach(b=>{if(!b.name)return;const k=key(b);if(!m[k])m[k]={name:b.name,phone:b.phone||'',email:b.email||'',visits:0,last:b.date};const c=m[k];c.visits++;if(!c.email&&b.email)c.email=b.email;if(String(b.name).split(/\s+/).length>String(c.name).split(/\s+/).length)c.name=b.name;if(b.date>c.last)c.last=b.date});
+    (p.data||[]).forEach(x=>{if(!x.name)return;const k=key(x);if(!m[k])m[k]={name:x.name,phone:x.phone||'',email:x.email||'',visits:0,last:''}});
+    AC.list=Object.values(m).sort((a,b)=>a.name.localeCompare(b.name,'en-GB',{sensitivity:'base'}));AC.loading=null;return AC.list})();
+  return AC.loading;
+}
+function acBox(){let b=$('#acList');if(!b){b=document.createElement('div');b.id='acList';b.className='ac-list';b.setAttribute('role','listbox');b.hidden=true;const n=$('#addForm [name=name]');n.parentNode.classList.add('ac-wrap');n.parentNode.appendChild(b);n.setAttribute('autocomplete','off')}return b}
+let acSel=-1,acCur=[];
+async function acShow(){
+  const f=$('#addForm'),q=f.name.value.trim().toLowerCase(),box=acBox();const list=await acLoad();
+  const qd=q.replace(/\D/g,'');
+  acCur=!q?list.slice(0,0):list.filter(c=>c.name.toLowerCase().split(/\s+/).some(w=>w.startsWith(q))||c.name.toLowerCase().startsWith(q)||(qd.length>=3&&String(c.phone).replace(/\D/g,'').includes(qd))).slice(0,8);
+  acSel=-1;
+  if(!acCur.length){box.hidden=true;$('#acPicked')&&($('#acPicked').hidden=!f.dataset.acn||f.dataset.acn!==f.name.value);return}
+  box.innerHTML=acCur.map((c,i)=>`<button type="button" class="ac-i" data-aci="${i}" role="option"><span class="ac-av">${esc(c.name.split(/\s+/).map(w=>w[0]).join('').slice(0,2).toUpperCase())}</span><span class="ac-t"><b>${esc(c.name)}</b><small>${esc([c.phone,c.visits?c.visits+' visit'+(c.visits===1?'':'s'):'New',c.last?'last '+shortDate(c.last):''].filter(Boolean).join(' · '))}</small></span></button>`).join('')+`<div class="ac-new">Not here? Just type their name and mobile for a new client.</div>`;
+  box.hidden=false;
+}
+function acPick(i){
+  const c=acCur[i],f=$('#addForm');if(!c)return;f.name.value=c.name;f.phone.value=c.phone||'';f.dataset.acn=c.name;
+  if(f.email)f.email.value=c.email||'';acBox().hidden=true;
+  let t=$('#acPicked');if(!t){t=document.createElement('p');t.id='acPicked';t.className='ac-picked w';f.phone.closest('label').after(t)}
+  t.innerHTML=`${BK.icon('check',15)}<span>Linked to <b>${esc(c.name)}</b>’s profile${c.visits?` · ${c.visits} visit${c.visits===1?'':'s'}`:''}</span><button type="button" class="linkbtn" data-acclear>Not them?</button>`;t.hidden=false;
+  setTimeout(()=>{const n=f.querySelector('[name=notes]');if(n)n.focus()},0);
+}
+document.addEventListener('input',e=>{const f=$('#addForm');if(!f||e.target!==f.name)return;if(f.dataset.acn&&f.dataset.acn!==f.name.value){delete f.dataset.acn;const t=$('#acPicked');if(t)t.hidden=true}acShow()});
+document.addEventListener('focusin',e=>{const f=$('#addForm');if(f&&e.target===f.name&&f.name.value&&!f.dataset.acn)acShow()});
+document.addEventListener('keydown',e=>{const f=$('#addForm'),box=$('#acList');if(!f||e.target!==f.name||!box||box.hidden)return;
+  if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();acSel=Math.max(0,Math.min(acCur.length-1,acSel+(e.key==='ArrowDown'?1:-1)));$$('#acList .ac-i').forEach((b,i)=>b.classList.toggle('on',i===acSel))}
+  else if(e.key==='Enter'&&acSel>=0){e.preventDefault();acPick(acSel)}else if(e.key==='Escape'){e.stopPropagation();box.hidden=true}},true);
+document.addEventListener('mousedown',e=>{const b=e.target.closest&&e.target.closest('#acList .ac-i');if(b){e.preventDefault();acPick(+b.dataset.aci)}});
+document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('[data-acclear]')){const f=$('#addForm');f.name.value='';f.phone.value='';delete f.dataset.acn;$('#acPicked').hidden=true;f.name.focus();return}
+  const box=$('#acList');if(box&&!box.hidden&&!(e.target.closest&&e.target.closest('.ac-wrap')))box.hidden=true});
 /* Timeline: an appointment opens in a panel that slides in from the side (a sheet from the bottom on phones) */
 function tlDrawer(){
   let d=document.getElementById('tlDr');let sel=document.querySelector('#dList .tl-sel');
