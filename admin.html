@@ -20,7 +20,7 @@
 <meta name="theme-color" content="#ead9cc" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#6a5249" media="(prefers-color-scheme: dark)">
 <meta name="color-scheme" content="light dark">
-<link rel="stylesheet" href="style.css?v=20261205d">
+<link rel="stylesheet" href="style.css?v=20261205e">
 <script>
 /* Shows any loading problem on the page (helps with older browsers) */
 (function(){
@@ -403,7 +403,7 @@ function renderDiary(){
 // Timeline: tap a booking to see it, tap empty space to add one; More menus on cards
 document.addEventListener('click',e=>{
   const v=e.target.closest('[data-dview]');if(v){try{localStorage.setItem('bk-dview',v.dataset.dview)}catch(x){}renderDiary();return}
-  const sel=e.target.closest('[data-tlsel]');if(sel){S.tlSel=S.tlSel===sel.dataset.tlsel?null:sel.dataset.tlsel;renderDiary();const c=$('#dList .tl-sel');if(c&&S.tlSel)c.scrollIntoView({behavior:'smooth',block:'nearest'});return}
+  const sel=e.target.closest('[data-tlsel]');if(sel){S.tlSel=S.tlSel===sel.dataset.tlsel?null:sel.dataset.tlsel;renderDiary();return}
   const body=e.target.closest('.tl-body');if(body&&!e.target.closest('.tl-b')){const tl=body.closest('.tl'),lo=+tl.dataset.lo,px=+tl.dataset.px,st=+tl.dataset.step||15;const r=body.getBoundingClientRect();let m=lo+Math.floor((e.clientY-r.top)/px/st)*st;openAdd(m,body.dataset.tlwho||null);return}
   const mb=e.target.closest('[data-bkm]');
   document.querySelectorAll('.bkm-l').forEach(l=>{if(!mb||l!==mb.nextElementSibling){l.hidden=true;const b=l.previousElementSibling;if(b)b.setAttribute('aria-expanded','false')}});
@@ -1486,6 +1486,25 @@ window.LBNav=(function(){
   return {close};
 })();
 setInterval(()=>{if(S.admin&&!$('#vDiary').hidden&&document.visibilityState==='visible')loadDay()},60000);
+/* Timeline: an appointment opens in a panel that slides in from the side (a sheet from the bottom on phones) */
+function tlDrawer(){
+  let d=document.getElementById('tlDr');const sel=document.querySelector('#dList .tl-sel');
+  if(!sel){if(d&&d.classList.contains('on')){d.classList.remove('on');document.body.classList.remove('dr-open');setTimeout(()=>{if(!d.classList.contains('on'))d.hidden=true},260)}return}
+  if(!d){d=document.createElement('div');d.id='tlDr';d.className='tl-dr';d.hidden=true;
+    d.innerHTML='<div class="tl-dr-bg" data-drx></div><aside class="tl-dr-p" role="dialog" aria-label="Appointment details"><div class="tl-dr-top"><span class="tl-dr-grab" aria-hidden="true"></span><b id="tlDrH">Appointment</b><button type="button" class="tl-dr-x" data-drx aria-label="Close">✕</button></div><div class="tl-dr-c"></div></aside>';
+    document.body.appendChild(d)}
+  const b=(S.day||[]).find(x=>x.id===S.tlSel);
+  document.getElementById('tlDrH').textContent=(typeof diaryDate==='string'&&diaryDate)?longDate(diaryDate):'Appointment';
+  const c=d.querySelector('.tl-dr-c'),keepY=c.scrollTop,same=c.dataset.id===S.tlSel;c.innerHTML='';c.appendChild(sel);c.dataset.id=S.tlSel||'';if(same)c.scrollTop=keepY;else c.scrollTop=0;
+  if(d.hidden){d.hidden=false;requestAnimationFrame(()=>requestAnimationFrame(()=>d.classList.add('on')))}else d.classList.add('on');
+  document.body.classList.add('dr-open');
+}
+{const _rd=renderDiary;renderDiary=function(){const r=_rd.apply(this,arguments);try{tlDrawer()}catch(e){}return r}}
+document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('[data-drx]')){S.tlSel=null;renderDiary()}});
+// Taking a payment happens in the box above the diary, so step the panel out of the way first
+document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('#tlDr [data-take],#tlDr [data-pay]');if(t)setTimeout(()=>{S.tlSel=null;renderDiary();const tb=document.querySelector('.takebox:not([hidden])');if(tb)tb.scrollIntoView({behavior:'smooth',block:'start'})},0)});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&S.tlSel&&document.getElementById('tlDr')&&!document.getElementById('tlDr').hidden&&!document.querySelector('.bkm-l:not([hidden]),dialog[open]')){S.tlSel=null;renderDiary()}});
+
 /* Timeline: hover over an appointment (with a mouse) to see its details */
 (function(){
   if(!matchMedia('(hover: hover) and (pointer: fine)').matches)return;

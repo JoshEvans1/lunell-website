@@ -1797,3 +1797,50 @@ body.adm-in header.top .adminbrand .lbl{display:none}
 .tl-pop dl div{display:flex;justify-content:space-between;gap:12px}.tl-pop dt{color:var(--mute)}.tl-pop dd{margin:0;text-align:right;font-weight:500;overflow-wrap:anywhere}
 .tl-pop .tp-n{margin:8px 0 0;padding:8px 10px;border-radius:10px;background:var(--panel);font-style:italic}
 .tl-pop .tp-f{margin:8px 0 0;font-size:12px;color:var(--mute)}
+
+/* Appointment panel (from the timeline) */
+.tl-dr{position:fixed;inset:0;z-index:2500}
+.tl-dr[hidden]{display:none}
+.tl-dr-bg{position:absolute;inset:0;background:rgba(20,14,10,.28);opacity:0;transition:opacity .25s}
+.tl-dr.on .tl-dr-bg{opacity:1}
+.tl-dr-p{position:absolute;top:0;right:0;bottom:0;width:min(500px,100vw);display:flex;flex-direction:column;background:var(--bg);box-shadow:-30px 0 60px -30px rgba(0,0,0,.45);transform:translateX(102%);transition:transform .28s cubic-bezier(.2,.7,.2,1)}
+.tl-dr.on .tl-dr-p{transform:none}
+.tl-dr-top{display:flex;align-items:center;gap:10px;padding:14px 18px;border-bottom:1px solid var(--line);background:var(--card)}
+.tl-dr-top b{flex:1;font:500 18px var(--f-head)}
+.tl-dr-grab{display:none}
+.tl-dr-x{width:38px;height:38px;border-radius:50%;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-size:15px;cursor:pointer}
+.tl-dr-x:hover{border-color:var(--accent-strong)}
+.tl-dr-c{flex:1;overflow-y:auto;padding:16px 16px 28px;overscroll-behavior:contain}
+.tl-dr .bkl.tl-sel{margin:0;border:0;padding:0;background:none;box-shadow:none}
+.tl-dr .bkc{display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px 14px;border:0!important;padding:0!important;background:none!important;box-shadow:none!important;animation:none}
+.tl-dr .bkc::before{display:none}
+.tl-dr .bkc-t{grid-row:1;grid-column:1;display:grid;align-content:start;justify-items:center;width:74px;padding:12px 6px;border-radius:16px;background:var(--accent);color:var(--accent-ink);text-align:center}
+.tl-dr .bkc-t b{font:600 20px/1 var(--f-body)}.tl-dr .bkc-t small{color:inherit;opacity:.85}
+.tl-dr .bkc-m{grid-row:1;grid-column:2;min-width:0;display:grid;gap:6px;align-content:start}
+.tl-dr .bkc-n .cl-name{font-size:20px;font-weight:600}
+.tl-dr .bkc-s{font-size:16px}
+.tl-dr .bkc-r{grid-row:2;grid-column:1/-1;display:flex;flex-direction:column;align-items:stretch;gap:10px;margin:0}
+.tl-dr .bkc-r>.st{align-self:flex-start}
+.tl-dr .bkc-a{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-start}
+.tl-dr .bkc-a>.ab:first-child{flex:1 1 auto;justify-content:center;min-height:46px;font-size:16px}
+.tl-dr .bkc-a [aria-controls],.tl-dr .bkc-a .ar{display:none!important}
+.tl-dr .bkc-a>button:last-child:has(.ar){display:none!important}
+.tl-dr .cx-more{grid-row:3;grid-column:1/-1;margin:0;display:block!important}
+.tl-dr .bd{border:0;background:none;padding:0}
+.tl-dr .bd-cols{display:grid;grid-template-columns:1fr;gap:12px}
+.tl-dr .bd-g{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px;border-left:1px solid var(--line)!important}
+.tl-dr .bd-g h4{margin:0 0 8px}
+.tl-dr .bd-g dl{display:grid;gap:8px;margin:0}
+.tl-dr .bd-g dl>div{display:grid;grid-template-columns:110px minmax(0,1fr);gap:10px;align-items:start}
+.tl-dr .bd-foot{margin-top:12px;border:1px solid var(--line);border-radius:16px;padding:12px 16px;background:var(--card);display:flex;flex-wrap:wrap;gap:6px 14px}
+body.dr-open{overflow:hidden}
+@media(max-width:700px){
+  .tl-dr-p{top:auto;left:0;right:0;width:100%;height:min(92vh,100%);border-radius:22px 22px 0 0;transform:translateY(102%);box-shadow:0 -20px 60px rgba(0,0,0,.35)}
+  .tl-dr-top{border-radius:22px 22px 0 0;padding-top:18px;position:relative}
+  .tl-dr-grab{display:block;position:absolute;left:50%;top:7px;width:40px;height:4px;margin-left:-20px;border-radius:2px;background:var(--line)}
+  .tl-dr-c{padding-bottom:calc(28px + env(safe-area-inset-bottom))}
+}
+@media (prefers-reduced-motion:reduce){.tl-dr-p,.tl-dr-bg{transition:none}}
+.takebox{scroll-margin-top:84px}
+.mv select{padding:6px 36px 6px 12px!important;min-height:38px;min-width:150px;border-radius:10px;background-position:right 12px center!important}.mv .ab,.mv button{min-height:38px}
+.mv>button{min-height:38px!important;padding:0 16px!important;border-radius:10px!important}
