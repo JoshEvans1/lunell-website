@@ -449,7 +449,7 @@ async function payPage() {
   const box = $('#payBox'); if (!box) return;
   if (!canPay()) { box.innerHTML = '<p class="empty">Ask the owner if you need to see team pay.</p>'; return; }
   box.innerHTML = '<p class="small">Loading…</p>';
-  if (A.loadTeam && !S.staffAll) await A.loadTeam();
+  if (!S.staffAll) { const a = await sb.from('staff').select('*').order('sort').order('created_at'); if (!a.error) S.staffAll = a.data || []; }
   await loadPay();
   S.openSec = S.openSec || {}; S.openSec.tpay = true;
   const ppl = (S.staffAll || []).filter(p => p.active && p.role !== 'developer').map(withPay);
@@ -462,8 +462,8 @@ document.addEventListener('submit', async e => {
   const r = P.payTable ? await sb.from('staff_pay').upsert(Object.assign({ staff_id: id }, row)) : await sb.from('staff').update(row).eq('id', id);
   if (r.error) { m.textContent = 'Couldn’t save: ' + (r.error.message || r.error.code); return; }
   if (P.payTable) P.payMap[id] = Object.assign({ staff_id: id }, row); else { const p = (S.staffAll || []).find(x => x.id === id); if (p) Object.assign(p, row); }
-  P.openPay = P.openPay || {}; P.openPay[id] = true; await payPage();
-  const f2 = document.querySelector('.payf[data-id="' + id + '"] .msg'); if (f2) f2.textContent = 'Saved ✓';
+  P.openPay = P.openPay || {}; P.openPay[id] = false; await payPage();
+  if (window.phToast) phToast('Saved'); else { const f2 = document.querySelector('.payf[data-id="' + id + '"] .msg'); if (f2) f2.textContent = 'Saved ✓'; }
 });
 window.LBP = { draw: () => P.cur && draw(), open, loadFor, badge, settings, settingsRow, staffFields, staffRow, teamPayBox, teamPay, payPage };
 // The diary may have drawn before this file loaded: draw it again with Take payment and stamp cards

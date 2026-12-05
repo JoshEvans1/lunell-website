@@ -20,7 +20,7 @@
 <meta name="theme-color" content="#ead9cc" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#6a5249" media="(prefers-color-scheme: dark)">
 <meta name="color-scheme" content="light dark">
-<link rel="stylesheet" href="style.css?v=20261205q">
+<link rel="stylesheet" href="style.css?v=20261205r">
 <script>
 /* Shows any loading problem on the page (helps with older browsers) */
 (function(){
@@ -177,7 +177,7 @@
 </script>
 <script src="extras.js?v=20261205b" defer></script>
 <script src="qr.js?v=20261203x" defer></script>
-<script src="pay.js?v=20261204s" defer></script>
+<script src="pay.js?v=20261205a" defer></script>
 <script src="grow.js?v=20261205a" defer></script>
 <script src="adbot.js?v=20261204a" defer></script>
 <script>
@@ -1880,6 +1880,155 @@ function wlFit(){const g=document.querySelector('#xBox .wlh'),on=!!g&&!$('#vExtr
   document.body.classList.toggle('wl-fit',on);if(on){if(scrollY)scrollTo(0,0);g.style.setProperty('--fxh',Math.max(300,innerHeight-g.getBoundingClientRect().top-14)+'px')}}
 {const xb=document.getElementById('xBox');if(xb)new MutationObserver(()=>{clearTimeout(window.__wlT);window.__wlT=setTimeout(wlFit,30)}).observe(xb,{childList:true,subtree:true})}
 addEventListener('resize',wlFit);addEventListener('hashchange',()=>setTimeout(wlFit,100));
+
+/* ===== Services + Team: list on the left, one section / person on the right; edits open in pop-ups ===== */
+function phToast(t){let n=document.getElementById('phToast');if(!n){n=document.createElement('div');n.id='phToast';n.className='xtoast';n.setAttribute('role','status');document.body.appendChild(n)}n.textContent=t;n.classList.add('on');clearTimeout(window.__phT);window.__phT=setTimeout(()=>n.classList.remove('on'),2400)}
+function phBuild(box,o){
+  // o: {cls,head,sub,stats,btns,items:[{id,title,hint,ic,el,cls}],sel,extraL:[nodes],extraTop:[nodes],empty}
+  const W=document.createElement('div');W.className='wlh ph '+(o.cls||'');
+  W.innerHTML=`<aside class="fxh-l"><div class="fxh-lh"><b>${esc(o.head)}</b><small>${esc(o.sub)}</small></div>${o.stats?`<div class="fxh-st">${o.stats.map(s=>`<span class="${s[2]||''}"><b>${esc(s[0])}</b><small>${esc(s[1])}</small></span>`).join('')}</div>`:''}${o.btns||''}
+    <div class="fxh-ls">${o.group?`<p class="fxh-g">${esc(o.group)}</p>`:''}${o.items.map(i=>`<button type="button" class="fxh-i${i.cls?' '+i.cls:''}" data-phsel="${esc(i.id)}"><span class="fxh-ic">${i.ic}</span><span class="fxh-t"><b>${i.title}</b><small>${esc(i.hint)}</small></span>${i.pill||''}</button>`).join('')}</div></aside><section class="fxh-r"></section>`;
+  const L=W.querySelector('.fxh-l'),R=W.querySelector('.fxh-r');
+  (o.extraL||[]).forEach(n=>n&&L.appendChild(n));
+  (o.extraTop||[]).forEach(n=>n&&R.appendChild(n));
+  o.items.forEach(i=>{if(i.el){i.el.classList.add('ph-pane');i.el.dataset.ph=i.id;if(i.el.tagName==='DETAILS')i.el.open=true;R.appendChild(i.el)}});
+  if(!o.items.length&&o.empty)R.insertAdjacentHTML('beforeend',o.empty);
+  box.appendChild(W);phShow(W,o.sel);return W;
+}
+function phShow(W,id){W.querySelectorAll('.ph-pane').forEach(p=>p.classList.toggle('on',p.dataset.ph===id));W.querySelectorAll('[data-phsel]').forEach(b=>b.classList.toggle('on',b.dataset.phsel===id));const r=W.querySelector('.fxh-r');if(r)r.scrollTop=0}
+function phFit(){const v=document.querySelector('#vServices:not([hidden]) .ph,#vStaff:not([hidden]) .ph'),on=!!v&&matchMedia('(min-width: 900px) and (min-height: 600px)').matches;
+  document.body.classList.toggle('ph-fit',on);if(on){if(scrollY)scrollTo(0,0);v.style.setProperty('--fxh',Math.max(300,innerHeight-v.getBoundingClientRect().top-14)+'px')}}
+addEventListener('resize',phFit);addEventListener('hashchange',()=>setTimeout(phFit,120));
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('.ph [data-phsel]');if(!b)return;const W=b.closest('.ph');
+  if(W.classList.contains('ph-svc'))S.svSel=b.dataset.phsel;else S.stfSel=b.dataset.phsel;phShow(W,b.dataset.phsel);
+  if(innerWidth<900){const r=W.querySelector('.fxh-r');if(r)scrollTo({top:r.getBoundingClientRect().top+scrollY-70,behavior:'smooth'})}});
+// Services
+document.addEventListener('submit',e=>{if(e.target.classList&&e.target.classList.contains('sed'))window.__svSave=e.target.dataset.id},true);
+function svHub(){
+  const ed=$('#svcEd');if(!ed||ed.querySelector('.ph'))return;
+  const secs=[...ed.querySelectorAll(':scope>details.sset[data-sec^="svc-"]')],st=ed.querySelector(':scope>details.stbox'),add=$('#catAdd');
+  const intro=$('#vServices>p.small');if(intro)intro.hidden=true;
+  const items=secs.map(d=>{const t=d.querySelector('.ss-t'),list=d.querySelectorAll('details.svrow');
+    // header actions: section settings (pop-up) + add service
+    const body=d.querySelector('.ss-b'),tools=body&&body.querySelector('.cat-tools'),addB=body&&body.querySelector('.svadd');
+    const acts=document.createElement('div');acts.className='ph-acts';
+    if(tools){const dp=document.createElement('details');dp.className='ctpop';dp.innerHTML='<summary class="ab ab-ns">'+BK.icon('palette',15)+' Section settings</summary>';dp.appendChild(tools);acts.appendChild(dp)}
+    if(addB)acts.appendChild(addB);
+    if(body)body.insertBefore(acts,body.firstChild);
+    return {id:d.dataset.sec,title:esc(t?t.childNodes[0].textContent.trim():''),hint:(d.querySelector('.ss-h')||{}).textContent||'',ic:(d.querySelector('.ss-ic')||{}).innerHTML||'',el:d}});
+  const all=S.services||[],live=all.filter(s=>s.active).length;
+  if(!S.svSel||!items.some(i=>i.id===S.svSel)){const o=items.find(i=>S.openSec&&S.openSec[i.id]);S.svSel=(o||items[0]||{}).id}
+  // a section that was just opened (new section / moved service) wins
+  if(window.__svOpen&&items.some(i=>i.id===window.__svOpen)){S.svSel=window.__svOpen;window.__svOpen=null}
+  const xl=[];if(add){add.classList.add('ph-addsec');xl.push(add)}
+  if(st){st.classList.add('ph-st');const b=document.createElement('button');b.type='button';b.className='fxh-add ph-stb';b.innerHTML=BK.icon('zap',18)+' Ready-made price lists';b.addEventListener('click',()=>{st.open=true});xl.push(b);xl.push(st)}
+  const W=phBuild(ed,{cls:'ph-svc',head:'Services',sub:'What clients can book. Changes show straight away.',stats:[[all.length,'services'],[live,'bookable'],[all.length-live,'hidden',all.length-live?'bad':'']],
+    btns:`<button type="button" class="fxh-add sx-main" data-phaddsvc>${BK.icon('plus',18)} Add a service</button>`,group:'Sections',items,sel:S.svSel,extraL:xl});
+  if(window.__svSave){const d=ed.querySelector('details.svrow[data-svc="'+window.__svSave+'"]');window.__svSave=null;if(d){d.open=false;S.openSvc[d.dataset.svc]=false}phToast('Saved')}
+  phFit();
+}
+{const _r=renderSvcs;renderSvcs=function(){_r.apply(this,arguments);try{svHub()}catch(e){console.error(e)}}}
+document.addEventListener('click',e=>{if(!e.target.closest)return;
+  if(e.target.closest('[data-phaddsvc]')){const p=document.querySelector('#svcEd .ph-pane.on .svadd')||document.querySelector('#svcEd .svadd');if(p)p.click();return}
+  const ca=e.target.closest('#catAdd');if(ca)window.__svNewSec=true;
+  const mv=e.target.closest('#svcEd [data-catmove],#svcEd [data-catsave]');if(mv){const p=mv.closest('.ph-pane');if(p)window.__svOpen=p.dataset.ph}},true);
+// when a new section is made, select it
+{const _sc=saveCats;saveCats=async function(list,m){const r=await _sc(list,m);if(r&&window.__svNewSec){window.__svNewSec=false;const last=list[list.length-1];if(last)window.__svOpen='svc-'+last.id}return r}}
+// Team
+document.addEventListener('submit',e=>{if(e.target.id==='stfNewForm')window.__stfNew=true},true);
+function stHub(){
+  const box=$('#stfList');if(!box||box.querySelector('.ph')||!can('owner'))return;
+  const ds=[...box.querySelectorAll(':scope>details.sset.stf')],nw=box.querySelector(':scope>details.stfnew'),rq=box.querySelector(':scope>.reqs'),nt=box.querySelector(':scope>p.note'),ch=box.querySelector(':scope>.stfchips');
+  if(ch)ch.remove();const intro=$('#vStaff>p.small');if(intro)intro.hidden=true;
+  const P=S.staffAll||[];
+  const items=ds.map(d=>{const id=(d.dataset.sec||'').replace(/^stf-/,''),p=P.find(x=>x.id===id)||{},sl=S.stfSales&&S.stfSales[id];
+    const ic=d.querySelector('summary .stf-ic');
+    return {id:d.dataset.sec||('lk-'+Math.random()),title:esc(p.name||(d.querySelector('.ss-t')||{}).textContent||''),hint:[p.job_title||(ROLE[p.role]||''),p.active===false?'Inactive':p.takes_bookings?(sl?sl.n+' booked this month':'Bookable online'):'Not bookable'].filter(Boolean).join(' · '),ic:ic?ic.outerHTML:'',el:d,cls:p.active===false?'off':'',
+      pill:d.classList.contains('locked')?'<em class="fxh-on off">Developer</em>':p.user_id?'':'<em class="fxh-on off">No login</em>'}});
+  if(window.__stfNew){window.__stfNew=false;const n=P.slice().sort((a,b)=>(+b.sort||0)-(+a.sort||0))[0];if(n)S.stfSel='stf-'+n.id}
+  if(!S.stfSel||!items.some(i=>i.id===S.stfSel)){const me=items.find(i=>S.me&&i.id==='stf-'+S.me.id);S.stfSel=(me||items[0]||{}).id}
+  const act=P.filter(p=>p.active&&p.role!=='developer'),cap=BK.site&&BK.site.max_staff,mo=Object.keys(S.stfSales||{}).reduce((t,k)=>t+(S.stfSales[k].n||0),0);
+  const xl=[];if(nw){nw.classList.add('ph-new');xl.push(nw)}
+  if(rq)xl.push(rq);if(nt)xl.push(nt);
+  phBuild(box,{cls:'ph-stf',head:'Team',sub:'Who works with you, what they can see and when they work.',stats:[[act.length+(cap&&cap<99?' of '+cap:''),'active'],[act.filter(p=>p.takes_bookings).length,'bookable'],[mo,'booked this month']],
+    btns:nw?`<button type="button" class="fxh-add sx-main" data-phaddstf>${BK.icon('plus',18)} Add a team member</button>`:'',group:'Your team',items,sel:S.stfSel,extraL:xl});
+  phFit();
+}
+{const _rs=renderStaff;renderStaff=function(){if(can('owner'))S.stfOnly='';_rs.apply(this,arguments);try{stHub()}catch(e){console.error(e)}}}
+document.addEventListener('click',e=>{if(!e.target.closest)return;if(e.target.closest('[data-phaddstf]')){const d=document.querySelector('#stfList details.stfnew');if(d)d.open=true}});
+// Pop-ups for <details>: service editor, section settings, ready-made lists, add a team member
+(function(){
+  const P=[['details.svrow','form.sed',d=>'Edit: '+((d.querySelector('.sv-n')||{}).textContent||'service')],['details.ctpop','.cat-tools',d=>'Section settings'],['#vServices details.stbox','.ss-b',()=>'Ready-made price lists'],['#vStaff details.stfnew','.ss-b',()=>'Add a team member'],['#vPay details.sset[data-sec^="pay-"]','.ss-b',d=>'How '+(((d.querySelector('.ss-t')||{}).childNodes||[])[0]||{textContent:''}).textContent.trim()+' is paid']];
+  const isP=d=>d&&d.tagName==='DETAILS'&&P.find(x=>d.matches(x[0]));
+  let bg=null;
+  const close=()=>P.forEach(x=>$$(x[0]+'[open]').forEach(d=>d.open=false));
+  function sync(){const open=P.map(x=>[x,$$(x[0]+'[open]')]).filter(a=>a[1].length);
+    if(!bg){bg=document.createElement('div');bg.className='pf-bg dp-bg';bg.hidden=true;document.body.appendChild(bg);bg.addEventListener('click',close)}
+    const on=open.length>0;bg.hidden=!on;requestAnimationFrame(()=>bg.classList.toggle('on',on));
+    document.body.classList.toggle('pf-open',on||!!document.querySelector('#addForm:not([hidden]),#payForm:not([hidden]),#takeBox:not([hidden]),details.fx-card[open]'));
+    open.forEach(([x,ds])=>ds.forEach(d=>{const b=d.querySelector(':scope>'+x[1])||d.querySelector(x[1]);if(!b)return;b.classList.add('dpop');let h=b.querySelector(':scope>.pf-h');if(!h){h=document.createElement('div');h.className='pf-h';h.innerHTML='<b></b><button type="button" class="pf-x" aria-label="Close">✕</button>';b.insertBefore(h,b.firstChild)}h.querySelector('b').textContent=x[2](d)}))}
+  document.addEventListener('toggle',e=>{const d=e.target;const x=isP(d);if(!x)return;if(d.open)P.forEach(y=>$$(y[0]+'[open]').forEach(o=>{if(o!==d&&!o.contains(d)&&!d.contains(o))o.open=false}));sync()},true);
+  document.addEventListener('click',e=>{const x=e.target.closest&&e.target.closest('.dpop>.pf-h .pf-x');if(x){e.preventDefault();const d=x.closest('details');if(d)d.open=false}});
+  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&bg&&!bg.hidden){const o=P.flatMap(x=>$$(x[0]+'[open]'));const d=o[o.length-1];if(d)d.open=false}});
+  addEventListener('hashchange',close);
+  // renders can leave a pop open (e.g. a new service opens ready to fill in)
+  ['#svcEd','#stfList','#payBox'].forEach(s=>{const el=document.querySelector(s);if(el)new MutationObserver(()=>{clearTimeout(window.__dpT);window.__dpT=setTimeout(sync,20)}).observe(el,{childList:true})});
+})();
+
+/* ===== Settings, slimmed: 23 sections merged into 12. Each merged page keeps its parts under small headings ===== */
+const SET_MG=[
+  ['Your business',[{ids:['plan']},{ids:['biz','soc'],t:'Business details'},{ids:['hrs','rules'],t:'Opening hours & booking rules'}]],
+  ['Your website',[{ids:['look','col','logo'],t:'Look & logo'},{ids:['home','me','svcp'],t:'Website pages'},{ids:['seo','links'],t:'Google & booking links'}]],
+  ['Bookings & payments',[{ids:['noshow','tips'],t:'Payments, deposits & tips'},{ids:['sms','mail'],t:'Texts & emails'}]],
+  ['Selling',[{ids:['vch','shop'],t:'Gift vouchers & shop'}]],
+  ['Keeping clients coming back',[{ids:['loy','refer'],t:'Stamp card & refer a friend'},{ids:['auto','grev'],t:'Messages & Google reviews'}]],
+  ['Moving over',[{ids:['imp']}]]];
+function mergeSettings(){
+  const f=$('#setForm');if(!f||f.querySelector('.mg-h'))return;
+  const get=id=>document.querySelector('#vSettings details.sset[data-sec="'+id+'"]');
+  const M={};
+  SET_MG.forEach(([g,list])=>list.forEach(o=>{
+    if(!o.t)return;const els=o.ids.map(id=>[id,get(id)]).filter(x=>x[1]);if(els.length<2)return;
+    const [hid,host]=els[0],hb=host.querySelector('.ss-b');if(!hb)return;const hints=[];
+    els.forEach(([id,d],i)=>{const t=d.querySelector('.ss-t'),title=t?t.childNodes[0].textContent.trim():'',hint=((d.querySelector('.ss-h')||{}).textContent||'').trim();hints.push(hint);
+      const w=document.createElement('div');w.className='mg-sec';w.innerHTML=`<h3 class="mg-h" data-mg="${esc(id)}"><span>${esc(title)}</span>${hint?`<small>${esc(hint)}</small>`:''}</h3>`;
+      const b=i===0?hb:d.querySelector('.ss-b');if(b)while(b.firstChild)w.appendChild(b.firstChild);
+      hb.appendChild(w);if(i)d.remove();M[id]=hid});
+    const t=host.querySelector('.ss-t');if(t&&t.childNodes[0])t.childNodes[0].textContent=o.t;
+    const hh=host.querySelector('.ss-h');if(hh)hh.textContent=hints.filter(Boolean).slice(0,2).join(' · ');
+    host.classList.add('mg-host')}));
+  window.__mgMap=M;
+  const has=id=>id==='plan'?!!f.querySelector('.pex,.planline'):!!get(id);
+  HUB.length=0;SET_MG.forEach(([g,list])=>HUB.push([g,list.map(o=>o.ids.find(has)).filter(Boolean)]));
+}
+const mgGo=id=>setTimeout(()=>{const x=document.querySelector('#vSettings .mg-h[data-mg="'+id+'"]');if(x&&x.closest('.mg-sec').previousElementSibling)x.scrollIntoView({block:'start',behavior:'smooth'})},80);
+{const _sh=setHub;setHub=function(){try{mergeSettings()}catch(e){console.error(e)}const want=S.setSec,h=(window.__mgMap||{})[want];if(h)S.setSec=h;const r=_sh.apply(this,arguments);if(h&&h!==want)mgGo(want);return r}}
+{const _hs=hubShow;hubShow=function(id,push){const h=(window.__mgMap||{})[id];const r=_hs(h||id,push);if(h&&h!==id)mgGo(id);return r}}
+
+/* ===== Money pages: summary on the left, the detail on the right, like the rest ===== */
+function mxShell(box,cls,head,sub){let W=box.querySelector(':scope>.mx');if(W)return W;W=document.createElement('div');W.className='wlh mx '+cls;W.innerHTML=`<aside class="fxh-l"><div class="fxh-lh"><b>${esc(head)}</b><small>${esc(sub)}</small></div><div class="mx-s"></div></aside><section class="fxh-r"></section>`;box.appendChild(W);return W}
+function inDecor(){const box=$('#inBox');if(!box)return;const ks=box.querySelector('#inOut>.in-ks');if(!ks)return;
+  const W=mxShell(box,'mx-in','How the business is doing','');const L=W.querySelector('.mx-s'),R=W.querySelector('.fxh-r'),hd=box.querySelector('.in-head');
+  if(hd){const sub=hd.querySelector('p.small');if(sub)W.querySelector('.fxh-lh small').textContent=sub.textContent;const tabs=hd.querySelector('.subtabs');if(tabs){tabs.classList.add('mx-per');L.appendChild(tabs)}hd.remove()}
+  L.appendChild(ks);const tips=box.querySelector('#inOut>.in-tips');if(tips)L.appendChild(tips);
+  R.innerHTML='';[...box.querySelectorAll('#inOut>*')].forEach(n=>R.appendChild(n));phFit()}
+function rpDecor(){const box=$('#rpBox'),out=$('#rpOut');if(!box||!out)return;const st=out.querySelector(':scope>.rp-stats');if(!st)return;
+  const W=mxShell(box,'mx-rp','Reports','Everything your accountant needs.');const L=W.querySelector('.mx-s'),R=W.querySelector('.fxh-r');
+  const bar=box.querySelector(':scope>.rp-bar');if(bar)W.querySelector('.fxh-l').insertBefore(bar,L);
+  if(out.parentNode!==R)R.appendChild(out);
+  L.innerHTML='';[...out.children].filter(n=>!n.classList.contains('xcard')).forEach(n=>L.appendChild(n));phFit()}
+function tpDecor(){const box=$('#payBox'),tp=$('#teamPay');if(!box||!tp)return;
+  const top=tp.querySelector(':scope>.tpay-top'),sum=tp.querySelector(':scope>.tp-sum');
+  const W=mxShell(box,'mx-tp','Team pay','What everyone has earned, and how they’re paid.');const L=W.querySelector('.mx-s'),R=W.querySelector('.fxh-r');
+  const tb=box.querySelector(':scope>details.tpaybox');if(tb){tb.open=true;R.appendChild(tb)}
+  const h=box.querySelector(':scope>h3.sec'),ppl=[...box.querySelectorAll(':scope>details.sset[data-sec^="pay-"]'),...box.querySelectorAll(':scope>p.empty')];
+  if(ppl.length){let g=W.querySelector('.mx-ppl');if(!g){g=document.createElement('div');g.className='fxh-ls mx-ppl';g.innerHTML='<p class="fxh-g">How each person is paid</p>';W.querySelector('.fxh-l').appendChild(g)}ppl.forEach(n=>g.appendChild(n))}
+  if(h)h.remove();
+  if(top||sum){L.innerHTML='';if(top)L.appendChild(top);if(sum)L.appendChild(sum)}
+  const intro=$('#vPay>p.small');if(intro)intro.hidden=true;phFit()}
+[['#inBox',inDecor],['#rpBox',rpDecor],['#payBox',tpDecor]].forEach(([s,fn])=>{const el=document.querySelector(s);if(!el)return;const k='__mxT'+s;new MutationObserver(()=>{clearTimeout(window[k]);window[k]=setTimeout(()=>{try{fn()}catch(e){console.error(e)}},30)}).observe(el,{childList:true,subtree:true})});
+{const _pf=phFit;phFit=function(){_pf();const v=document.querySelector('#vInsights:not([hidden]) .mx,#vReports:not([hidden]) .mx,#vPay:not([hidden]) .mx'),on=!!v&&matchMedia('(min-width: 900px) and (min-height: 600px)').matches;
+  document.body.classList.toggle('mx-fit',on);if(on){if(scrollY)scrollTo(0,0);v.style.setProperty('--fxh',Math.max(300,innerHeight-v.getBoundingClientRect().top-14)+'px')}}}
 /* Timeline: an appointment opens in a panel that slides in from the side (a sheet from the bottom on phones) */
 function tlDrawer(){
   let d=document.getElementById('tlDr');let sel=document.querySelector('#dList .tl-sel');
