@@ -9,7 +9,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Lunell">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<script src="app.js?v=20261203x" defer></script>
+<script src="app.js?v=20261205e" defer></script>
 <meta name="robots" content="noindex">
 <title>Diary</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -20,7 +20,7 @@
 <meta name="theme-color" content="#ead9cc" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#6a5249" media="(prefers-color-scheme: dark)">
 <meta name="color-scheme" content="light dark">
-<link rel="stylesheet" href="style.css?v=20261205t">
+<link rel="stylesheet" href="style.css?v=20261205w">
 <script>
 /* Shows any loading problem on the page (helps with older browsers) */
 (function(){
@@ -2111,6 +2111,35 @@ if(/[?&]texts=ok/.test(location.search)){setTimeout(()=>{note('Thanks! Your extr
   br.addEventListener('click',go);br.addEventListener('keydown',e=>{if(e.key==='Enter')go()})}
   const bar=document.querySelector('header.top .bar');if(bar&&!document.getElementById('admSite')){const a=document.createElement('a');a.id='admSite';a.className='adm-site';a.href='index.html';a.target='_blank';a.rel='noopener';a.innerHTML=BK.icon('share',15)+'<span>Website</span>';a.title='Open your website';bar.appendChild(a)}})();
 {const _tps=txPlanStrip;txPlanStrip=function(){_tps();const d=document.querySelector('#vSettings details.sset[data-sec="sms"] .ss-b');if(d&&!d.querySelector('.tx-inl')&&BK.site&&BK.site.plan_name)d.insertAdjacentHTML('afterbegin',`<div class="tx-inl"><span>Running low on texts? Extra texts never expire.</span><button type="button" class="ab ab-ns" data-buytexts>Buy texts</button></div>`)}}
+
+/* ===== The app: one quiet way in for the team (avatar menu), plus a one-off nudge on phones and tablets ===== */
+(function(){
+  const A=()=>window.LBApp||{},isStand=()=>!!A().standalone,touch=()=>!!(A().ios||A().android)||matchMedia('(pointer: coarse)').matches;
+  const on=()=>!window.BK||!BK.feat||BK.feat('app');
+  function pop(){let n=document.getElementById('appPop');
+    if(!n){n=document.createElement('div');n.id='appPop';n.className='fxn';n.setAttribute('role','dialog');n.setAttribute('aria-modal','true');n.hidden=true;document.body.appendChild(n)}
+    const nm=((S.cfg&&S.cfg.business_name)||'Your')+' diary';
+    n.innerHTML=`<div class="pf-h"><b>Get the app</b><button type="button" class="pf-x" aria-label="Close">✕</button></div>
+      <div class="ap-top"><img src="icon-192.png" alt="" width="56" height="56"><div><b>${esc(nm)} on your home screen</b><span>Opens full screen like a normal app, stays signed in, and can ping you when someone books.</span></div></div>
+      ${touch()&&!isStand()?'<div class="ap-steps" id="apSteps"></div>':isStand()?'<p class="ap-ok">✓ You’re already using the app on this device.</p>':`<div class="ap-qr"><div class="ap-code">${window.LBQR?LBQR.svg(location.origin+'/admin.html',190):''}</div><div><b>Scan with your phone’s camera</b><span>It opens your diary on your phone. Then tap <b>Share → Add to Home Screen</b> on iPhone, or <b>⋮ → Install app</b> on Android.</span></div></div>`}
+      <p class="small ap-note">No app store, nothing to pay. Everyone on your team can do the same.</p>`;
+    const st=n.querySelector('#apSteps');if(st&&A().render)A().render(st,true);
+    n.hidden=false;let bg=document.querySelector('.ap-bg');if(!bg){bg=document.createElement('div');bg.className='pf-bg ap-bg';document.body.appendChild(bg);bg.addEventListener('click',close)}bg.hidden=false;requestAnimationFrame(()=>bg.classList.add('on'));document.body.classList.add('pf-open')}
+  function close(){const n=document.getElementById('appPop'),bg=document.querySelector('.ap-bg');if(n)n.hidden=true;if(bg){bg.hidden=true;bg.classList.remove('on')}document.body.classList.toggle('pf-open',!!document.querySelector('.fxn:not([hidden]),details[open]>.dpop'))}
+  document.addEventListener('click',e=>{if(!e.target.closest)return;if(e.target.closest('[data-getapp]')){e.preventDefault();pop();const b=document.getElementById('apNudge');if(b)b.remove();return}if(e.target.closest('#appPop .pf-x')){close();return}
+    if(e.target.closest('#apNudge [data-apno]')){try{localStorage.setItem('bk-admapp-no',Date.now())}catch(x){}const b=document.getElementById('apNudge');if(b)b.remove()}});
+  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&document.querySelector('#appPop:not([hidden])'))close()});
+  // Avatar menu: "Get the app" (not once they're in it)
+  const addItem=()=>{const m=document.querySelector('#admMe .adm-mm');if(!m||m.querySelector('[data-getapp]')||isStand()||!on())return;const a=document.createElement('a');a.href='#';a.setAttribute('role','menuitem');a.dataset.getapp='';a.textContent='Get the app';const ref=m.querySelector('a[href="index.html"]');m.insertBefore(a,ref?ref.nextSibling:null)};
+  new MutationObserver(addItem).observe(document.body,{childList:true});setTimeout(addItem,1500);
+  // One-off nudge in the diary on phones and tablets, from the 3rd visit, until they say not now (60 days) or install
+  function nudge(){if(isStand()||!touch()||!on()||document.getElementById('apNudge'))return;const v=$('#vDiary');if(!v||v.hidden||!document.body.classList.contains('adm-in'))return;
+    let n=0;try{const no=+localStorage.getItem('bk-admapp-no')||0;if(no&&Date.now()-no<60*864e5)return;n=(+sessionStorage.getItem('bk-admapp-s')?0:1)+(+localStorage.getItem('bk-admapp-n')||0);sessionStorage.setItem('bk-admapp-s','1');localStorage.setItem('bk-admapp-n',n)}catch(x){return}
+    if(n<3)return;const d=document.createElement('div');d.id='apNudge';d.className='ap-nudge';
+    d.innerHTML=`<img src="icon-192.png" alt="" width="36" height="36"><span><b>Put the diary on your home screen</b><small>Full screen, one tap away, with booking alerts.</small></span><button type="button" class="ab ab-pay" data-getapp>How</button><button type="button" class="ap-x" data-apno aria-label="Not now">✕</button>`;
+    const host=$('#setupHelp');host?host.parentNode.insertBefore(d,host):v.insertBefore(d,v.firstChild)}
+  addEventListener('hashchange',()=>setTimeout(nudge,600));setTimeout(nudge,2500);
+})();
 /* Timeline: an appointment opens in a panel that slides in from the side (a sheet from the bottom on phones) */
 function tlDrawer(){
   let d=document.getElementById('tlDr');let sel=document.querySelector('#dList .tl-sel');

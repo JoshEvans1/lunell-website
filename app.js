@@ -35,6 +35,7 @@ function APPN() { var c = window.BOOKING_CONFIG || {}, s = window.BK && window.B
   }
   // Clients: a friendly "put us on your home screen" card (booking done page, My bookings). Hidden once installed or dismissed.
   function promo(box) {
+    try { localStorage.setItem("bk-booked", String(Date.now())); } catch (e) {}
     if (!box) return;
     if (standalone) { box.hidden = true; return; }
     try { if (localStorage.getItem("bk-app-no") && Date.now() - +localStorage.getItem("bk-app-no") < 30 * 864e5) { box.hidden = true; return; } } catch (e) {}
@@ -63,5 +64,20 @@ function APPN() { var c = window.BOOKING_CONFIG || {}, s = window.BK && window.B
     a.addEventListener("click", function (e) { e.preventDefault(); render(box, false); panel.hidden = false; });
     panel.addEventListener("click", function (e) { if (e.target === panel || e.target.classList.contains("app-x")) panel.hidden = true; });
     listeners.push(function () { if (!panel.hidden) render(box, false); });
+  });
+
+  // Clients who've booked before, on their phone, back on the home page: one small card, at most every 2 weeks, never in the app
+  document.addEventListener("DOMContentLoaded", function () {
+    if (standalone || !(ios || android) || !document.body.classList.contains("home")) return;
+    var k = function (n) { try { return +localStorage.getItem(n) || 0; } catch (e) { return 0; } };
+    if (!k("bk-booked") || Date.now() - k("bk-app-no") < 30 * 864e5 || Date.now() - k("bk-app-seen") < 14 * 864e5) return;
+    setTimeout(function () {
+      try { localStorage.setItem("bk-app-seen", String(Date.now())); } catch (e) {}
+      var d = document.createElement("div"); d.className = "app-toast"; d.setAttribute("role", "dialog"); d.setAttribute("aria-label", "Get the app");
+      d.innerHTML = '<img src="icon-192.png" alt="" width="40" height="40"><span><b>Book again in one tap</b><small>Add ' + APPN() + ' to your home screen.</small></span><button type="button" class="btn primary app-tg">How</button><button type="button" class="app-tx" aria-label="Not now">×</button>';
+      document.body.appendChild(d); requestAnimationFrame(function () { d.classList.add("on"); });
+      d.querySelector(".app-tx").addEventListener("click", function () { try { localStorage.setItem("bk-app-no", String(Date.now())); } catch (e) {} d.remove(); });
+      d.querySelector(".app-tg").addEventListener("click", function () { d.remove(); var l = document.querySelector(".app-link"); if (l) l.click(); });
+    }, 4000);
   });
 })();
