@@ -20,7 +20,7 @@
 <meta name="theme-color" content="#ead9cc" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#6a5249" media="(prefers-color-scheme: dark)">
 <meta name="color-scheme" content="light dark">
-<link rel="stylesheet" href="style.css?v=20261205j">
+<link rel="stylesheet" href="style.css?v=20261205k">
 <script>
 /* Shows any loading problem on the page (helps with older browsers) */
 (function(){
@@ -1609,9 +1609,53 @@ function apBuild(c,old,b){
   </div>`;
 }
 
+
+/* Diary: fit the screen on tablets and computers (the timeline or list scrolls inside, the page stays put) */
+function dFit(){
+  const v=$('#vDiary'),l=$('#dList');if(!v||!l)return;
+  const busy=['#addForm','#takeBox','#payForm'].some(s=>{const e=$(s);return e&&!e.hidden})||!!document.querySelector('#vDiary .setup-help:not(:empty),#setupHelp>*:not([hidden])');
+  const on=!v.hidden&&!busy&&matchMedia('(min-width: 900px) and (min-height: 600px)').matches;
+  document.body.classList.toggle('d-fit',on);
+  if(on){if(scrollY)window.scrollTo(0,0);l.style.setProperty('--dlh',Math.max(300,innerHeight-l.getBoundingClientRect().top-14)+'px');
+    const n=l.querySelector('.tl-now');if(n&&!l.dataset.nowd){l.dataset.nowd=1;l.scrollTop=Math.max(0,n.offsetTop-120)}}
+}
+{const _rd2=renderDiary;renderDiary=function(){const r=_rd2.apply(this,arguments);try{setTimeout(dFit,0)}catch(e){}return r}}
+addEventListener('resize',dFit);addEventListener('hashchange',()=>setTimeout(dFit,60));
+document.addEventListener('click',()=>setTimeout(dFit,60));
+
+/* Diary list: tap a row to open the same pop-up as the timeline; price + paid on the right */
+function lvDecor(){
+  $$('#dList article.bkc[data-bk]').forEach(a=>{if(a.querySelector('.lv-p'))return;const b=(S.day||[]).find(x=>x.id===a.dataset.bk);if(!b)return;
+    const paid=(S.pay||[]).filter(p=>p.booking_id===b.id&&p.status==='paid').reduce((s,p)=>s+(+p.amount||0),0);
+    const el=document.createElement('div');el.className='lv-p';el.innerHTML=`<b>${esc(price(b.price,svcFrom(b.service_id)))}</b>${paid?`<small class="ok">${esc(money(paid))} paid</small>`:`<small>${esc(dur(b.end_min-b.start_min))}</small>`}`;
+    const r=a.querySelector('.bkc-r');a.insertBefore(el,r)})
+}
+{const _rd3=renderDiary;renderDiary=function(){const r=_rd3.apply(this,arguments);try{lvDecor()}catch(e){console.error(e)}return r}}
+document.addEventListener('click',e=>{if(!e.target.closest)return;const a=e.target.closest('#dList article.bkc[data-bk]');if(!a||a.closest('.tl-sel,#tlDr')||e.target.closest('button,a,select,input,.bkm,.cx-more'))return;S.tlSel=a.dataset.bk;renderDiary()});
+
+/* Pop-up forms: wrap Add booking, Payment link and Take payment in a proper pop-up with a title, ✕ and a dimmed background */
+(function(){
+  const F=[['addForm','Add a booking',()=>{const c=$('#addCancel');if(c)c.click();else $('#addForm').hidden=true}],['payForm','Payment link',()=>{const c=$('#payClose');if(c)c.click();else $('#payForm').hidden=true}],['takeBox','Take payment',()=>{const c=document.querySelector('#takeBox [data-tpclose]');if(c)c.click();else{$('#takeBox').hidden=true;document.body.classList.remove('tp-open')}}]];
+  let bg=null;
+  function head(el,t){let h=el.querySelector(':scope>.pf-h');if(!h){h=document.createElement('div');h.className='pf-h';h.innerHTML='<b></b><button type="button" class="pf-x" aria-label="Close">✕</button>';el.insertBefore(h,el.firstChild)}h.querySelector('b').textContent=t}
+  function sync(){
+    const open=F.filter(([id])=>{const e=document.getElementById(id);return e&&!e.hidden});
+    if(!bg){bg=document.createElement('div');bg.className='pf-bg';bg.hidden=true;document.body.appendChild(bg);bg.addEventListener('click',closeAll)}
+    open.forEach(([id,t])=>head(document.getElementById(id),t));
+    const on=open.length>0;bg.hidden=!on;requestAnimationFrame(()=>bg.classList.toggle('on',on));document.body.classList.toggle('pf-open',on);
+    if(on){const e=document.getElementById(open[open.length-1][0]);const f=e.querySelector('input:not([type=hidden]):not([type=checkbox]),select');if(f&&!e.dataset.fo){e.dataset.fo=1;setTimeout(()=>{try{f.focus({preventScroll:true})}catch(x){}},60)}}
+    F.forEach(([id])=>{const e=document.getElementById(id);if(e&&e.hidden)delete e.dataset.fo});
+  }
+  function closeAll(){F.forEach(([id,,close])=>{const e=document.getElementById(id);if(e&&!e.hidden)close()});setTimeout(sync,0)}
+  F.forEach(([id])=>{const e=document.getElementById(id);if(e)new MutationObserver(sync).observe(e,{attributes:true,attributeFilter:['hidden']})});
+  document.addEventListener('click',e=>{const x=e.target.closest&&e.target.closest('.pf-x');if(x){const box=x.closest('#addForm,#payForm,#takeBox');const it=F.find(f=>f[0]===box.id);if(it)it[2]();setTimeout(sync,0)}});
+  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&document.body.classList.contains('pf-open'))closeAll()});
+  sync();
+})();
 /* Timeline: an appointment opens in a panel that slides in from the side (a sheet from the bottom on phones) */
 function tlDrawer(){
-  let d=document.getElementById('tlDr');const sel=document.querySelector('#dList .tl-sel');
+  let d=document.getElementById('tlDr');let sel=document.querySelector('#dList .tl-sel');
+  if(!sel&&S.tlSel){const art=document.querySelector('#dList article.bkc[data-bk="'+S.tlSel+'"]');if(art){sel=document.createElement('div');sel.className='bkl tl-sel';sel.appendChild(art.cloneNode(true))}}
   if(!sel){if(d&&d.classList.contains('on')){d.classList.remove('on');document.body.classList.remove('dr-open');setTimeout(()=>{if(!d.classList.contains('on'))d.hidden=true},260)}return}
   if(!d){d=document.createElement('div');d.id='tlDr';d.className='tl-dr';d.hidden=true;
     d.innerHTML='<div class="tl-dr-bg" data-drx></div><aside class="tl-dr-p" role="dialog" aria-label="Appointment details"><div class="tl-dr-top"><span class="tl-dr-grab" aria-hidden="true"></span><b id="tlDrH">Appointment</b><button type="button" class="tl-dr-x" data-drx aria-label="Close">✕</button></div><div class="tl-dr-c"></div></aside>';
