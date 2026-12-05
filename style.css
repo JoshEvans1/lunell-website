@@ -2013,3 +2013,61 @@ html[data-theme=dark] .ap-k-cancel{background:#3a201d;border-color:#6e3029;color
 #cList .cx-tg .ar{display:inline-block;transform:none!important}
 .ap-name:disabled{cursor:default;text-decoration:none!important;opacity:1}
 #clDr .ap-acts{grid-template-columns:1fr!important}#clDr .ap-a.ap-pri{flex-direction:row!important;align-items:center!important;min-height:58px;justify-content:center!important}
+
+/* Clients: the list scrolls with the page (no box-inside-a-box scrolling); bookings expand under the row again */
+@media(min-width:900px){#vClients.cl-many .cl-ls{position:static;max-height:none}#vClients.cl-many .cl-lsb{overflow:visible;max-height:none}}
+#cList tr.cr{cursor:default}#cList tr.cr:hover td{background:none}
+#cList .client .bd-cols{display:grid!important;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr))!important;gap:10px}
+#cList .client .bd-g{border:1px solid var(--line)!important;border-radius:14px;padding:12px 14px}
+#cList .client .bd-g dl>div{display:grid;grid-template-columns:92px minmax(0,1fr);gap:8px}
+#cList .client .bd-g dd{overflow-wrap:normal;word-break:normal}
+
+/* ===== Clients page v2: fits the screen, only the client list (and a long booking history) scrolls ===== */
+@media(min-width:900px){
+  #vClients.cl-many #cList{height:var(--clh,calc(100vh - 220px));grid-template-rows:minmax(0,1fr);overflow:hidden}
+  #vClients.cl-many .cl-ls{position:static!important;max-height:none!important;height:100%;display:flex;flex-direction:column;min-height:0}
+  #vClients.cl-many .cl-lsb{flex:1;min-height:0;overflow-y:auto!important;max-height:none!important;scrollbar-width:thin}
+  #vClients.cl-many #cList>article.client.on{grid-row:1;height:100%;min-height:0;display:flex;flex-direction:column;overflow:hidden}
+  #vClients.cl-many #cList>article.client.on>.cl-h{flex:none}
+  #vClients.cl-many #cList>article.client.on>.cl-body{flex:1;min-height:0;overflow-y:auto;scrollbar-width:thin;padding-bottom:14px}
+  #vClients.cl-many #cList>.mgnote{position:absolute;z-index:5;right:40px;top:10px}
+  body.cl-fit{overflow:hidden}
+}
+.cl-body>*{margin:12px 14px 0}
+/* bookings as cards */
+#cList .client details.cbk{border:0;background:none;margin:12px 14px 0}
+#cList .client details.cbk>summary{padding:4px 2px 8px;font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--mute)}
+#cList .client details.cbk>summary:before{display:none}
+#cList .client details.cbk>summary b{font-weight:700}
+#cList .client details.cbk>summary .small{text-transform:none;letter-spacing:0;font-weight:400}
+#cList .client .ctable,#cList .client .ctable tbody{display:block}
+#cList .client .ctable thead{display:none}
+#cList .client .ctable tr.cr{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;grid-template-areas:"d s p st";align-items:center;gap:4px 14px;padding:12px 14px;margin:0 0 8px;background:var(--card);border:1px solid var(--line);border-radius:16px;cursor:pointer;transition:border-color .15s,box-shadow .15s}
+#cList .client .ctable tr.cr:hover{border-color:var(--accent-strong)}
+#cList .client .ctable tr.cr.open{border-color:var(--accent-strong);border-radius:16px 16px 0 0;margin-bottom:0;box-shadow:0 10px 24px -20px rgba(0,0,0,.4)}
+#cList .client .ctable tr.cr td{display:block;padding:0;border:0;width:auto}
+#cList .client .ctable tr.cr td::before{display:none!important}
+#cList .client .ctable td.cd{grid-area:d;display:grid!important;grid-template-columns:auto auto;align-items:center;gap:0 10px}
+#cList .client .ctable td.cd .cx-tg{display:none}
+#cList .client .ctable td.cd .dt{font-size:15px;font-weight:600}
+#cList .client .ctable td.cd .sub{grid-column:1/-1;font-size:13px}
+#cList .client .ctable td[data-l=Service]{grid-area:s;font-weight:500}
+#cList .client .ctable td[data-l=Price]{grid-area:p;text-align:right;font-weight:600}
+#cList .client .ctable td[data-l=Paid]{display:none}
+#cList .client .ctable td[data-l=Status]{grid-area:st}
+#cList .client .ctable tr.cr .pdx{display:block;font-size:12px;color:#2f7a3d;font-weight:500}
+#cList .client .ctable tr.cx-more{display:block;margin:0 0 8px;background:var(--card);border:1px solid var(--accent-strong);border-top:0;border-radius:0 0 16px 16px}
+#cList .client .ctable tr.cx-more[hidden]{display:none}
+#cList .client .ctable tr.cx-more>td{display:block;padding:0 12px 12px;border:0}
+#cList .client .ctable tr.cancelled{opacity:.7}
+@media(max-width:600px){#cList .client .ctable tr.cr{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"d st" "s p"}}
+#cList .client .ctable tr.cr td[data-l=Paid]{display:none}
+#cList .client .ctable tr.cx-more>td,#cList .client .ctable tr.cx-more .bd{background:none!important}
+html:has(body.cl-fit){overflow:hidden}
+@media(min-width:900px){
+  #vClients.cl-many #cList>article.client.on>.cl-h{padding:14px 18px;row-gap:4px}
+  #vClients.cl-many #cList .client .cl-avb{width:52px;height:52px;font-size:18px}
+  #vClients.cl-many #cList .client .cl-st{margin-top:6px}
+  #vClients.cl-many #cList .client .cl-st span{padding:7px 10px}
+  #vClients.cl-many #cList .client .cl-st span b{font-size:17px}
+}

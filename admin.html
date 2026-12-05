@@ -20,7 +20,7 @@
 <meta name="theme-color" content="#ead9cc" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#6a5249" media="(prefers-color-scheme: dark)">
 <meta name="color-scheme" content="light dark">
-<link rel="stylesheet" href="style.css?v=20261205h">
+<link rel="stylesheet" href="style.css?v=20261205i">
 <script>
 /* Shows any loading problem on the page (helps with older browsers) */
 (function(){
@@ -112,7 +112,7 @@
       <div class="cbtns"><button class="primary">Search</button></div>
     </form>
     <div class="subtabs cfil" role="group" aria-label="Show"><button type="button" data-cf="all" aria-pressed="true">All clients</button><button type="button" data-cf="upcoming" aria-pressed="false">Upcoming</button><button type="button" data-cf="cancelled" aria-pressed="false">Cancelled</button></div>
-    <p class="small">Pick a client to see their visits, notes and bookings. Tap <b>▸</b> on a booking for the full details. <a href="#settings" data-shgo="imp" class="link">Moving from another app? Import your clients →</a></p>
+    <p class="small">Pick a client to see their visits, notes and bookings. Tap a booking for the full details. <a href="#settings" data-shgo="imp" class="link">Moving from another app? Import your clients →</a></p>
     <div id="cList"></div>
   </section>
 
@@ -1015,7 +1015,7 @@ function clDress(a){
   a.querySelectorAll('.cl-st span').forEach(s=>{const b=s.querySelector('b');if(!b)return;const rest=s.textContent.replace(b.textContent,'').trim();s.innerHTML=`<b>${esc(b.textContent)}</b><small>${esc(rest)}</small>`;if(/no-show/.test(rest)&&b.textContent!=='0')s.classList.add('cl-bad');if(/cancelled/.test(rest)&&b.textContent==='0')s.classList.add('cl-zero')});
   const cb=a.querySelector('details.cbk');if(cb)cb.open=true;
 }
-function clPick(i,push){
+function clPick(i,push){setTimeout(clFit,0);
   const arts=$$('#cList > article.client');S.clSel=i;
   arts.forEach((a,k)=>a.classList.toggle('on',k===i));
   $$('#clLs .cl-i').forEach(b=>{const on=+b.dataset.ci===i;b.classList.toggle('on',on);b.setAttribute('aria-current',on?'true':'false')});
@@ -1024,37 +1024,16 @@ function clPick(i,push){
   else if(i!=null&&push){const a=arts[i];if(a&&a.getBoundingClientRect().top<80)window.scrollTo({top:Math.max(0,$('#cList').getBoundingClientRect().top+scrollY-90)})}
 }
 
-/* Clients: tap a booking to see it in the same pop-up as the diary (actions live in the diary) */
-function clBkOpen(id){
-  const rows=(S.lastClients&&S.lastClients[0])||[],b=rows.find(x=>x.id===id);if(!b)return;
-  const pays=(S.lastClients&&S.lastClients[1])||[],det=document.getElementById('cx-'+id);
-  let d=document.getElementById('clDr');
-  if(!d){d=document.createElement('div');d.id='clDr';d.className='tl-dr';d.hidden=true;
-    d.innerHTML='<div class="tl-dr-bg" data-clx></div><aside class="tl-dr-p" role="dialog" aria-label="Booking details"><div class="tl-dr-top"><span class="tl-dr-grab" aria-hidden="true"></span><b id="clDrH">Booking</b><button type="button" class="tl-dr-x" data-clx aria-label="Close">✕</button></div><div class="tl-dr-c"></div></aside>';
-    document.body.appendChild(d)}
-  d.querySelector('#clDrH').textContent=longDate(b.date);
-  const c=d.querySelector('.tl-dr-c'),keepPay=S.pay;S.pay=pays;
-  const old=document.createElement('div');old.innerHTML=det?det.innerHTML:'';
-  old.querySelectorAll('[data-pay],[data-take],[data-st],[data-cancel]').forEach(x=>x.remove());
-  try{apBuild(c,old,b)}finally{S.pay=keepPay}
-  const today=localNow(S.cfg.timezone).date,acts=c.querySelector('.ap-acts')||(()=>{const a=document.createElement('div');a.className='ap-acts';c.querySelector('.ap-when').after(a);return a})();
-  acts.innerHTML=`<button type="button" class="ap-a ap-pri" data-clgo="${esc(b.date)}" data-clbk="${esc(b.id)}"><i class="ap-ic">${BK.icon('calendar',18)}</i><span><b>Open in the diary</b><small>${b.status==='booked'&&b.date>=today?'Take payment, mark done, move or cancel':'See the day it was on'}</small></span></button>`;
-  c.querySelectorAll('.ap-qk [data-cprof]').forEach(x=>x.remove());
-  c.querySelectorAll('.ap-name').forEach(x=>{x.removeAttribute('data-cprof');x.disabled=true});
-  if(d.hidden){d.hidden=false;requestAnimationFrame(()=>requestAnimationFrame(()=>d.classList.add('on')))}else d.classList.add('on');
-  document.body.classList.add('dr-open');
+
+/* Clients v2: fit the screen on bigger screens, wrap the client's body so it can scroll on its own, tidy bookings into cards */
+function clFit(){const v=$('#vClients'),l=$('#cList');if(!v||!l)return;const on=!v.hidden&&v.classList.contains('cl-many')&&matchMedia('(min-width: 900px)').matches;document.body.classList.toggle('cl-fit',on);if(on){window.scrollTo(0,0);l.style.setProperty('--clh',Math.max(320,innerHeight-l.getBoundingClientRect().top-16)+'px')}}
+function clCards(a){
+  if(!a.querySelector(':scope>.cl-body')){const bd=document.createElement('div');bd.className='cl-body';[...a.children].filter(x=>!x.classList.contains('cl-h')).forEach(x=>bd.appendChild(x));a.appendChild(bd)}
+  a.querySelectorAll('tr.cr').forEach(r=>{if(r.dataset.cc)return;r.dataset.cc=1;const pd=r.querySelector('td[data-l=Paid] .pd'),pr=r.querySelector('td[data-l=Price]');if(pd&&pr)pr.insertAdjacentHTML('beforeend',`<span class="pdx">${esc(pd.textContent.trim())} paid</span>`)});
 }
-function clBkClose(){const d=document.getElementById('clDr');if(!d||d.hidden)return;d.classList.remove('on');document.body.classList.remove('dr-open');setTimeout(()=>{if(!d.classList.contains('on'))d.hidden=true},260)}
-document.addEventListener('click',e=>{
-  if(!e.target.closest)return;
-  if(e.target.closest('[data-clx]')){clBkClose();return}
-  const g=e.target.closest('[data-clgo]');if(g){clBkClose();diaryDate=g.dataset.clgo;S.tlSel=g.dataset.clbk;location.hash='#diary';return}
-  const t=e.target.closest('#cList .cx-tg');if(t){e.preventDefault();e.stopImmediatePropagation();const id=(t.getAttribute('aria-controls')||'').replace(/^cx-/,'');clBkOpen(id);return}
-  const r=e.target.closest('#cList tr.cr');if(r&&!e.target.closest('a,button,input,select')){const tg=r.querySelector('.cx-tg');if(tg){const id=(tg.getAttribute('aria-controls')||'').replace(/^cx-/,'');clBkOpen(id)}}
-},true);
-document.addEventListener('keydown',e=>{if(e.key==='Escape')clBkClose()});
-addEventListener('hashchange',clBkClose);
-{const _rc=renderClients;renderClients=function(){const r=_rc.apply(this,arguments);try{clHub()}catch(e){console.error(e)}return r}}
+document.addEventListener('click',e=>{const r=e.target.closest&&e.target.closest('#cList .client tr.cr');if(!r||e.target.closest('a,input,select,.cx-tg,[data-cgo]'))return;const tg=r.querySelector('.cx-tg');if(tg){tg.click();r.classList.toggle('open',tg.getAttribute('aria-expanded')==='true')}});
+addEventListener('resize',clFit);addEventListener('hashchange',()=>setTimeout(clFit,80));
+{const _rc=renderClients;renderClients=function(){const r=_rc.apply(this,arguments);try{clHub();$$('#cList > article.client').forEach(clCards);clFit()}catch(e){console.error(e)}return r}}
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#clLs .cl-i');if(b){clPick(+b.dataset.ci,true);return}
   if(e.target.closest&&e.target.closest('#clBack')){if(history.state&&history.state.cl!=null)history.back();else clPick(null,false)}});
 document.addEventListener('input',e=>{if(e.target.id!=='clQ')return;const q=e.target.value.trim().toLowerCase();let n=0;$$('#clLs .cl-i').forEach(b=>{const ok=!q||b.dataset.q.includes(q)||b.dataset.q.replace(/\s/g,'').includes(q.replace(/\s/g,''));b.hidden=!ok;if(ok)n++});$('#clN').textContent=n+' client'+(n===1?'':'s')});
