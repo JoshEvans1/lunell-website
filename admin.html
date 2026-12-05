@@ -1937,7 +1937,7 @@ document.addEventListener('click',e=>{if(!e.target.closest)return;
 // Team
 document.addEventListener('submit',e=>{if(e.target.id==='stfNewForm')window.__stfNew=true},true);
 function stHub(){
-  const box=$('#stfList');if(!box||box.querySelector('.ph')||!can('owner'))return;
+  const box=$('#stfList');if(!box||box.querySelector('.ph'))return;
   const ds=[...box.querySelectorAll(':scope>details.sset.stf')],nw=box.querySelector(':scope>details.stfnew'),rq=box.querySelector(':scope>.reqs'),nt=box.querySelector(':scope>p.note'),ch=box.querySelector(':scope>.stfchips');
   if(ch)ch.remove();const intro=$('#vStaff>p.small');if(intro)intro.hidden=true;
   const P=S.staffAll||[];

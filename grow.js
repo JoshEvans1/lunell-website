@@ -99,7 +99,7 @@ function settings(sec) {
   if (feat('shop')) out.push(sec('shop', '🛍', 'Shop', c.shop_on ? 'On your website · clients pay online and collect' : 'Off · sell aftercare and products online', `
     <label class="dv-tg"><input type="checkbox" data-cfg="shop_on"${c.shop_on ? ' checked' : ''}><span class="dv-sw" aria-hidden="true"></span> Show a Shop page on my website</label>
     <label style="margin-top:10px"><span>Note on the shop page</span><input data-cfg="shop_note" data-txt maxlength="200" value="${esc(c.shop_note || '')}"></label>
-    <p class="small" style="margin:8px 0 0">Add your products on the <a href="#extras" data-gshoptab>Extras tab → Shop</a>. Clients pay by card online and collect in person; paid orders show in the diary next to their appointment.${feat('payments') || feat('take_payments') ? '' : ' Card payments need to be switched on first.'}</p>`));
+    <p class="small" style="margin:8px 0 0">Add your products on the <a href="#extras-shop">Sell → Shop</a> page. Clients pay by card online and collect in person; paid orders show in the diary next to their appointment.${feat('payments') || feat('take_payments') ? '' : ' Card payments need to be switched on first.'}</p>`));
   return out.join('');
 }
 
@@ -199,7 +199,7 @@ async function insights() {
   const lapsed = Object.keys(last).filter(k => last[k] < addDays(today, -56) && last[k] >= addDays(today, -365)).length;
   // Tips
   const tips = [];
-  if (quietest && busiest && quietest[1] < busiest[1] * 0.8) tips.push(['calendar', `${DAYL[quietest[0]]} are your quietest day`, feat('offers') ? 'Fill them with a gap offer: tap <b>Offer</b> on a free slot in the diary, or send an offer to clients from Extras → Offers.' : 'Try a small midweek discount, or post your free slots on social media.', feat('offers') ? '#extras' : '']);
+  if (quietest && busiest && quietest[1] < busiest[1] * 0.8) tips.push(['calendar', `${DAYL[quietest[0]]} are your quietest day`, feat('offers') ? 'Fill them with a gap offer: tap <b>Offer</b> on a free slot in the diary, or send an offer to clients from Sell → Offers.' : 'Try a small midweek discount, or post your free slots on social media.', feat('offers') ? '#extras' : '']);
   if (lapsed) tips.push(['users', `${lapsed} client${lapsed === 1 ? ' hasn’t' : 's haven’t'} been back in 8 weeks`, S.cfg.miss_on ? '“We miss you” messages are on, so they’ll get a nudge automatically.' : 'Switch on <b>“We miss you” messages</b> and they’ll get a friendly nudge with a link to book.', S.cfg.miss_on ? '' : '#settings']);
   if (C.rb < 55 && C.n >= 10) tips.push(['repeat', `Only ${C.rb}% of clients rebook within 8 weeks`, 'Ask “shall we book your next one?” before they leave. Busy salons aim for 60% or more.' + (feat('rebooking') ? ' “Time to rebook” texts help too.' : ''), '']);
   if (C.nsr >= 4 && feat('noshow') && (S.cfg.noshow_mode || 'off') === 'off') tips.push(['shield', `${C.nsr}% of bookings were no-shows`, `That’s about ${money(Math.round(C.L.filter(b => b.status === 'no_show').reduce((t, b) => t + (+b.price || 0), 0)))} missed. Turn on <b>No-show protection</b> so new clients save a card.`, '#settings']);
