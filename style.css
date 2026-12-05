@@ -2737,3 +2737,24 @@ details[open]>.ss-b.dpop form.payf{grid-template-columns:1fr!important}.dpop .st
 #setupHelp .sh .sh-l li{display:flex;align-items:center;gap:12px}#setupHelp .sh .sh-l li>div{flex:1;min-width:0}
 @media(max-width:699px){#setupHelp.sh-open>.sh{left:0;right:0;top:auto;bottom:0;transform:none;width:auto;max-height:92vh;border-radius:22px 22px 0 0;padding-bottom:calc(22px + env(safe-area-inset-bottom))}.shb{flex-wrap:wrap}.shb-a{width:100%}.shb-a>*{flex:1;justify-content:center}}
 #devBox:has(>.ph){max-width:none}.ph-dev .dvx-save{position:static!important;margin:0!important;display:grid;gap:6px;padding:12px!important;border-radius:16px!important;width:auto!important}.ph-dev .dvx-save .primary{min-height:48px;border-radius:14px}.ph-dev .dv-tbl-w{overflow-x:auto}
+.ph .fxh-r{display:block!important}.ph details.ph-pane{height:auto!important;max-height:none!important;overflow:visible!important;min-height:0!important}
+/* ===== Settings: fixed heading + search, plan strip, texts pop-up ===== */
+@media(min-width:900px){
+  #vSettings.hub>.hub-nav{overflow:auto;padding-top:0}
+  #vSettings.hub .hub-h{position:sticky;top:0;z-index:3;background:var(--bg);padding:2px 0 12px;margin-bottom:-6px}
+}
+.hub-plan{display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid var(--line);border-radius:14px;background:var(--card)}
+.hp-t{flex:1;min-width:0;display:grid;line-height:1.25}.hp-t small{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--mute)}.hp-t b{font-size:15px}
+.hp-tx{font-size:12px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hp-a{flex:none;display:flex;gap:6px}.hp-a .ab{min-height:34px;border-radius:10px;padding:0 10px;font-size:13px;display:inline-flex;align-items:center;gap:5px;text-decoration:none}
+.txp{padding-top:84px!important}
+.tx-now{display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--line);border-radius:14px;background:var(--card);overflow:hidden}
+.tx-now>div{display:grid;padding:12px 14px}.tx-now>div+div{border-left:1px solid var(--line)}.tx-now small{font-size:12px;color:var(--mute)}.tx-now b{font-size:24px}.tx-now span{font-size:12px;color:var(--mute)}
+.tx-packs{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tx-pk{position:relative;display:grid;justify-items:center;gap:2px;padding:20px 12px 16px;border:1.5px solid var(--line);border-radius:18px;background:var(--card);color:var(--ink);cursor:pointer;font:inherit;transition:border-color .15s,transform .15s}
+.tx-pk:hover{border-color:var(--accent-strong);transform:translateY(-1px)}.tx-pk:disabled{opacity:.6;cursor:wait}
+.tx-pk b{font-size:34px;line-height:1}.tx-pk span{font-size:13px;color:var(--mute)}.tx-pk strong{margin-top:8px;font-size:20px}.tx-pk small{font-size:12px;color:var(--mute)}
+.tx-pk.best{border-color:var(--accent-strong)}.tx-pk em{position:absolute;top:-10px;font-style:normal;font-size:11px;font-weight:700;padding:3px 10px;border-radius:99px;background:var(--accent-strong);color:var(--accent-ink,#fff)}
+.tx-note{margin:0;text-align:center}
+body.adm-in header.top .adminbrand{cursor:pointer}body.adm-in header.top .adminbrand:hover .bkl{opacity:.75}.adm-site{display:none}body.adm-in .adm-site{order:3;display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:0 12px;border-radius:99px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:600 13.5px var(--f-body);text-decoration:none;margin-left:auto;white-space:nowrap}body.adm-in .adm-site:hover{border-color:var(--accent-strong)}body.adm-in:has(.adm-site) header.top .themetg{margin-left:8px!important}@media(max-width:899px){body.adm-in .adm-site span{display:none}body.adm-in .adm-site{padding:0 10px}}@media(max-width:600px){body.has-adbot .adm-site{display:none!important}}#vSettings.hub .hub-h{background:color-mix(in srgb,var(--bg) 90%,transparent);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}.tx-inl{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 16px;padding:10px 12px;border-radius:12px;background:var(--panel);font-size:13.5px}.tx-inl .ab{min-height:36px;border-radius:10px}
+body.adm-in header.top .themetg{order:4!important}body.adm-in .adm-me{order:5}

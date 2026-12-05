@@ -20,7 +20,7 @@
 <meta name="theme-color" content="#ead9cc" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#6a5249" media="(prefers-color-scheme: dark)">
 <meta name="color-scheme" content="light dark">
-<link rel="stylesheet" href="style.css?v=20261205s">
+<link rel="stylesheet" href="style.css?v=20261205t">
 <script>
 /* Shows any loading problem on the page (helps with older browsers) */
 (function(){
@@ -1857,7 +1857,7 @@ function fxDecor(){const box=$('#xBox');if(!box)return;
   const on=!!document.querySelector('#xBox .fx-grid')&&!!document.querySelector('#xBox form[data-xf="tmplnew"],#xBox .fxh')&&!$('#vExtras').hidden&&matchMedia('(min-width: 900px) and (min-height: 600px)').matches;
   document.body.classList.toggle('fx-fit',on);
   if(on){if(scrollY)scrollTo(0,0);const g=$('#xBox .fxh')||$('#xBox .fx-grid');if(g)g.style.setProperty('--fxh',Math.max(300,innerHeight-g.getBoundingClientRect().top-14)+'px')}}
-{const xb=document.getElementById('xBox');if(xb)new MutationObserver(()=>{clearTimeout(window.__fxT);window.__fxT=setTimeout(fxDecor,30)}).observe(xb,{childList:true,subtree:true})}
+{const xb=document.getElementById('xBox');if(xb)new MutationObserver(()=>{if(window.__fxB)return;window.__fxB=1;try{fxDecor()}catch(e){console.error(e)}finally{window.__fxB=0}}).observe(xb,{childList:true,subtree:true})}
 addEventListener('resize',fxDecor);addEventListener('hashchange',()=>setTimeout(fxDecor,100));
 
 /* Settings: Google reviews + Gift vouchers live here now. Voucher amounts are picked, not typed */
@@ -1878,7 +1878,7 @@ addEventListener('hashchange',goGoogle);goGoogle();
 /* Waiting list fits the screen on bigger screens, like Forms */
 function wlFit(){const g=document.querySelector('#xBox .wlh'),on=!!g&&!$('#vExtras').hidden&&matchMedia('(min-width: 900px) and (min-height: 600px)').matches;
   document.body.classList.toggle('wl-fit',on);if(on){if(scrollY)scrollTo(0,0);g.style.setProperty('--fxh',Math.max(300,innerHeight-g.getBoundingClientRect().top-14)+'px')}}
-{const xb=document.getElementById('xBox');if(xb)new MutationObserver(()=>{clearTimeout(window.__wlT);window.__wlT=setTimeout(wlFit,30)}).observe(xb,{childList:true,subtree:true})}
+{const xb=document.getElementById('xBox');if(xb)new MutationObserver(()=>{try{wlFit()}catch(e){console.error(e)}}).observe(xb,{childList:true,subtree:true})}
 addEventListener('resize',wlFit);addEventListener('hashchange',()=>setTimeout(wlFit,100));
 
 /* ===== Services + Team: list on the left, one section / person on the right; edits open in pop-ups ===== */
@@ -1972,12 +1972,12 @@ document.addEventListener('click',e=>{if(!e.target.closest)return;if(e.target.cl
   document.addEventListener('keydown',e=>{if(e.key==='Escape'&&bg&&!bg.hidden){const o=P.flatMap(x=>$$(x[0]+'[open]'));const d=o[o.length-1];if(d)d.open=false}});
   addEventListener('hashchange',close);
   // renders can leave a pop open (e.g. a new service opens ready to fill in)
-  ['#svcEd','#stfList','#payBox'].forEach(s=>{const el=document.querySelector(s);if(el)new MutationObserver(()=>{clearTimeout(window.__dpT);window.__dpT=setTimeout(sync,20)}).observe(el,{childList:true})});
+  ['#svcEd','#stfList','#payBox'].forEach(s=>{const el=document.querySelector(s);if(el)new MutationObserver(()=>{try{sync()}catch(e){console.error(e)}}).observe(el,{childList:true})});
 })();
 
 /* ===== Settings, slimmed: 23 sections merged into 12. Each merged page keeps its parts under small headings ===== */
 const SET_MG=[
-  ['Your business',[{ids:['plan']},{ids:['biz','soc'],t:'Business details'},{ids:['hrs','rules'],t:'Opening hours & booking rules'}]],
+  ['Your business',[{ids:['biz','soc'],t:'Business details'},{ids:['hrs','rules'],t:'Opening hours & booking rules'}]],
   ['Your website',[{ids:['look','col','logo'],t:'Look & logo'},{ids:['home','me','svcp'],t:'Website pages'},{ids:['seo','links'],t:'Google & booking links'}]],
   ['Bookings & payments',[{ids:['noshow','tips'],t:'Payments, deposits & tips'},{ids:['sms','mail'],t:'Texts & emails'}]],
   ['Selling',[{ids:['vch','shop'],t:'Gift vouchers & shop'}]],
@@ -2002,7 +2002,7 @@ function mergeSettings(){
   HUB.length=0;SET_MG.forEach(([g,list])=>HUB.push([g,list.map(o=>o.ids.find(has)).filter(Boolean)]));
 }
 const mgGo=id=>setTimeout(()=>{const x=document.querySelector('#vSettings .mg-h[data-mg="'+id+'"]');if(x&&x.closest('.mg-sec').previousElementSibling)x.scrollIntoView({block:'start',behavior:'smooth'})},80);
-{const _sh=setHub;setHub=function(){try{mergeSettings()}catch(e){console.error(e)}const want=S.setSec,h=(window.__mgMap||{})[want];if(h)S.setSec=h;const r=_sh.apply(this,arguments);if(h&&h!==want)mgGo(want);return r}}
+{const _sh=setHub;setHub=function(){try{mergeSettings();const pl=document.querySelector('#setForm>.pex,#setForm>.planline');if(pl)pl.remove()}catch(e){console.error(e)}const want=S.setSec,h=(window.__mgMap||{})[want];if(h)S.setSec=h;const r=_sh.apply(this,arguments);try{txPlanStrip()}catch(e){console.error(e)}if(h&&h!==want)mgGo(want);return r}}
 {const _hs=hubShow;hubShow=function(id,push){const h=(window.__mgMap||{})[id];const r=_hs(h||id,push);if(h&&h!==id)mgGo(id);return r}}
 
 /* ===== Money pages: summary on the left, the detail on the right, like the rest ===== */
@@ -2026,7 +2026,7 @@ function tpDecor(){const box=$('#payBox'),tp=$('#teamPay');if(!box||!tp)return;
   if(h)h.remove();
   if(top||sum){L.innerHTML='';if(top)L.appendChild(top);if(sum)L.appendChild(sum)}
   const intro=$('#vPay>p.small');if(intro)intro.hidden=true;phFit()}
-[['#inBox',inDecor],['#rpBox',rpDecor],['#payBox',tpDecor]].forEach(([s,fn])=>{const el=document.querySelector(s);if(!el)return;const k='__mxT'+s;new MutationObserver(()=>{clearTimeout(window[k]);window[k]=setTimeout(()=>{try{fn()}catch(e){console.error(e)}},30)}).observe(el,{childList:true,subtree:true})});
+[['#inBox',inDecor],['#rpBox',rpDecor],['#payBox',tpDecor]].forEach(([s,fn])=>{const el=document.querySelector(s);if(!el)return;const k='__mxT'+s;new MutationObserver(()=>{if(window[k])return;window[k]=1;try{fn()}catch(e){console.error(e)}finally{window[k]=0}}).observe(el,{childList:true,subtree:true})});
 {const _pf=phFit;phFit=function(){_pf();const v=document.querySelector('#vInsights:not([hidden]) .mx,#vReports:not([hidden]) .mx,#vPay:not([hidden]) .mx'),on=!!v&&matchMedia('(min-width: 900px) and (min-height: 600px)').matches;
   document.body.classList.toggle('mx-fit',on);if(on){if(scrollY)scrollTo(0,0);v.style.setProperty('--fxh',Math.max(300,innerHeight-v.getBoundingClientRect().top-14)+'px')}}}
 
@@ -2055,7 +2055,7 @@ function shDecor(){const box=$('#setupHelp');if(!box)return;const sh=box.querySe
 function shPop(on){const box=$('#setupHelp');if(!box)return;on=on&&!!box.querySelector('.sh');box.classList.toggle('sh-open',on);
   let bg=document.querySelector('.sh-bg');if(!bg){bg=document.createElement('div');bg.className='pf-bg sh-bg';bg.hidden=true;document.body.appendChild(bg);bg.addEventListener('click',()=>shPop(false))}
   bg.hidden=!on;requestAnimationFrame(()=>bg.classList.toggle('on',on));document.body.classList.toggle('pf-open',on)}
-{const el=$('#setupHelp');if(el)new MutationObserver(()=>{clearTimeout(window.__shT);window.__shT=setTimeout(()=>{try{shDecor()}catch(e){console.error(e)}},30)}).observe(el,{childList:true})}
+{const el=$('#setupHelp');if(el)new MutationObserver(()=>{if(window.__shB)return;window.__shB=1;try{shDecor()}catch(e){console.error(e)}finally{window.__shB=0}}).observe(el,{childList:true})}
 document.addEventListener('click',e=>{if(!e.target.closest)return;if(e.target.closest('[data-shopen]')){shPop(true);return}if(e.target.closest('#setupHelp .sh .pf-x')){shPop(false);return}
   if(e.target.closest('#setupHelp .sh [data-shgo],#setupHelp .sh .sh-go,#setupHelp .sh .sh-lk,#setupHelp .sh [data-shhide]'))shPop(false)});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#setupHelp.sh-open'))shPop(false)});
@@ -2073,6 +2073,44 @@ function dvHub(){const box=$('#devBox');if(!box||box.querySelector('.ph'))return
 {const _rd=renderDev;renderDev=function(){_rd.apply(this,arguments);try{dvHub()}catch(e){console.error(e)}}}
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('.ph-dev [data-phsel]');if(b)S.dvSel=b.dataset.phsel},true);
 {const _pf3=phFit;phFit=function(){_pf3();const v=document.querySelector('#vDev:not([hidden]) .ph');if(!v)return;const on=matchMedia('(min-width: 900px) and (min-height: 600px)').matches;document.body.classList.toggle('ph-fit',on);if(on){if(scrollY)scrollTo(0,0);v.style.setProperty('--fxh',Math.max(300,innerHeight-v.getBoundingClientRect().top-14)+'px')}}}
+
+/* ===== Settings: plan + texts strip at the top (not a section), heading and search stay put ===== */
+const HQ_BILL='https://pjpfmxjvovqgmpokawwr.supabase.co/functions/v1/hq-billing';
+function txPlanStrip(){const nav=$('#setNav');if(!nav)return;const hh=nav.querySelector('.hub-h');if(!hh||hh.querySelector('.hub-plan'))return;
+  const site=BK.site||{},demo=!!(window.BOOKING_CONFIG||{}).DEMO,je=/je-design\.co\.uk/.test(site.credit_url||'https://je-design.co.uk');if(!site.plan_name)return;
+  const man=demo?'https://booked.je-design.co.uk/pricing.html':'https://je-design.co.uk/account.html#plan';
+  hh.insertAdjacentHTML('beforeend',`<div class="hub-plan"><div class="hp-t"><small>Your plan</small><b>${esc(site.plan_name)}</b><span class="hp-tx" id="hpTx">Texts…</span></div><div class="hp-a">${je?`<button type="button" class="ab ab-pay" data-buytexts>${BK.icon('message',15)} Buy texts</button><a class="ab ab-ns" href="${man}" target="_blank" rel="noopener">Plan</a>`:''}</div></div>`);
+  txLeft()}
+async function txLeft(){const el=$('#hpTx');try{const r=await sb.rpc('texts_left'),t=r.data||{};const v=!t.on?'Texts off':t.cap?Math.max(0,t.cap-(t.used||0))+' of '+t.cap+' texts left this month'+(t.bonus?' + '+t.bonus+' extra':''):'Unlimited texts';if(el)el.textContent=v;return t}catch(e){if(el)el.textContent='';return {}}}
+async function txPop(){let n=document.getElementById('txPop');
+  if(!n){n=document.createElement('div');n.id='txPop';n.className='fxn wide txp';n.setAttribute('role','dialog');n.setAttribute('aria-modal','true');n.hidden=true;document.body.appendChild(n)}
+  const t=await txLeft(),P=[[100,600],[250,1200]],left=t.cap?Math.max(0,t.cap-(t.used||0)):null;
+  n.innerHTML=`<div class="pf-h"><b>Buy extra texts</b><button type="button" class="pf-x" aria-label="Close">✕</button></div>
+    <div class="tx-now"><div><small>Left this month</small><b>${left==null?'–':left}</b>${t.cap?`<span>of ${t.cap} included</span>`:''}</div><div><small>Extra texts</small><b>${t.bonus||0}</b><span>never expire</span></div></div>
+    <p class="sx-p">Extra texts are used once your monthly texts run out, so reminders keep going out. They never expire.</p>
+    <div class="tx-packs">${P.map((p,i)=>`<button type="button" class="tx-pk${i?' best':''}" data-txpack="${i}">${i?'<em>Best value</em>':''}<b>${p[0]}</b><span>texts</span><strong>£${p[1]/100}</strong><small>${(p[1]/p[0]).toFixed(1).replace(/\.0$/,'')}p a text</small></button>`).join('')}</div>
+    <p class="msg" id="txMsg"></p><p class="small tx-note">You pay JE Design by card. The texts are added as soon as it goes through.</p>`;
+  n.hidden=false;let bg=document.querySelector('.txp-bg');if(!bg){bg=document.createElement('div');bg.className='pf-bg txp-bg';document.body.appendChild(bg);bg.addEventListener('click',txClose)}bg.hidden=false;requestAnimationFrame(()=>bg.classList.add('on'));document.body.classList.add('pf-open')}
+function txClose(){const n=document.getElementById('txPop'),bg=document.querySelector('.txp-bg');if(n)n.hidden=true;if(bg){bg.hidden=true;bg.classList.remove('on')}document.body.classList.toggle('pf-open',!!document.querySelector('.fxn:not([hidden]),details[open]>.dpop'))}
+document.addEventListener('click',async e=>{if(!e.target.closest)return;
+  if(e.target.closest('[data-buytexts]')){e.preventDefault();txPop();return}
+  if(e.target.closest('#txPop .pf-x')){txClose();return}
+  const b=e.target.closest('#txPop [data-txpack]');if(!b)return;const m=$('#txMsg');
+  if((window.BOOKING_CONFIG||{}).DEMO){m.textContent='In the demo this goes to a card payment, then the texts are added straight away.';return}
+  $$('#txPop [data-txpack]').forEach(x=>x.disabled=true);m.textContent='Taking you to the payment page…';
+  try{const ss=await sb.auth.getSession(),tok=ss&&ss.data&&ss.data.session&&ss.data.session.access_token;
+    const r=await fetch(HQ_BILL,{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+(tok||'')},body:JSON.stringify({action:'site_buy_texts',site_url:(window.BOOKING_CONFIG||{}).SUPABASE_URL||'',pack:+b.dataset.txpack})});
+    const j=await r.json().catch(()=>({}));if(j.url){location.href=j.url;return}throw new Error(j.error||'Couldn’t start the payment.')}
+  catch(err){m.textContent=err.message+' Or buy them in your JE Design account.';$$('#txPop [data-txpack]').forEach(x=>x.disabled=false)}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&document.querySelector('#txPop:not([hidden])'))txClose()});
+if(/[?&]texts=ok/.test(location.search)){setTimeout(()=>{note('Thanks! Your extra texts are being added now.');try{history.replaceState(null,'',location.pathname+location.hash)}catch(e){}},1200)}
+
+/* ===== Header: business name goes back to the diary; Website link next to the theme switch ===== */
+(function(){const br=document.querySelector('header.top .adminbrand');if(br){br.setAttribute('role','link');br.tabIndex=0;br.title='Back to the diary';
+  const go=()=>{if(document.body.classList.contains('adm-in')){if(location.hash!=='#diary')location.hash='#diary';else scrollTo({top:0,behavior:'smooth'})}};
+  br.addEventListener('click',go);br.addEventListener('keydown',e=>{if(e.key==='Enter')go()})}
+  const bar=document.querySelector('header.top .bar');if(bar&&!document.getElementById('admSite')){const a=document.createElement('a');a.id='admSite';a.className='adm-site';a.href='index.html';a.target='_blank';a.rel='noopener';a.innerHTML=BK.icon('share',15)+'<span>Website</span>';a.title='Open your website';bar.appendChild(a)}})();
+{const _tps=txPlanStrip;txPlanStrip=function(){_tps();const d=document.querySelector('#vSettings details.sset[data-sec="sms"] .ss-b');if(d&&!d.querySelector('.tx-inl')&&BK.site&&BK.site.plan_name)d.insertAdjacentHTML('afterbegin',`<div class="tx-inl"><span>Running low on texts? Extra texts never expire.</span><button type="button" class="ab ab-ns" data-buytexts>Buy texts</button></div>`)}}
 /* Timeline: an appointment opens in a panel that slides in from the side (a sheet from the bottom on phones) */
 function tlDrawer(){
   let d=document.getElementById('tlDr');let sel=document.querySelector('#dList .tl-sel');
