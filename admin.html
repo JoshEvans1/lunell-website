@@ -20,7 +20,7 @@
 <meta name="theme-color" content="#ead9cc" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#6a5249" media="(prefers-color-scheme: dark)">
 <meta name="color-scheme" content="light dark">
-<link rel="stylesheet" href="style.css?v=20261205c">
+<link rel="stylesheet" href="style.css?v=20261205d">
 <script>
 /* Shows any loading problem on the page (helps with older browsers) */
 (function(){
@@ -1486,6 +1486,49 @@ window.LBNav=(function(){
   return {close};
 })();
 setInterval(()=>{if(S.admin&&!$('#vDiary').hidden&&document.visibilityState==='visible')loadDay()},60000);
+/* Timeline: hover over an appointment (with a mouse) to see its details */
+(function(){
+  if(!matchMedia('(hover: hover) and (pointer: fine)').matches)return;
+  let tip=null,cur=null,t=null;
+  const ST={booked:'Booked',done:'Done',no_show:'No-show',cancelled:'Cancelled'};
+  const who=id=>{const p=(S.team||[]).concat(S.staffAll||[]).find(x=>x.id===id);return p?p.name:''};
+  function build(b){
+    const paid=(S.pay||[]).filter(p=>p.booking_id===b.id&&p.status==='paid').reduce((s,p)=>s+(+p.amount||0)+(+p.tip||0),0);
+    const rows=[];
+    if(b.staff_id&&who(b.staff_id))rows.push(['With',esc(who(b.staff_id))]);
+    rows.push(['Price',esc(price(b.price,svcFrom(b.service_id)))]);
+    if(b.deposit_amount)rows.push(['Deposit',esc(money(+b.deposit_amount))+(b.deposit_status==='paid'?' <span class="tp-ok">paid</span>':b.deposit_status?' · '+esc(b.deposit_status):'')]);
+    if(paid)rows.push(['Paid',esc(money(paid))]);
+    if(b.phone)rows.push(['Phone',esc(b.phone)]);
+    if(b.email)rows.push(['Email',esc(b.email)]);
+    const tags=[`<span class="st st-${esc(b.status)}">${ST[b.status]||esc(b.status)}</span>`];
+    if(b.confirmed_at)tags.push('<span class="tp-ok">✓ Confirmed</span>');
+    if(b.card_status==='saved')tags.push('<span>Card saved</span>');
+    if(b.source==='online')tags.push('<span>Booked online</span>');
+    return `<div class="tp-h"><b>${esc(b.name)}</b><span>${hm(b.start_min)}–${hm(b.end_min)} · ${esc(dur(b.end_min-b.start_min))}</span></div>
+      <p class="tp-s">${esc(b.service_name||'')}</p><div class="tp-tags">${tags.join('')}</div>
+      <dl>${rows.map(r=>`<div><dt>${r[0]}</dt><dd>${r[1]}</dd></div>`).join('')}</dl>
+      ${b.notes?`<p class="tp-n">“${esc(b.notes)}”</p>`:''}<p class="tp-f">Click for everything</p>`;
+  }
+  function place(el){
+    const r=el.getBoundingClientRect(),w=tip.offsetWidth,h=tip.offsetHeight;
+    let x=r.right+10;if(x+w>innerWidth-10)x=r.left-w-10;if(x<10)x=Math.min(innerWidth-w-10,Math.max(10,r.left));
+    let y=r.top;if(y+h>innerHeight-10)y=innerHeight-h-10;if(y<70)y=70;
+    tip.style.left=Math.round(x)+'px';tip.style.top=Math.round(y)+'px';
+  }
+  function show(el){
+    const b=(S.day||[]).find(x=>x.id===el.dataset.tlsel);if(!b)return;
+    if(!tip){tip=document.createElement('div');tip.className='tl-pop';tip.setAttribute('role','tooltip');document.body.appendChild(tip)}
+    tip.innerHTML=build(b);tip.hidden=false;cur=el;place(el);requestAnimationFrame(()=>tip&&tip.classList.add('on'));
+  }
+  function hide(){clearTimeout(t);cur=null;if(tip){tip.classList.remove('on');tip.hidden=true}}
+  document.addEventListener('mouseover',e=>{const el=e.target.closest&&e.target.closest('.tl-b[data-tlsel]');
+    if(el===cur)return;clearTimeout(t);if(!el){if(cur)hide();return}
+    t=setTimeout(()=>show(el),cur?0:180)});
+  addEventListener('scroll',hide,{passive:true});document.addEventListener('click',hide,true);
+  document.addEventListener('keydown',e=>{if(e.key==='Escape')hide()});
+})();
+
 
 if(!sb)BK.notConfigured();else{const lk=sb.auth.fromLink&&sb.auth.fromLink();if(lk==='recovery'){$$('.view').forEach(v=>v.hidden=true);$('#vLogin').hidden=false;$('#loginForm').hidden=true;$('#newPwForm').hidden=false}else boot()}
 })();
